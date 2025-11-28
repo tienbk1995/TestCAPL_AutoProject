@@ -1,0 +1,49 @@
+Template
+-----------------------------------------------------
+<type>(<scope>): <short summary>
+
+[optional body explaining WHAT and WHY, not HOW]
+
+[optional additional sections: Test, Impact, Notes]
+-----------------------------------------------------
+
+Allowed Types (use one per commit)
+| Type         | Meaning                                               |
+| ------------ | ----------------------------------------------------- |
+| **feat**     | A new feature/functionality                           |
+| **fix**      | Bug fix or correctness patch                          |
+| **refactor** | Code restructuring without changing behavior          |
+| **test**     | Adding or updating test logic                         |
+| **docs**     | Documentation changes                                 |
+| **style**    | Formatting or naming cleanups (no logic change)       |
+| **perf**     | Performance improvements                              |
+| **build**    | Build scripts, pipelines, generators                  |
+| **config**   | Configuration changes (DID DB, JSON, .cin generation) |
+| **chore**    | Maintenance tasks (no functional change)              |
+-----------------------------------------------------
+Allowed Scopes (CAPL automation project)
+| Scope         | Meaning                          |
+| ------------- | -------------------------------- |
+| **test-node** | Test execution logic             |
+| **dsm-node**  | Diagnostic manager library       |
+| **ecu-sim**   | Simulated ECU node               |
+| **db**        | Diagnostic DID database          |
+| **cin**       | Shared include files             |
+| **tools**     | Python generators / utilities    |
+| **flexray**   | FlexRay-related code or helpers  |
+| **uds**       | Diagnostic/UDS logic             |
+| **sysvar**    | System variable management       |
+| **infra**     | Infrastructure, repo structure   |
+| **repo**      | Commit affects entire repository |
+-----------------------------------------------------
+Example:
+fix(dsm-node): correct NRC parsing for multi-frame diagnostic responses
+
+Previously, DSM decoded NRC incorrectly in cases where the response arrived 
+in segmented multi-frame format. Updated payload parsing and added 
+boundary checks.
+
+Test: Verified against simulated ECU; all responses correct.
+Impact: Test Node now receives correct error status for 0x13, 0x31, 0x78.
+Notes: Verified using ECU simulation dataset v2.3.
+

@@ -1,0 +1,5 @@
+*.pdf
+*.vtestreport
+*.settings
+*.stcfg
+/.vscode
