@@ -21,7 +21,32 @@ This repository provides:
 - Keep the codebase scalable, readable, and team-friendly  
 
 ---
-### **3. ECU Node (Simulated / Real)**
+
+## Setup & Configuration
+
+### Commit Message Template
+
+To use the standardized commit message template for this project, configure Git with:
+
+```bash
+git config commit.template .gitmessage
+```
+
+Or globally across all your projects:
+
+```bash
+git config --global commit.template /path/to/.gitmessage
+```
+
+This template enforces a consistent commit format with:
+- **Type**: feat, fix, refactor, test, docs, style, perf, build, config, chore
+- **Scope**: test-node, dsm-node, ecu-sim, db, cin, tools, flexray, uds, sysvar, infra, repo
+- **Format**: `type(scope): short summary`
+
+Example: `fix(dsm-node): correct NRC parsing for multi-frame diagnostic responses`
+
+---
+### **ECU Node (Simulated / Real)**
 - The device under test  
 - Supports FlexRay and/or CAN communication and other protocols  
 - Used for simulation, integration, or SIL testing (future)
