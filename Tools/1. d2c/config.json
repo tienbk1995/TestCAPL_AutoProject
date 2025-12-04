@@ -1,0 +1,22 @@
+{
+  "ignored_shapes": [
+    "cylinder3",
+    "callout"
+  ],
+  "shapes": [
+    "cylinder3",
+    "circle",
+    "ellipse",
+    "rectangle",
+    "diamond",
+    "triangle",
+    "parallelogram",
+    "hexagon",
+    "pentagon",
+    "star",
+    "cloud",
+    "actor",
+    "actor1",
+    "callout"
+]
+}
