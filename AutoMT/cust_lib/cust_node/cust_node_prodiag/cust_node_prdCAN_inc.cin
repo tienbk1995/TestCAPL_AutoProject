@@ -1,0 +1,12 @@
+/*@!Encoding:1252*/
+// Auto-generated include file for cust_node_prdCAN.can
+// Created by script
+
+
+
+includes
+{
+	#include "../../../core_asset/core_library/core_library/core_library_utils/core_lib_panel.cin"
+	#include "../../../core_asset/core_library/core_library/core_library_prodiag/core_lib_prdInterface.cin"
+	#include "../../../core_asset/core_library/core_node_library/core_node_library_prodiag/core_nlib_prdInterface.cin"
+}
