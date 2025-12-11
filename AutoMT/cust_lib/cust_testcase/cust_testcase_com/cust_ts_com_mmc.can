@@ -8,6 +8,7 @@ includes
 
 MainTest()
 {
-  ProDiag_ReadVar_SendRequest(0,1);
-  write("%d",Prodiag_ReadVar("rb_xxx_u8"));
+  ProDiag_WriteVar("rb_tim_EcuOnTimeDataCopyEe_st.POnCounter_u32",345);
+  
+  write("%d",Prodiag_ReadVar("rb_tim_EcuOnTimeDataCopyEe_st.POnCounter_u32"));
 }

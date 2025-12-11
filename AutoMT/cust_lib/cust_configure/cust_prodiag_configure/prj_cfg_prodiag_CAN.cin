@@ -15,5 +15,5 @@ variables
 
     /* Define infor parameter */
     CONST WORD PRODIAG_FRAME_DLC_CU16 = 8;
-    CONST WORD PRODIAG_FRAME_MAX_CU16 = 255;
+    CONST WORD PRODIAG_FRAME_MAX_CU16 = 512;
 }

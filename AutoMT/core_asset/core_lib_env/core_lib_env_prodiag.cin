@@ -8,6 +8,11 @@
  *
  * Parameters:
  *   FlagStatus : 1 to trigger send, 0 to reset.
+ *
+ * CAUTION: Internal function - DO NOT CALL DIRECTLY!
+ *   This is a low-level environment variable wrapper.
+ *   Call through the abstraction layer function instead.
+ *   See: Prodiag_SetSendRequestFlag() in core_lib_prdInterface.cin
  */
 void envProdiag_SetTriggerSendFlag(byte FlagStatus)
 {
@@ -18,6 +23,10 @@ void envProdiag_SetTriggerSendFlag(byte FlagStatus)
  * Function: envProdiag_TriggerUnlockProdiag
  * -----------------------------------------
  * Sets the unlock trigger flag for ProDiag and logs the action.
+ *
+ * CAUTION: Internal function - DO NOT CALL DIRECTLY!
+ *   This is a low-level environment variable wrapper.
+ *   Call through the abstraction layer function instead.
  */
 void envProdiag_TriggerUnlockProdiag()
 {
@@ -32,6 +41,11 @@ void envProdiag_TriggerUnlockProdiag()
  *
  * Parameters:
  *   CommandBuffer_au8[] : Local buffer containing the command to send.
+ *
+ * CAUTION: Internal function - DO NOT CALL DIRECTLY!
+ *   This is a low-level environment variable wrapper.
+ *   Call through the abstraction layer function instead.
+ *   See: Prodiag_TriggerSendCommand() in core_lib_prdInterface.cin
  */
 void envProdiag_SetCommandBeforeSend(byte CommandBuffer_au8[])
 {
@@ -46,6 +60,11 @@ void envProdiag_SetCommandBeforeSend(byte CommandBuffer_au8[])
  *
  * Parameters:
  *   CommandBuffer_au8[] : Local buffer to receive the command.
+ *
+ * CAUTION: Internal function - DO NOT CALL DIRECTLY!
+ *   This is a low-level environment variable wrapper.
+ *   Call through the abstraction layer function instead.
+ *   See: Prodiag_GetRequestCmdDataBuffer() in core_lib_prdInterface.cin
  */
 void envProdiag_GetCommandBeforeSend(byte CommandBuffer_au8[])
 {
@@ -60,6 +79,11 @@ void envProdiag_GetCommandBeforeSend(byte CommandBuffer_au8[])
  *
  * Returns:
  *   byte : Current trigger flag status.
+ *
+ * CAUTION: Internal function - DO NOT CALL DIRECTLY!
+ *   This is a low-level environment variable wrapper.
+ *   Call through the abstraction layer function instead.
+ *   See: Prodiag_GetSendRequestFlag() in core_lib_prdInterface.cin
  */
 byte envProdiag_GetTriggerSendFlag()
 {
@@ -71,6 +95,11 @@ byte envProdiag_GetTriggerSendFlag()
  * -----------------------------------
  * Retrieves the ProDiag SAD file path from the environment variable into a local string.
  * Note: Variable 'charStringPath' must be declared globally or in the calling scope.
+ *
+ * CAUTION: Internal function - DO NOT CALL DIRECTLY!
+ *   This is a low-level environment variable wrapper.
+ *   Call through the abstraction layer function instead.
+ *   See: ProDiag_GetSadFilePath() in core_lib_prdGeneral.cin
  */
 void envProdiag_GetSadFilePath(char PathFileAddress_ac8[])
 {
@@ -84,6 +113,11 @@ void envProdiag_GetSadFilePath(char PathFileAddress_ac8[])
  *
  * Parameters:
  *   length_u16 : The length value (in words) to set for the ProDiag request buffer.
+ *
+ * CAUTION: Internal function - DO NOT CALL DIRECTLY!
+ *   This is a low-level environment variable wrapper.
+ *   Call through the abstraction layer function instead.
+ *   See: Prodiag_TriggerSendCommand() in core_lib_prdInterface.cin
  */
 void envProdiag_SetRequestLength(word length_u16)
 {
@@ -97,8 +131,201 @@ void envProdiag_SetRequestLength(word length_u16)
  *
  * Returns:
  *   word : The current length value of the ProDiag request buffer.
+ *
+ * CAUTION: Internal function - DO NOT CALL DIRECTLY!
+ *   This is a low-level environment variable wrapper.
+ *   Call through the abstraction layer function instead.
+ *   See: Prodiag_GetRequestLength() in core_lib_prdInterface.cin
  */
 word envProdiag_GetRequestLength()
 {
     return @Env_ProDiagBufferRequestLength;
+}
+
+/*
+ * Function: envProdiag_SetReponseLength
+ * ------------------------------------
+ * Sets the length of the received ProDiag response in the environment variable.
+ *
+ * This function stores the actual length of response data that has been received
+ * from the diagnostic request. This length is used by subsequent calls to determine
+ * how many bytes should be read from the response buffer.
+ *
+ * Parameters:
+ *   value_u16 : The length of the response data in bytes
+ *               Typically set after receiving a response from the target ECU
+ *
+ * Returns:
+ *   void
+ *
+ * Side Effects:
+ *   Updates environment variable Env_ProDiagBufferResponseLength
+ *
+ * Typical Usage:
+ *   // After receiving response from ECU (e.g., 8 bytes received)
+ *   envProdiag_SetReponseLength(8);
+ *   // Now other functions can use this length to process the correct amount of data
+ *
+ * Related Functions:
+ *   - envProdiag_GetReponseLength() : Retrieves the set response length
+ *   - envProdiag_SetResponseBuffer() : Stores response data using this length
+ *   - envProdiag_GetResponseBuffer() : Retrieves response data using this length
+ *
+ * Note:
+ *   - Length must be set before calling response buffer access functions
+ *   - Ensure the actual received data matches the length set
+ *   - Typically called by the response receive handler before storing data
+ *
+ * CAUTION: Internal function - DO NOT CALL DIRECTLY!
+ *   This is a low-level environment variable wrapper.
+ *   Call through the abstraction layer function instead.
+ *   See: Prodiag_SetReponseLength() in core_lib_prdGeneral.cin
+ */
+void envProdiag_SetReponseLength(word value_u16)
+{
+    putValue(Env_ProDiagBufferResponseLength,value_u16);
+}
+
+/*
+ * Function: envProdiag_GetReponseLength
+ * ------------------------------------
+ * Retrieves the length of the received ProDiag response from the environment variable.
+ *
+ * Returns:
+ *   word : The length of the response data in bytes
+ *
+ * Usage:
+ *   Typically called to determine how much response data has been received
+ *   and how many bytes should be processed from the response buffer.
+ *
+ * CAUTION: Internal function - DO NOT CALL DIRECTLY!
+ *   This is a low-level environment variable wrapper.
+ *   Call through the abstraction layer function instead.
+ *   See: Prodiag_GetReponseLength() in core_lib_prdGeneral.cin
+ */
+word envProdiag_GetReponseLength()
+{
+    return @Env_ProDiagBufferResponseLength;
+}
+
+/*
+ * Function: envProdiag_SetRespFlag
+ * --------------------------------
+ * Sets the response received flag in the environment variable.
+ *
+ * This flag indicates whether a response has been received from the diagnostic request.
+ * Used to synchronize between the receive handler and the test logic.
+ *
+ * Parameters:
+ *   value : Flag value (typically 0 = no response, non-zero = response received)
+ *
+ * Returns:
+ *   void
+ *
+ * Side Effects:
+ *   Updates environment variable Env_ProDiagReceivedResp
+ *
+ * CAUTION: Internal function - DO NOT CALL DIRECTLY!
+ *   This is a low-level environment variable wrapper.
+ *   Call through the abstraction layer function instead.
+ *   See: Prodiag_SetRespFlag() in core_lib_prdGeneral.cin
+ */
+void envProdiag_SetRespFlag(word value)
+{
+    @Env_ProDiagReceivedResp = value;
+}
+
+/*
+ * Function: envProdiag_GetRespFlag
+ * --------------------------------
+ * Retrieves the response received flag from the environment variable.
+ *
+ * This flag indicates whether a response has been received from the diagnostic request.
+ * Used to check if the response data is ready for processing.
+ *
+ * Returns:
+ *   word : Response flag value (0 = no response, non-zero = response received)
+ *
+ * Usage:
+ *   if (envProdiag_GetRespFlag() != 0) 
+ *   {
+ *       // Response has been received, safe to read response buffer
+ *   }
+ *
+ * CAUTION: Internal function - DO NOT CALL DIRECTLY!
+ *   This is a low-level environment variable wrapper.
+ *   Call through the abstraction layer function instead.
+ *   See: Prodiag_GetRespFlag() in core_lib_prdGeneral.cin
+ */
+word envProdiag_GetRespFlag()
+{
+    return @Env_ProDiagReceivedResp;
+}
+
+/*
+ * Function: envProdiag_SetResponseBuffer
+ * ------------------------------------
+ * Stores the ProDiag response data into the environment variable buffer.
+ *
+ * This function copies response data from a local buffer to the environment variable
+ * storage. The length of data copied is determined by Prodiag_GetReponseLength().
+ *
+ * Parameters:
+ *   data_au8[] : Local byte array containing the response data to store
+ *
+ * Returns:
+ *   void
+ *
+ * Side Effects:
+ *   Updates environment variable Env_ProDiagBufferResponse with the provided data
+ *
+ * Note:
+ *   - Ensure Prodiag_GetReponseLength() returns correct value before calling
+ *   - Only the number of bytes specified by response length will be copied
+ *   - Buffer data must be valid before calling this function
+ *
+ * CAUTION: Internal function - DO NOT CALL DIRECTLY!
+ *   This is a low-level environment variable wrapper.
+ *   Call through the abstraction layer function instead.
+ *   See: Prodiag_SetResponseBuffer() in core_lib_prdGeneral.cin
+ */
+void envProdiag_SetResponseBuffer(byte data_au8[])
+{
+    putValue(Env_ProDiagBufferResponse,data_au8,Prodiag_GetReponseLength());
+}
+
+/*
+ * Function: envProdiag_GetResponseBuffer
+ * ------------------------------------
+ * Retrieves the ProDiag response data from the environment variable into a local buffer.
+ *
+ * This function copies response data from the environment variable storage to a local
+ * buffer. The length of data copied is determined by Prodiag_GetReponseLength().
+ *
+ * Parameters:
+ *   data_au8[] : Local byte array to receive the response data
+ *                Must be at least as large as the response length
+ *
+ * Returns:
+ *   void
+ *
+ * Typical Usage:
+ *   byte ResponseData_au8[256];
+ *   envProdiag_GetResponseBuffer(ResponseData_au8);
+ *   // Process ResponseData_au8 according to response length
+ *
+ * Note:
+ *   - Ensure buffer is large enough to hold entire response
+ *   - Response length should be verified via Prodiag_GetReponseLength() first
+ *   - This is a low-level wrapper around environment variable access
+ *   - Typically called by higher-level functions for data retrieval
+ *
+ * CAUTION: Internal function - DO NOT CALL DIRECTLY!
+ *   This is a low-level environment variable wrapper.
+ *   Call through the abstraction layer function instead.
+ *   See: Prodiag_GetResponseBuffer() in core_lib_prdGeneral.cin
+ */
+void envProdiag_GetResponseBuffer(byte data_au8[])
+{
+    getValue(Env_ProDiagBufferResponse,data_au8,Prodiag_GetReponseLength());
 }

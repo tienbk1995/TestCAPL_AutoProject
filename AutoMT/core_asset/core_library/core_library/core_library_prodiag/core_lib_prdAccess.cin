@@ -12,9 +12,11 @@ void Prodiag_CommandUnlock(byte InitState_u8, byte Command_au8[])
   {
     case 0:
       memcpy(Command_au8,UnlockCmdState0_au8,elCount(UnlockCmdState0_au8));
+      write("Init state1");
       break;
     case 1:
       memcpy(Command_au8,UnlockCmdState1_au8,elCount(UnlockCmdState1_au8));
+      write("Init state2");
       break;
     default:
       write("Invalid Init state");
