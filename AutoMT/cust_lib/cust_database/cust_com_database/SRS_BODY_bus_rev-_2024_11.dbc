@@ -1,0 +1,2032 @@
+VERSION "HNPBNNNYNNNNNNNNNNNNNNNNNNNNNNNNYNYYYYYYYY>4>%%%/4>'%**4YYY///"
+
+
+NS_ : 
+	NS_DESC_
+	CM_
+	BA_DEF_
+	BA_
+	VAL_
+	CAT_DEF_
+	CAT_
+	FILTER
+	BA_DEF_DEF_
+	EV_DATA_
+	ENVVAR_DATA_
+	SGTYPE_
+	SGTYPE_VAL_
+	BA_DEF_SGTYPE_
+	BA_SGTYPE_
+	SIG_TYPE_REF_
+	VAL_TABLE_
+	SIG_GROUP_
+	SIG_VALTYPE_
+	SIGTYPE_VALTYPE_
+	BO_TX_BU_
+	BA_DEF_REL_
+	BA_REL_
+	BA_DEF_DEF_REL_
+	BU_SG_REL_
+	BU_EV_REL_
+	BU_BO_REL_
+	SG_MUL_VAL_
+
+BS_:
+
+BU_: TESTER SRS
+
+
+BO_ 1786 VIN: 8 Vector__XXX
+ SG_ VIN_MSG : 0|2@1+ (1,0) [0|0] ""  SRS
+ SG_ VIN_DATA : 15|56@0+ (1,0) [0|0] ""  SRS
+
+BO_ 533 VEH_SPEED: 8 Vector__XXX
+ SG_ VEH_SPEED : 7|16@0+ (0.0078125,0) [0|511.98] "km/h"  SRS
+
+BO_ 438 TPM_A1: 8 Vector__XXX
+ SG_ TPM_IND_RQ : 0|3@1+ (1,0) [0|0] ""  SRS
+
+BO_ 1372 SG_APPL_ORC: 8 SRS
+ SG_ SG_APPL_ORC : 7|64@0+ (1,0) [0|0] "" Vector__XXX
+
+BO_ 1184 PMC_EDR: 8 Vector__XXX
+ SG_ RawPVS1 : 16|8@1+ (0.019607843,0) [0|4.98] "volts"  SRS
+ SG_ PDL_POS_UNEDR : 0|8@1+ (1,0) [0|100] "%"  SRS
+
+BO_ 160 ORC_A2: 8 SRS
+ SG_ X_IMPACT : 15|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ IMPACT_F : 5|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ HIGH_V_CUT_SIDE : 26|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ HIGH_V_CUT_RLOVR : 28|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ HIGH_V_CUT_REAR : 27|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ HIGH_V_CUT_FRONT : 25|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ HIGH_V_CUT : 24|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ DRIVE_BATT_IMPACT_SIDE : 50|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ DRIVE_BATT_IMPACT_RLOVR : 52|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ DRIVE_BATT_IMPACT_REAR : 51|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ DRIVE_BATT_IMPACT_FRONT : 49|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ DRIVE_BATT_IMPACT : 48|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ DELTA_V_SIDE : 34|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ DELTA_V_REAR : 35|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ DELTA_V_FRONT : 33|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ DELTA_V : 32|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ CRASH_SEVERITY : 45|2@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ CRASH_HIGH_V_CUT : 11|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ CRASH_ECALL_SIDE : 42|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ CRASH_ECALL_RLOVR : 44|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ CRASH_ECALL_REAR : 43|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ CRASH_ECALL_FRONT : 41|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ CRASH_ECALL : 40|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ CRASH_DOOR_UNLOCK : 13|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ AB_DEPLOY_SIDE : 18|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ AB_DEPLOY_RLOVR : 20|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ AB_DEPLOY_RAER : 19|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ AB_DEPLOY_FRONT : 17|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ AB_DEPLOY : 16|1@1+ (1,0) [0|0] "" Vector__XXX
+
+BO_ 8 ORC_A1: 8 SRS
+ SG_ SRS_LMP_RQ : 3|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ PSG_SEATBELT : 22|2@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ PSG_BAG_DSBL : 46|1@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ DRV_SEATBELT : 30|2@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ BUS_OFF_SRS : 47|1@1+ (1,0) [0|0] "" Vector__XXX
+
+BO_ 720 OCM_A1: 1 Vector__XXX
+ SG_ PSG_OC_FAULT : 3|1@1+ (1,0) [0|0] ""  SRS
+ SG_ PSG_OC : 0|3@1+ (1,0) [0|0] ""  SRS
+
+BO_ 1789 NET_CFG: 8 Vector__XXX
+ SG_ TRANS : 10|1@1+ (1,0) [0|0] ""  SRS
+ SG_ SAS : 15|1@1+ (1,0) [0|0] ""  SRS
+ SG_ OSS : 60|1@1+ (1,0) [0|0] ""  SRS
+ SG_ OCM : 41|1@1+ (1,0) [0|0] ""  SRS
+ SG_ NET_CFG_STAT : 0|2@1+ (1,0) [0|0] ""  SRS
+ SG_ METER : 30|1@1+ (1,0) [0|0] ""  SRS
+ SG_ LEVER : 14|1@1+ (1,0) [0|0] ""  SRS
+ SG_ FCM_CAM : 54|1@1+ (1,0) [0|0] ""  SRS
+ SG_ EV : 24|1@1+ (1,0) [0|0] ""  SRS
+ SG_ EPS : 11|1@1+ (1,0) [0|0] ""  SRS
+ SG_ ENG : 9|1@1+ (1,0) [0|0] ""  SRS
+ SG_ AWC_ECU : 13|1@1+ (1,0) [0|0] ""  SRS
+ SG_ ASG : 18|1@1+ (1,0) [0|0] ""  SRS
+ SG_ ACCS : 55|1@1+ (1,0) [0|0] ""  SRS
+ SG_ ABS_ASC : 8|1@1+ (1,0) [0|0] ""  SRS
+
+BO_ 776 MS_308h: 8 Vector__XXX
+ SG_ ENG_RPM : 15|16@0+ (1,0) [0|65534] "rpm"  SRS
+
+BO_ 528 MS_210h: 8 Vector__XXX
+ SG_ CRUISE_EGD : 36|1@1+ (1,0) [0|0] ""  SRS
+
+BO_ 566 MRM_236h: 8 Vector__XXX
+ SG_ LRW : 5|14@0+ (0.5,-2048) [-2048|2047] "deg"  SRS
+
+BO_ 839 METER_OUT_05: 8 Vector__XXX
+ SG_ PSG_SBLT_DISP : 4|2@1+ (1,0) [0|0] ""  SRS
+ SG_ DRV_SBLT_DISP : 0|2@1+ (1,0) [0|0] ""  SRS
+
+BO_ 340 METER_OUT_03: 8 Vector__XXX
+ SG_ ODO : 47|24@0+ (0.1,0) [0|1677721.4] "km"  SRS
+
+BO_ 546 LDW_01: 8 Vector__XXX
+ SG_ LDW_STAT_RQ : 34|3@1+ (1,0) [0|0] ""  SRS
+
+BO_ 323 HEV_GAS_1: 5 Vector__XXX
+ SG_ PWR_MG_MODE : 35|4@1+ (1,0) [0|0] ""  SRS
+
+BO_ 813 HEV_32Dh: 8 Vector__XXX
+ SG_ MTR_REV_2 : 31|16@0+ (1,-20000) [-20000|20000] "rpm"  SRS
+ SG_ MTR_REV_1 : 15|16@0+ (1,-20000) [-20000|20000] "rpm"  SRS
+
+BO_ 558 FCM_02: 8 Vector__XXX
+ SG_ EDR_CC_STATE : 60|3@1+ (1,0) [0|0] ""  SRS
+ SG_ EDR_AEB_STATE : 36|4@1+ (1,0) [0|0] ""  SRS
+ SG_ EDR_ACCS_STATE : 56|4@1+ (1,0) [0|0] ""  SRS
+
+BO_ 789 ETACS_OUT3: 8 Vector__XXX
+ SG_ BRK_SW : 0|2@1+ (1,0) [0|0] ""  SRS
+
+BO_ 1060 ETACS_OUT1: 8 Vector__XXX
+ SG_ IGN_STAT : 0|3@1+ (1,0) [0|0] ""  SRS
+ SG_ FAULT_DETECT_ENABLE : 18|1@1+ (1,0) [0|0] ""  SRS
+
+BO_ 816 ESP_330h: 8 Vector__XXX
+ SG_ ASC_ACTIVE : 20|1@1+ (1,0) [0|0] ""  SRS
+ SG_ ABS_RR : 11|1@1+ (1,0) [0|0] ""  SRS
+ SG_ ABS_RL : 10|1@1+ (1,0) [0|0] ""  SRS
+ SG_ ABS_FR : 9|1@1+ (1,0) [0|0] ""  SRS
+ SG_ ABS_FL : 8|1@1+ (1,0) [0|0] ""  SRS
+
+BO_ 1308 D_RS_SRS: 8 SRS
+ SG_ D_RS_SRS : 7|64@0+ (1,0) [0|0] ""  TESTER
+
+BO_ 1760 D_RQ_SRS: 8 TESTER
+ SG_ D_RQ_SRS : 7|64@0+ (1,0) [0|0] ""  SRS
+
+BO_ 2015 D_RQ_GLOBAL: 8 TESTER
+ SG_ D_RQ_GLOBAL : 7|64@0+ (1,0) [0|0] ""  SRS
+
+BO_ 1419 CEDR_SHIFT: 8 Vector__XXX
+ SG_ GEAR_POS_CEDR : 0|8@1+ (1,0) [0|0] ""  SRS
+
+BO_ 1417 CEDR_SAS: 8 Vector__XXX
+ SG_ STRG_ANGLE_CEDR : 7|16@0+ (5,-780) [-780|780] "deg"  SRS
+
+BO_ 1432 CEDR_FCM: 2 Vector__XXX
+ SG_ BRAKE_WARNIG_FCM_CEDR : 8|8@1+ (1,0) [0|0] ""  SRS
+ SG_ AEB_ACTIBITY_CEDR : 0|8@1+ (1,0) [0|0] ""  SRS
+
+BO_ 1430 CEDR_ETACS_TPMS: 8 Vector__XXX
+ SG_ TPMS_PRESSURE_WARNING_CEDR : 0|8@1+ (1,0) [0|0] ""  SRS
+
+BO_ 1355 CEDR_ETACS_MTR: 8 Vector__XXX
+ SG_ PSG_BELT_STATE_CEDR : 8|8@1+ (1,0) [0|0] ""  SRS
+ SG_ PKB_STATE_MTR_CEDR : 16|8@1+ (1,0) [0|0] ""  SRS
+ SG_ DRV_BELT_STATE_CEDR : 0|8@1+ (1,0) [0|0] ""  SRS
+
+BO_ 1418 CEDR_ETACS_AVNSDA: 8 Vector__XXX
+ SG_ YEAR_INFO_CEDR : 0|8@1+ (1,0) [0|253] "Year"  SRS
+ SG_ SECOND_INFO_CEDR : 40|8@1+ (1,0) [0|59] "Second"  SRS
+ SG_ MONTH_INFO_CEDR : 8|8@1+ (1,0) [0|12] "Month"  SRS
+ SG_ MINUTE_INFO_CEDR : 32|8@1+ (1,0) [0|59] "Minute"  SRS
+ SG_ HOUR_INFO_CEDR : 24|8@1+ (1,0) [0|23] "Hour"  SRS
+ SG_ DATE_INFO_CEDR : 16|8@1+ (1,0) [0|31] "Day"  SRS
+
+BO_ 1354 CEDR_ETACS: 8 Vector__XXX
+ SG_ TURN_SIGNAL_CEDR : 8|8@1+ (1,0) [0|0] ""  SRS
+ SG_ SERVICE_BRAKE_CEDR : 0|8@1+ (1,0) [0|0] ""  SRS
+
+BO_ 1420 CEDR_EPB: 2 Vector__XXX
+ SG_ PKB_STATE_EPB_CEDR : 0|8@1+ (1,0) [0|0] ""  SRS
+ SG_ BRAKE_WARNIG_EPB_CEDR : 8|8@1+ (1,0) [0|0] ""  SRS
+
+BO_ 1357 CEDR_ENG_PHEV2: 8 Vector__XXX
+ SG_ CRUISE_CONT_ACTIBITY_CEDR : 8|8@1+ (1,0) [0|0] ""  SRS
+ SG_ ACCEL_PEDAL_CEDR : 0|8@1+ (1,0) [0|100] "%"  SRS
+
+BO_ 1353 CEDR_ENG_PHEV1: 8 Vector__XXX
+ SG_ VEH_SPEED_CEDR : 0|8@1+ (1,0) [0|253] "km/h"  SRS
+
+BO_ 1356 CEDR_ENG: 8 Vector__XXX
+ SG_ ENG_RPM_CEDR : 0|8@1+ (100,0) [0|25300] "rpm"  SRS
+
+BO_ 1416 CEDR_ASC: 8 Vector__XXX
+ SG_ YAW_RATE_CEDR : 7|16@0+ (0.1,-300) [-300|300] "deg/s"  SRS
+ SG_ TRACTION_CONT_ACTIBITY_CEDR : 40|8@1+ (1,0) [0|0] ""  SRS
+ SG_ BRAKE_WARNIG_ASC_CEDR : 16|8@1+ (1,0) [0|0] ""  SRS
+ SG_ ASC_ACTIVITY_CEDR : 32|8@1+ (1,0) [0|0] ""  SRS
+ SG_ ABS_ACTIVITY_CEDR : 24|8@1+ (1,0) [0|0] ""  SRS
+
+BO_ 1431 CEDR_ACCS: 1 Vector__XXX
+ SG_ ACCS_ACTIBITY_CEDR : 0|8@1+ (1,0) [0|0] ""  SRS
+
+BO_ 808 BS_328h: 8 Vector__XXX
+ SG_ ESP_STAT : 32|2@1+ (1,0) [0|0] ""  SRS
+ SG_ ASC_MALFUNC_UNEDR : 31|1@1+ (1,0) [0|0] ""  SRS
+ SG_ ABS_MALFUNC_UNEDR : 30|1@1+ (1,0) [0|0] ""  SRS
+
+BO_ 768 BS_300h: 8 Vector__XXX
+ SG_ YAW_RATE : 55|16@0+ (0.01,-327.68) [-327.68|327.66] "deg/s"  SRS
+
+BO_ 1682 APPL_SG_ORC: 8 Vector__XXX
+ SG_ APPL_SG_ORC : 7|64@0+ (1,0) [0|0] ""  SRS
+
+BO_ 2041 AB_DPL_RS: 8 SRS
+ SG_ AB_DPL_RS : 7|64@0+ (1,0) [0|0] ""  TESTER
+
+BO_ 2033 AB_DPL_RQ: 8 TESTER
+ SG_ AB_DPL_RQ : 7|64@0+ (1,0) [0|0] ""  SRS
+
+
+
+CM_ SG_ 1786 VIN_MSG "VIN Message Information";
+CM_ SG_ 1786 VIN_DATA "VIN Digits (8 bit ascii encoded)";
+CM_ SG_ 533 VEH_SPEED "Vehicle Speed";
+CM_ SG_ 438 TPM_IND_RQ "tire pressure indication request";
+CM_ SG_ 1372 SG_APPL_ORC "ECU to External Application";
+CM_ SG_ 1184 RawPVS1 "Raw pedal value sensor #1";
+CM_ SG_ 1184 PDL_POS_UNEDR "Accelerator pedal position information for UNR160";
+CM_ SG_ 160 X_IMPACT "Any impact event";
+CM_ SG_ 160 IMPACT_F "Front two";
+CM_ SG_ 160 HIGH_V_CUT_SIDE "Side high voltage cut event";
+CM_ SG_ 160 HIGH_V_CUT_RLOVR "Rollover high voltage cut event";
+CM_ SG_ 160 HIGH_V_CUT_REAR "Rear high voltage cut event";
+CM_ SG_ 160 HIGH_V_CUT_FRONT "Front high voltage cut event";
+CM_ SG_ 160 HIGH_V_CUT "High voltage cut event";
+CM_ SG_ 160 DRIVE_BATT_IMPACT_SIDE "Side impact to drive battery detect";
+CM_ SG_ 160 DRIVE_BATT_IMPACT_RLOVR "Rollover impact to drive battery detect";
+CM_ SG_ 160 DRIVE_BATT_IMPACT_REAR "Rear impact to drive battery detect";
+CM_ SG_ 160 DRIVE_BATT_IMPACT_FRONT "Front impact to drive battery detect";
+CM_ SG_ 160 DRIVE_BATT_IMPACT "Impact to drive battery detect";
+CM_ SG_ 160 DELTA_V_SIDE "Side delta velocity";
+CM_ SG_ 160 DELTA_V_REAR "Rear delta velocity";
+CM_ SG_ 160 DELTA_V_FRONT "Front delta velocity";
+CM_ SG_ 160 DELTA_V "Delta velocity";
+CM_ SG_ 160 CRASH_SEVERITY "Crash Severity Information";
+CM_ SG_ 160 CRASH_HIGH_V_CUT "High voltage cut event";
+CM_ SG_ 160 CRASH_ECALL_SIDE "Side e-Call request event";
+CM_ SG_ 160 CRASH_ECALL_RLOVR "Rollover e-Call request event";
+CM_ SG_ 160 CRASH_ECALL_REAR "Rear e-Call request event";
+CM_ SG_ 160 CRASH_ECALL_FRONT "Front e-Call request event";
+CM_ SG_ 160 CRASH_ECALL "e-Call request event";
+CM_ SG_ 160 CRASH_DOOR_UNLOCK "Door unlock event";
+CM_ SG_ 160 AB_DEPLOY_SIDE "Side airbag deployment event";
+CM_ SG_ 160 AB_DEPLOY_RLOVR "Rollover airbag deployment event";
+CM_ SG_ 160 AB_DEPLOY_RAER "Rear airbag deployment event";
+CM_ SG_ 160 AB_DEPLOY_FRONT "Front airbag deployment event";
+CM_ SG_ 160 AB_DEPLOY "Airbag deployment event";
+CM_ SG_ 8 SRS_LMP_RQ "SRS indicator lamp request";
+CM_ SG_ 8 PSG_SEATBELT "Passenger seat belt status";
+CM_ SG_ 8 PSG_BAG_DSBL "Pass. A/B disabled (required for SRIM)";
+CM_ SG_ 8 DRV_SEATBELT "Driver seat belt status";
+CM_ SG_ 8 BUS_OFF_SRS "Bus off flag set";
+CM_ SG_ 720 PSG_OC_FAULT "Passenger occupant classification fault";
+CM_ SG_ 720 PSG_OC "Occupant classification passenger";
+CM_ SG_ 1789 TRANS "Trans controller present";
+CM_ SG_ 1789 SAS "Steering angle sensor";
+CM_ SG_ 1789 OSS "OSS present";
+CM_ SG_ 1789 OCM "Occupant Classification Module";
+CM_ SG_ 1789 NET_CFG_STAT "Network configuration status";
+CM_ SG_ 1789 METER "METER  1 = METER is present and configured";
+CM_ SG_ 1789 LEVER "LEVER";
+CM_ SG_ 1789 FCM_CAM "FCMCam";
+CM_ SG_ 1789 EV "EV/PHEV/ HEV";
+CM_ SG_ 1789 EPS "Electric Power steering";
+CM_ SG_ 1789 ENG "Engine";
+CM_ SG_ 1789 AWC_ECU "AWC";
+CM_ SG_ 1789 ASG "ASG";
+CM_ SG_ 1789 ACCS "ACCS";
+CM_ SG_ 1789 ABS_ASC "ABS/ASC";
+CM_ SG_ 776 ENG_RPM "Engine speed";
+CM_ SG_ 528 CRUISE_EGD "Cruise system is controlling speed";
+CM_ SG_ 566 LRW "Steering wheel angle";
+CM_ SG_ 839 PSG_SBLT_DISP "Passenger seat belt status for Meter input";
+CM_ SG_ 839 DRV_SBLT_DISP "Driver seat belt status for Meter input";
+CM_ SG_ 340 ODO "Odometer";
+CM_ SG_ 546 LDW_STAT_RQ "LDW status request";
+CM_ SG_ 323 PWR_MG_MODE "power manegement mode";
+CM_ SG_ 813 MTR_REV_2 "Motor 2 revolution";
+CM_ SG_ 813 MTR_REV_1 "Motor 1 revolution";
+CM_ SG_ 558 EDR_CC_STATE "CC status for EDR";
+CM_ SG_ 558 EDR_AEB_STATE "AEB status for EDR";
+CM_ SG_ 558 EDR_ACCS_STATE "ACCS status for EDR";
+CM_ SG_ 789 BRK_SW "Brake switch status";
+CM_ SG_ 1060 IGN_STAT "Ignition switch status";
+CM_ SG_ 1060 FAULT_DETECT_ENABLE "Fault detection enable";
+CM_ SG_ 816 ASC_ACTIVE "any ASC event active";
+CM_ SG_ 816 ABS_RR "any ABS active rear right";
+CM_ SG_ 816 ABS_RL "any ABS active rear left";
+CM_ SG_ 816 ABS_FR "any ABS active front right";
+CM_ SG_ 816 ABS_FL "any ABS active front left";
+CM_ SG_ 1308 D_RS_SRS "Diagnostic response";
+CM_ SG_ 1760 D_RQ_SRS "Diagnostic request";
+CM_ SG_ 2015 D_RQ_GLOBAL "Global Diagnostic-Request";
+CM_ SG_ 1419 GEAR_POS_CEDR "Gear Position Information for ChinaEDR";
+CM_ SG_ 1417 STRG_ANGLE_CEDR "Steering Angle Information for ChinaEDR";
+CM_ SG_ 1432 BRAKE_WARNIG_FCM_CEDR "Brake System warnig state for ChinaEDR from FCM";
+CM_ SG_ 1432 AEB_ACTIBITY_CEDR "AEB Activity for ChinaEDR";
+CM_ SG_ 1430 TPMS_PRESSURE_WARNING_CEDR "Low Tire Pressure Warning for ChinaEDR";
+CM_ SG_ 1355 PSG_BELT_STATE_CEDR "Passenger's Seatbelt Status for ChinaEDR";
+CM_ SG_ 1355 PKB_STATE_MTR_CEDR "Parking Brake state for ChinaEDR from METER";
+CM_ SG_ 1355 DRV_BELT_STATE_CEDR "Driver's Seatbelt Status for ChinaEDR";
+CM_ SG_ 1418 YEAR_INFO_CEDR "Year Information for ChinaEDR";
+CM_ SG_ 1418 SECOND_INFO_CEDR "Second Information for ChinaEDR";
+CM_ SG_ 1418 MONTH_INFO_CEDR "Month Information for ChinaEDR";
+CM_ SG_ 1418 MINUTE_INFO_CEDR "Minute Information for ChinaEDR";
+CM_ SG_ 1418 HOUR_INFO_CEDR "Hour Information for ChinaEDR";
+CM_ SG_ 1418 DATE_INFO_CEDR "Date Information for ChinaEDR";
+CM_ SG_ 1354 TURN_SIGNAL_CEDR "Turn Signal Information for ChinaEDR";
+CM_ SG_ 1354 SERVICE_BRAKE_CEDR "Service Brake(On/Off) information for ChinaEDR";
+CM_ SG_ 1420 PKB_STATE_EPB_CEDR "Parking Brake state for ChinaEDR from EPB";
+CM_ SG_ 1420 BRAKE_WARNIG_EPB_CEDR "Brake System warnig state for ChinaEDR from EPB";
+CM_ SG_ 1357 CRUISE_CONT_ACTIBITY_CEDR "Cruise Control System Activity Information for ChinaEDR";
+CM_ SG_ 1357 ACCEL_PEDAL_CEDR "Accel Pedal,(%) full Information for ChinaEDR";
+CM_ SG_ 1353 VEH_SPEED_CEDR "Vehicle speed for ChinaEDR";
+CM_ SG_ 1356 ENG_RPM_CEDR "Engine RPM Information for ChinaEDR";
+CM_ SG_ 1416 YAW_RATE_CEDR "Yaw rate for ChinaEDR";
+CM_ SG_ 1416 TRACTION_CONT_ACTIBITY_CEDR "Traction Control System Activity for ChinaEDR";
+CM_ SG_ 1416 BRAKE_WARNIG_ASC_CEDR "Brake System warnig state for ChinaEDR from ABS/ASC";
+CM_ SG_ 1416 ASC_ACTIVITY_CEDR "ASC Activity for ChinaEDR";
+CM_ SG_ 1416 ABS_ACTIVITY_CEDR "ABS Activity for ChinaEDR";
+CM_ SG_ 1431 ACCS_ACTIBITY_CEDR "ACCS Activity for ChinaEDR";
+CM_ SG_ 808 ESP_STAT "ASC control mode information";
+CM_ SG_ 808 ASC_MALFUNC_UNEDR "ASC malfunction information for UNR160";
+CM_ SG_ 808 ABS_MALFUNC_UNEDR "ABS malfunction information for UNR160";
+CM_ SG_ 768 YAW_RATE "Raw signal - yaw rate without comparison/filtering";
+CM_ SG_ 1682 APPL_SG_ORC "External Application to ECU";
+CM_ SG_ 2041 AB_DPL_RS "Air Bag deployment response";
+CM_ SG_ 2033 AB_DPL_RQ "Air Bag deployment request";
+BA_DEF_ SG_  "GenSigTimeout_SRS" INT 0 65535;
+BA_DEF_  "NWID" HEX 0 255;
+BA_DEF_  "NBTMax" INT 0 255;
+BA_DEF_  "NBTMin" INT 0 255;
+BA_DEF_  "SamplePointMax" FLOAT 0 100;
+BA_DEF_  "SamplePointMin" FLOAT 0 100;
+BA_DEF_ SG_  "RID" STRING ;
+BA_DEF_ BO_  "TpTxIndex" INT 0 99;
+BA_DEF_  "NWM-Basisadresse" HEX 0 536870911;
+BA_DEF_  "NWM-Typ" ENUM  "zentral (MB-W210)","dezentral (MB-OSAN)","keines","VAG-OSEK","BMW-OSEK","PAG-OSEK","DBAG-OSEK";
+BA_DEF_ BU_  "NWM-Knoten" ENUM  "nein","ja";
+BA_DEF_ BU_  "NWM-Stationsadresse" HEX 0 63;
+BA_DEF_ SG_  "FlexKomIsMotorola" ENUM  "nein","ja";
+BA_DEF_ SG_  "FlexKomSigLaenge" INT 0 64;
+BA_DEF_ SG_  "FlexKomSigStartPos" INT 0 63;
+BA_DEF_ SG_  "FlexKomComment" STRING ;
+BA_DEF_ SG_  "FlexKomSigName" STRING ;
+BA_DEF_ SG_  "FlexKomSID" INT 0 65535;
+BA_DEF_ SG_  "GenSigStartValue" HEX 0 4294967295;
+BA_DEF_ SG_  "FlexKomSigStartValue" STRING ;
+BA_DEF_ SG_  "GenSigCycleTimeActive" INT 0 65535;
+BA_DEF_ SG_  "GenSigCycleTime" INT 0 65535;
+BA_DEF_ SG_  "GenSigSendType" ENUM  "cyclicX","spontanX","cyclicIfActiveX","spontanWithDelay","cyclicAndSpontanX","cyclicAndSpontanWithDelay","spontanWithRepitition","cyclicIfActiveAndSpontanWD","cyclicIfActiveFast","cyclicWithRepeatOnDemand","none";
+BA_DEF_ BO_  "GenMsgNrOfRepetitions" INT 0 65535;
+BA_DEF_ BO_  "GenMsgDelayTime" INT 0 65535;
+BA_DEF_ BO_  "GenMsgStartDelayTime" INT 0 65535;
+BA_DEF_ BO_  "GenMsgCycleTimeActive" INT 0 65535;
+BA_DEF_ BO_  "GenMsgCycleTime" INT 0 65535;
+BA_DEF_ BO_  "GenMsgSendType" ENUM  "cyclicX","spontanX","cyclicIfActiveX","spontanWithDelay","cyclicAndSpontanX","cyclicAndSpontanWithDelay","spontanWithRepitition","cyclicIfActiveAndSpontanWD","cyclicIfActiveFast","cyclicWithRepeatOnDemand","none";
+BA_DEF_  "Baudrate" INT 0 1000000;
+BA_DEF_  "VersionWeek" INT 0 53;
+BA_DEF_  "VersionYear" INT 0 99;
+BA_DEF_ BO_  "DiagResponse" ENUM  "nein","ja";
+BA_DEF_ BO_  "DiagRequest" ENUM  "nein","ja";
+BA_DEF_ BO_  "DiagState" ENUM  "nein","ja";
+BA_DEF_ BO_  "App-Botschaft" ENUM  "nein","ja";
+BA_DEF_ BO_  "NWM-Botschaft" ENUM  "nein","ja";
+BA_DEF_  "Manufacturer" STRING ;
+BA_DEF_DEF_  "GenSigTimeout_SRS" 0;
+BA_DEF_DEF_  "NWID" 0;
+BA_DEF_DEF_  "NBTMax" 20;
+BA_DEF_DEF_  "NBTMin" 10;
+BA_DEF_DEF_  "SamplePointMax" 81.25;
+BA_DEF_DEF_  "SamplePointMin" 75;
+BA_DEF_DEF_  "RID" "";
+BA_DEF_DEF_  "TpTxIndex" 0;
+BA_DEF_DEF_  "NWM-Basisadresse" 0;
+BA_DEF_DEF_  "NWM-Typ" "";
+BA_DEF_DEF_  "NWM-Knoten" "";
+BA_DEF_DEF_  "NWM-Stationsadresse" 0;
+BA_DEF_DEF_  "FlexKomIsMotorola" "";
+BA_DEF_DEF_  "FlexKomSigLaenge" 0;
+BA_DEF_DEF_  "FlexKomSigStartPos" 0;
+BA_DEF_DEF_  "FlexKomComment" "";
+BA_DEF_DEF_  "FlexKomSigName" "";
+BA_DEF_DEF_  "FlexKomSID" 0;
+BA_DEF_DEF_  "GenSigStartValue" 0;
+BA_DEF_DEF_  "FlexKomSigStartValue" "";
+BA_DEF_DEF_  "GenSigCycleTimeActive" 0;
+BA_DEF_DEF_  "GenSigCycleTime" 0;
+BA_DEF_DEF_  "GenSigSendType" "";
+BA_DEF_DEF_  "GenMsgNrOfRepetitions" 0;
+BA_DEF_DEF_  "GenMsgDelayTime" 0;
+BA_DEF_DEF_  "GenMsgStartDelayTime" 0;
+BA_DEF_DEF_  "GenMsgCycleTimeActive" 0;
+BA_DEF_DEF_  "GenMsgCycleTime" 0;
+BA_DEF_DEF_  "GenMsgSendType" "";
+BA_DEF_DEF_  "Baudrate" 500000;
+BA_DEF_DEF_  "VersionWeek" 11;
+BA_DEF_DEF_  "VersionYear" 24;
+BA_DEF_DEF_  "DiagResponse" "";
+BA_DEF_DEF_  "DiagRequest" "";
+BA_DEF_DEF_  "DiagState" "";
+BA_DEF_DEF_  "App-Botschaft" "";
+BA_DEF_DEF_  "NWM-Botschaft" "";
+BA_DEF_DEF_  "Manufacturer" "MMC";
+BA_ "Manufacturer" "MMC";
+BA_ "VersionYear" 24;
+BA_ "VersionWeek" 11;
+BA_ "Baudrate" 500000;
+BA_ "SamplePointMin" 75;
+BA_ "SamplePointMax" 81.25;
+BA_ "NBTMin" 10;
+BA_ "NBTMax" 20;
+BA_ "NWM-Knoten" BU_ SRS 0;
+BA_ "NWM-Stationsadresse" BU_ SRS 0;
+BA_ "NWM-Botschaft" BO_ 1786 0;
+BA_ "App-Botschaft" BO_ 1786 0;
+BA_ "DiagState" BO_ 1786 0;
+BA_ "DiagRequest" BO_ 1786 0;
+BA_ "DiagResponse" BO_ 1786 0;
+BA_ "GenMsgSendType" BO_ 1786 0;
+BA_ "GenMsgCycleTime" BO_ 1786 100;
+BA_ "GenMsgDelayTime" BO_ 1786 20;
+BA_ "GenMsgNrOfRepetitions" BO_ 1786 1;
+BA_ "NWM-Botschaft" BO_ 533 0;
+BA_ "App-Botschaft" BO_ 533 0;
+BA_ "DiagState" BO_ 533 0;
+BA_ "DiagRequest" BO_ 533 0;
+BA_ "DiagResponse" BO_ 533 0;
+BA_ "GenMsgSendType" BO_ 533 0;
+BA_ "GenMsgCycleTime" BO_ 533 20;
+BA_ "GenMsgDelayTime" BO_ 533 20;
+BA_ "GenMsgNrOfRepetitions" BO_ 533 1;
+BA_ "NWM-Botschaft" BO_ 438 0;
+BA_ "App-Botschaft" BO_ 438 0;
+BA_ "DiagState" BO_ 438 0;
+BA_ "DiagRequest" BO_ 438 0;
+BA_ "DiagResponse" BO_ 438 0;
+BA_ "GenMsgSendType" BO_ 438 5;
+BA_ "GenMsgCycleTime" BO_ 438 1000;
+BA_ "GenMsgDelayTime" BO_ 438 5;
+BA_ "GenMsgNrOfRepetitions" BO_ 438 1;
+BA_ "NWM-Botschaft" BO_ 1372 0;
+BA_ "App-Botschaft" BO_ 1372 1;
+BA_ "DiagState" BO_ 1372 0;
+BA_ "DiagRequest" BO_ 1372 0;
+BA_ "DiagResponse" BO_ 1372 0;
+BA_ "GenMsgSendType" BO_ 1372 1;
+BA_ "GenMsgDelayTime" BO_ 1372 5;
+BA_ "GenMsgNrOfRepetitions" BO_ 1372 1;
+BA_ "NWM-Botschaft" BO_ 1184 0;
+BA_ "App-Botschaft" BO_ 1184 0;
+BA_ "DiagState" BO_ 1184 0;
+BA_ "DiagRequest" BO_ 1184 0;
+BA_ "DiagResponse" BO_ 1184 0;
+BA_ "GenMsgSendType" BO_ 1184 0;
+BA_ "GenMsgCycleTime" BO_ 1184 100;
+BA_ "GenMsgDelayTime" BO_ 1184 20;
+BA_ "GenMsgNrOfRepetitions" BO_ 1184 1;
+BA_ "NWM-Botschaft" BO_ 160 0;
+BA_ "App-Botschaft" BO_ 160 0;
+BA_ "DiagState" BO_ 160 0;
+BA_ "DiagRequest" BO_ 160 0;
+BA_ "DiagResponse" BO_ 160 0;
+BA_ "GenMsgSendType" BO_ 160 2;
+BA_ "GenMsgCycleTime" BO_ 160 0;
+BA_ "GenMsgCycleTimeActive" BO_ 160 20;
+BA_ "GenMsgDelayTime" BO_ 160 20;
+BA_ "GenMsgNrOfRepetitions" BO_ 160 1;
+BA_ "NWM-Botschaft" BO_ 8 0;
+BA_ "App-Botschaft" BO_ 8 0;
+BA_ "DiagState" BO_ 8 0;
+BA_ "DiagRequest" BO_ 8 0;
+BA_ "DiagResponse" BO_ 8 0;
+BA_ "GenMsgSendType" BO_ 8 5;
+BA_ "GenMsgCycleTime" BO_ 8 1000;
+BA_ "GenMsgDelayTime" BO_ 8 5;
+BA_ "GenMsgNrOfRepetitions" BO_ 8 1;
+BA_ "NWM-Botschaft" BO_ 720 0;
+BA_ "App-Botschaft" BO_ 720 0;
+BA_ "DiagState" BO_ 720 0;
+BA_ "DiagRequest" BO_ 720 0;
+BA_ "DiagResponse" BO_ 720 0;
+BA_ "GenMsgDelayTime" BO_ 720 20;
+BA_ "GenMsgNrOfRepetitions" BO_ 720 1;
+BA_ "NWM-Botschaft" BO_ 1789 0;
+BA_ "App-Botschaft" BO_ 1789 0;
+BA_ "DiagState" BO_ 1789 0;
+BA_ "DiagRequest" BO_ 1789 0;
+BA_ "DiagResponse" BO_ 1789 0;
+BA_ "GenMsgSendType" BO_ 1789 0;
+BA_ "GenMsgCycleTime" BO_ 1789 300;
+BA_ "GenMsgDelayTime" BO_ 1789 20;
+BA_ "GenMsgNrOfRepetitions" BO_ 1789 1;
+BA_ "NWM-Botschaft" BO_ 776 0;
+BA_ "App-Botschaft" BO_ 776 0;
+BA_ "DiagState" BO_ 776 0;
+BA_ "DiagRequest" BO_ 776 0;
+BA_ "DiagResponse" BO_ 776 0;
+BA_ "GenMsgSendType" BO_ 776 0;
+BA_ "GenMsgCycleTime" BO_ 776 10;
+BA_ "GenMsgDelayTime" BO_ 776 20;
+BA_ "GenMsgNrOfRepetitions" BO_ 776 1;
+BA_ "NWM-Botschaft" BO_ 528 0;
+BA_ "App-Botschaft" BO_ 528 0;
+BA_ "DiagState" BO_ 528 0;
+BA_ "DiagRequest" BO_ 528 0;
+BA_ "DiagResponse" BO_ 528 0;
+BA_ "GenMsgSendType" BO_ 528 0;
+BA_ "GenMsgCycleTime" BO_ 528 20;
+BA_ "GenMsgDelayTime" BO_ 528 20;
+BA_ "GenMsgNrOfRepetitions" BO_ 528 1;
+BA_ "NWM-Botschaft" BO_ 566 0;
+BA_ "App-Botschaft" BO_ 566 0;
+BA_ "DiagState" BO_ 566 0;
+BA_ "DiagRequest" BO_ 566 0;
+BA_ "DiagResponse" BO_ 566 0;
+BA_ "GenMsgSendType" BO_ 566 0;
+BA_ "GenMsgCycleTime" BO_ 566 10;
+BA_ "GenMsgDelayTime" BO_ 566 20;
+BA_ "GenMsgNrOfRepetitions" BO_ 566 1;
+BA_ "NWM-Botschaft" BO_ 839 0;
+BA_ "App-Botschaft" BO_ 839 0;
+BA_ "DiagState" BO_ 839 0;
+BA_ "DiagRequest" BO_ 839 0;
+BA_ "DiagResponse" BO_ 839 0;
+BA_ "GenMsgSendType" BO_ 839 5;
+BA_ "GenMsgCycleTime" BO_ 839 100;
+BA_ "GenMsgDelayTime" BO_ 839 5;
+BA_ "GenMsgNrOfRepetitions" BO_ 839 1;
+BA_ "NWM-Botschaft" BO_ 340 0;
+BA_ "App-Botschaft" BO_ 340 0;
+BA_ "DiagState" BO_ 340 0;
+BA_ "DiagRequest" BO_ 340 0;
+BA_ "DiagResponse" BO_ 340 0;
+BA_ "GenMsgSendType" BO_ 340 0;
+BA_ "GenMsgCycleTime" BO_ 340 100;
+BA_ "GenMsgDelayTime" BO_ 340 20;
+BA_ "GenMsgNrOfRepetitions" BO_ 340 1;
+BA_ "NWM-Botschaft" BO_ 546 0;
+BA_ "App-Botschaft" BO_ 546 0;
+BA_ "DiagState" BO_ 546 0;
+BA_ "DiagRequest" BO_ 546 0;
+BA_ "DiagResponse" BO_ 546 0;
+BA_ "GenMsgSendType" BO_ 546 5;
+BA_ "GenMsgCycleTime" BO_ 546 100;
+BA_ "GenMsgDelayTime" BO_ 546 5;
+BA_ "GenMsgNrOfRepetitions" BO_ 546 1;
+BA_ "NWM-Botschaft" BO_ 323 0;
+BA_ "App-Botschaft" BO_ 323 0;
+BA_ "DiagState" BO_ 323 0;
+BA_ "DiagRequest" BO_ 323 0;
+BA_ "DiagResponse" BO_ 323 0;
+BA_ "GenMsgDelayTime" BO_ 323 20;
+BA_ "GenMsgNrOfRepetitions" BO_ 323 1;
+BA_ "NWM-Botschaft" BO_ 813 0;
+BA_ "App-Botschaft" BO_ 813 0;
+BA_ "DiagState" BO_ 813 0;
+BA_ "DiagRequest" BO_ 813 0;
+BA_ "DiagResponse" BO_ 813 0;
+BA_ "GenMsgDelayTime" BO_ 813 20;
+BA_ "GenMsgNrOfRepetitions" BO_ 813 1;
+BA_ "NWM-Botschaft" BO_ 558 0;
+BA_ "App-Botschaft" BO_ 558 0;
+BA_ "DiagState" BO_ 558 0;
+BA_ "DiagRequest" BO_ 558 0;
+BA_ "DiagResponse" BO_ 558 0;
+BA_ "GenMsgSendType" BO_ 558 5;
+BA_ "GenMsgCycleTime" BO_ 558 100;
+BA_ "GenMsgDelayTime" BO_ 558 5;
+BA_ "GenMsgNrOfRepetitions" BO_ 558 1;
+BA_ "NWM-Botschaft" BO_ 789 0;
+BA_ "App-Botschaft" BO_ 789 0;
+BA_ "DiagState" BO_ 789 0;
+BA_ "DiagRequest" BO_ 789 0;
+BA_ "DiagResponse" BO_ 789 0;
+BA_ "GenMsgSendType" BO_ 789 0;
+BA_ "GenMsgCycleTime" BO_ 789 20;
+BA_ "GenMsgDelayTime" BO_ 789 20;
+BA_ "GenMsgNrOfRepetitions" BO_ 789 1;
+BA_ "NWM-Botschaft" BO_ 1060 0;
+BA_ "App-Botschaft" BO_ 1060 0;
+BA_ "DiagState" BO_ 1060 0;
+BA_ "DiagRequest" BO_ 1060 0;
+BA_ "DiagResponse" BO_ 1060 0;
+BA_ "GenMsgSendType" BO_ 1060 0;
+BA_ "GenMsgCycleTime" BO_ 1060 40;
+BA_ "GenMsgDelayTime" BO_ 1060 20;
+BA_ "GenMsgNrOfRepetitions" BO_ 1060 1;
+BA_ "NWM-Botschaft" BO_ 816 0;
+BA_ "App-Botschaft" BO_ 816 0;
+BA_ "DiagState" BO_ 816 0;
+BA_ "DiagRequest" BO_ 816 0;
+BA_ "DiagResponse" BO_ 816 0;
+BA_ "GenMsgSendType" BO_ 816 0;
+BA_ "GenMsgCycleTime" BO_ 816 20;
+BA_ "GenMsgDelayTime" BO_ 816 20;
+BA_ "GenMsgNrOfRepetitions" BO_ 816 1;
+BA_ "NWM-Botschaft" BO_ 1308 0;
+BA_ "App-Botschaft" BO_ 1308 0;
+BA_ "DiagState" BO_ 1308 0;
+BA_ "DiagRequest" BO_ 1308 0;
+BA_ "DiagResponse" BO_ 1308 1;
+BA_ "GenMsgSendType" BO_ 1308 1;
+BA_ "GenMsgDelayTime" BO_ 1308 5;
+BA_ "GenMsgNrOfRepetitions" BO_ 1308 1;
+BA_ "NWM-Botschaft" BO_ 1760 0;
+BA_ "App-Botschaft" BO_ 1760 0;
+BA_ "DiagState" BO_ 1760 0;
+BA_ "DiagRequest" BO_ 1760 1;
+BA_ "DiagResponse" BO_ 1760 0;
+BA_ "GenMsgSendType" BO_ 1760 1;
+BA_ "GenMsgDelayTime" BO_ 1760 5;
+BA_ "GenMsgNrOfRepetitions" BO_ 1760 1;
+BA_ "NWM-Botschaft" BO_ 2015 0;
+BA_ "App-Botschaft" BO_ 2015 0;
+BA_ "DiagState" BO_ 2015 1;
+BA_ "DiagRequest" BO_ 2015 0;
+BA_ "DiagResponse" BO_ 2015 0;
+BA_ "GenMsgSendType" BO_ 2015 1;
+BA_ "GenMsgDelayTime" BO_ 2015 5;
+BA_ "GenMsgNrOfRepetitions" BO_ 2015 1;
+BA_ "NWM-Botschaft" BO_ 1419 0;
+BA_ "App-Botschaft" BO_ 1419 0;
+BA_ "DiagState" BO_ 1419 0;
+BA_ "DiagRequest" BO_ 1419 0;
+BA_ "DiagResponse" BO_ 1419 0;
+BA_ "GenMsgSendType" BO_ 1419 0;
+BA_ "GenMsgCycleTime" BO_ 1419 250;
+BA_ "GenMsgDelayTime" BO_ 1419 20;
+BA_ "GenMsgNrOfRepetitions" BO_ 1419 1;
+BA_ "NWM-Botschaft" BO_ 1417 0;
+BA_ "App-Botschaft" BO_ 1417 0;
+BA_ "DiagState" BO_ 1417 0;
+BA_ "DiagRequest" BO_ 1417 0;
+BA_ "DiagResponse" BO_ 1417 0;
+BA_ "GenMsgSendType" BO_ 1417 0;
+BA_ "GenMsgCycleTime" BO_ 1417 250;
+BA_ "GenMsgDelayTime" BO_ 1417 20;
+BA_ "GenMsgNrOfRepetitions" BO_ 1417 1;
+BA_ "NWM-Botschaft" BO_ 1432 0;
+BA_ "App-Botschaft" BO_ 1432 0;
+BA_ "DiagState" BO_ 1432 0;
+BA_ "DiagRequest" BO_ 1432 0;
+BA_ "DiagResponse" BO_ 1432 0;
+BA_ "GenMsgDelayTime" BO_ 1432 20;
+BA_ "GenMsgNrOfRepetitions" BO_ 1432 1;
+BA_ "NWM-Botschaft" BO_ 1430 0;
+BA_ "App-Botschaft" BO_ 1430 0;
+BA_ "DiagState" BO_ 1430 0;
+BA_ "DiagRequest" BO_ 1430 0;
+BA_ "DiagResponse" BO_ 1430 0;
+BA_ "GenMsgSendType" BO_ 1430 0;
+BA_ "GenMsgCycleTime" BO_ 1430 250;
+BA_ "GenMsgDelayTime" BO_ 1430 20;
+BA_ "GenMsgNrOfRepetitions" BO_ 1430 1;
+BA_ "NWM-Botschaft" BO_ 1355 0;
+BA_ "App-Botschaft" BO_ 1355 0;
+BA_ "DiagState" BO_ 1355 0;
+BA_ "DiagRequest" BO_ 1355 0;
+BA_ "DiagResponse" BO_ 1355 0;
+BA_ "GenMsgSendType" BO_ 1355 0;
+BA_ "GenMsgCycleTime" BO_ 1355 250;
+BA_ "GenMsgDelayTime" BO_ 1355 20;
+BA_ "GenMsgNrOfRepetitions" BO_ 1355 1;
+BA_ "NWM-Botschaft" BO_ 1418 0;
+BA_ "App-Botschaft" BO_ 1418 0;
+BA_ "DiagState" BO_ 1418 0;
+BA_ "DiagRequest" BO_ 1418 0;
+BA_ "DiagResponse" BO_ 1418 0;
+BA_ "GenMsgSendType" BO_ 1418 0;
+BA_ "GenMsgCycleTime" BO_ 1418 250;
+BA_ "GenMsgDelayTime" BO_ 1418 20;
+BA_ "GenMsgNrOfRepetitions" BO_ 1418 1;
+BA_ "NWM-Botschaft" BO_ 1354 0;
+BA_ "App-Botschaft" BO_ 1354 0;
+BA_ "DiagState" BO_ 1354 0;
+BA_ "DiagRequest" BO_ 1354 0;
+BA_ "DiagResponse" BO_ 1354 0;
+BA_ "GenMsgSendType" BO_ 1354 0;
+BA_ "GenMsgCycleTime" BO_ 1354 250;
+BA_ "GenMsgDelayTime" BO_ 1354 20;
+BA_ "GenMsgNrOfRepetitions" BO_ 1354 1;
+BA_ "NWM-Botschaft" BO_ 1420 0;
+BA_ "App-Botschaft" BO_ 1420 0;
+BA_ "DiagState" BO_ 1420 0;
+BA_ "DiagRequest" BO_ 1420 0;
+BA_ "DiagResponse" BO_ 1420 0;
+BA_ "GenMsgDelayTime" BO_ 1420 20;
+BA_ "GenMsgNrOfRepetitions" BO_ 1420 1;
+BA_ "NWM-Botschaft" BO_ 1357 0;
+BA_ "App-Botschaft" BO_ 1357 0;
+BA_ "DiagState" BO_ 1357 0;
+BA_ "DiagRequest" BO_ 1357 0;
+BA_ "DiagResponse" BO_ 1357 0;
+BA_ "GenMsgSendType" BO_ 1357 0;
+BA_ "GenMsgCycleTime" BO_ 1357 250;
+BA_ "GenMsgDelayTime" BO_ 1357 20;
+BA_ "GenMsgNrOfRepetitions" BO_ 1357 1;
+BA_ "NWM-Botschaft" BO_ 1353 0;
+BA_ "App-Botschaft" BO_ 1353 0;
+BA_ "DiagState" BO_ 1353 0;
+BA_ "DiagRequest" BO_ 1353 0;
+BA_ "DiagResponse" BO_ 1353 0;
+BA_ "GenMsgSendType" BO_ 1353 0;
+BA_ "GenMsgCycleTime" BO_ 1353 250;
+BA_ "GenMsgDelayTime" BO_ 1353 20;
+BA_ "GenMsgNrOfRepetitions" BO_ 1353 1;
+BA_ "NWM-Botschaft" BO_ 1356 0;
+BA_ "App-Botschaft" BO_ 1356 0;
+BA_ "DiagState" BO_ 1356 0;
+BA_ "DiagRequest" BO_ 1356 0;
+BA_ "DiagResponse" BO_ 1356 0;
+BA_ "GenMsgSendType" BO_ 1356 0;
+BA_ "GenMsgCycleTime" BO_ 1356 250;
+BA_ "GenMsgDelayTime" BO_ 1356 20;
+BA_ "GenMsgNrOfRepetitions" BO_ 1356 1;
+BA_ "NWM-Botschaft" BO_ 1416 0;
+BA_ "App-Botschaft" BO_ 1416 0;
+BA_ "DiagState" BO_ 1416 0;
+BA_ "DiagRequest" BO_ 1416 0;
+BA_ "DiagResponse" BO_ 1416 0;
+BA_ "GenMsgSendType" BO_ 1416 0;
+BA_ "GenMsgCycleTime" BO_ 1416 250;
+BA_ "GenMsgDelayTime" BO_ 1416 20;
+BA_ "GenMsgNrOfRepetitions" BO_ 1416 1;
+BA_ "NWM-Botschaft" BO_ 1431 0;
+BA_ "App-Botschaft" BO_ 1431 0;
+BA_ "DiagState" BO_ 1431 0;
+BA_ "DiagRequest" BO_ 1431 0;
+BA_ "DiagResponse" BO_ 1431 0;
+BA_ "GenMsgDelayTime" BO_ 1431 20;
+BA_ "GenMsgNrOfRepetitions" BO_ 1431 1;
+BA_ "NWM-Botschaft" BO_ 808 0;
+BA_ "App-Botschaft" BO_ 808 0;
+BA_ "DiagState" BO_ 808 0;
+BA_ "DiagRequest" BO_ 808 0;
+BA_ "DiagResponse" BO_ 808 0;
+BA_ "GenMsgSendType" BO_ 808 0;
+BA_ "GenMsgCycleTime" BO_ 808 20;
+BA_ "GenMsgDelayTime" BO_ 808 20;
+BA_ "GenMsgNrOfRepetitions" BO_ 808 1;
+BA_ "NWM-Botschaft" BO_ 768 0;
+BA_ "App-Botschaft" BO_ 768 0;
+BA_ "DiagState" BO_ 768 0;
+BA_ "DiagRequest" BO_ 768 0;
+BA_ "DiagResponse" BO_ 768 0;
+BA_ "GenMsgSendType" BO_ 768 0;
+BA_ "GenMsgCycleTime" BO_ 768 20;
+BA_ "GenMsgDelayTime" BO_ 768 20;
+BA_ "GenMsgNrOfRepetitions" BO_ 768 1;
+BA_ "NWM-Botschaft" BO_ 1682 0;
+BA_ "App-Botschaft" BO_ 1682 1;
+BA_ "DiagState" BO_ 1682 0;
+BA_ "DiagRequest" BO_ 1682 0;
+BA_ "DiagResponse" BO_ 1682 0;
+BA_ "GenMsgDelayTime" BO_ 1682 10;
+BA_ "GenMsgNrOfRepetitions" BO_ 1682 1;
+BA_ "TpTxIndex" BO_ 2041 1;
+BA_ "NWM-Botschaft" BO_ 2041 0;
+BA_ "App-Botschaft" BO_ 2041 0;
+BA_ "DiagState" BO_ 2041 0;
+BA_ "DiagRequest" BO_ 2041 0;
+BA_ "DiagResponse" BO_ 2041 0;
+BA_ "GenMsgSendType" BO_ 2041 1;
+BA_ "GenMsgDelayTime" BO_ 2041 5;
+BA_ "GenMsgNrOfRepetitions" BO_ 2041 1;
+BA_ "TpTxIndex" BO_ 2033 1;
+BA_ "NWM-Botschaft" BO_ 2033 0;
+BA_ "App-Botschaft" BO_ 2033 0;
+BA_ "DiagState" BO_ 2033 0;
+BA_ "DiagRequest" BO_ 2033 0;
+BA_ "DiagResponse" BO_ 2033 0;
+BA_ "GenMsgSendType" BO_ 2033 1;
+BA_ "GenMsgDelayTime" BO_ 2033 5;
+BA_ "GenMsgNrOfRepetitions" BO_ 2033 1;
+BA_ "GenSigSendType" SG_ 1786 VIN_MSG 0;
+BA_ "GenSigCycleTime" SG_ 1786 VIN_MSG 100;
+BA_ "FlexKomSigStartValue" SG_ 1786 VIN_MSG "0300000000000000h";
+BA_ "GenSigStartValue" SG_ 1786 VIN_MSG 3;
+BA_ "FlexKomSID" SG_ 1786 VIN_MSG 694;
+BA_ "FlexKomSigStartPos" SG_ 1786 VIN_MSG 7;
+BA_ "FlexKomSigLaenge" SG_ 1786 VIN_MSG 64;
+BA_ "FlexKomSigName" SG_ 1786 VIN_MSG "VIN_INFO";
+BA_ "FlexKomComment" SG_ 1786 VIN_MSG "VIN Information";
+BA_ "FlexKomIsMotorola" SG_ 1786 VIN_MSG 1;
+BA_ "GenSigSendType" SG_ 1786 VIN_DATA 0;
+BA_ "GenSigCycleTime" SG_ 1786 VIN_DATA 100;
+BA_ "FlexKomSigStartValue" SG_ 1786 VIN_DATA "0300000000000000h";
+BA_ "GenSigStartValue" SG_ 1786 VIN_DATA 0;
+BA_ "FlexKomSID" SG_ 1786 VIN_DATA 694;
+BA_ "FlexKomSigStartPos" SG_ 1786 VIN_DATA 7;
+BA_ "FlexKomSigLaenge" SG_ 1786 VIN_DATA 64;
+BA_ "FlexKomSigName" SG_ 1786 VIN_DATA "VIN_INFO";
+BA_ "FlexKomComment" SG_ 1786 VIN_DATA "VIN Information";
+BA_ "FlexKomIsMotorola" SG_ 1786 VIN_DATA 1;
+BA_ "GenSigSendType" SG_ 533 VEH_SPEED 0;
+BA_ "GenSigCycleTime" SG_ 533 VEH_SPEED 20;
+BA_ "FlexKomSigStartValue" SG_ 533 VEH_SPEED "FFFFFFFFFFFF0000h";
+BA_ "GenSigStartValue" SG_ 533 VEH_SPEED 65535;
+BA_ "FlexKomSID" SG_ 533 VEH_SPEED 690;
+BA_ "FlexKomSigStartPos" SG_ 533 VEH_SPEED 7;
+BA_ "FlexKomSigLaenge" SG_ 533 VEH_SPEED 64;
+BA_ "FlexKomSigName" SG_ 533 VEH_SPEED "VEH_SPEED_PKT";
+BA_ "FlexKomComment" SG_ 533 VEH_SPEED "Vehicle speed packet";
+BA_ "FlexKomIsMotorola" SG_ 533 VEH_SPEED 1;
+BA_ "GenSigSendType" SG_ 438 TPM_IND_RQ 5;
+BA_ "GenSigCycleTime" SG_ 438 TPM_IND_RQ 1000;
+BA_ "FlexKomSigStartValue" SG_ 438 TPM_IND_RQ "00h";
+BA_ "GenSigStartValue" SG_ 438 TPM_IND_RQ 0;
+BA_ "FlexKomSID" SG_ 438 TPM_IND_RQ 3506;
+BA_ "FlexKomSigStartPos" SG_ 438 TPM_IND_RQ 7;
+BA_ "FlexKomSigLaenge" SG_ 438 TPM_IND_RQ 8;
+BA_ "FlexKomSigName" SG_ 438 TPM_IND_RQ "TPM_IND_STAT";
+BA_ "FlexKomComment" SG_ 438 TPM_IND_RQ "TPM indication status";
+BA_ "FlexKomIsMotorola" SG_ 438 TPM_IND_RQ 1;
+BA_ "GenSigSendType" SG_ 1372 SG_APPL_ORC 1;
+BA_ "FlexKomSigStartValue" SG_ 1372 SG_APPL_ORC "0000000000000000h";
+BA_ "GenSigStartValue" SG_ 1372 SG_APPL_ORC 0;
+BA_ "FlexKomSID" SG_ 1372 SG_APPL_ORC 13660;
+BA_ "FlexKomSigStartPos" SG_ 1372 SG_APPL_ORC 7;
+BA_ "FlexKomSigLaenge" SG_ 1372 SG_APPL_ORC 64;
+BA_ "FlexKomSigName" SG_ 1372 SG_APPL_ORC "SG_APPL_ORC";
+BA_ "FlexKomComment" SG_ 1372 SG_APPL_ORC "ECU to External Application";
+BA_ "FlexKomIsMotorola" SG_ 1372 SG_APPL_ORC 1;
+BA_ "GenSigSendType" SG_ 1184 RawPVS1 0;
+BA_ "GenSigCycleTime" SG_ 1184 RawPVS1 100;
+BA_ "FlexKomSigStartValue" SG_ 1184 RawPVS1 "FFFFFFFFFFFFFF00h";
+BA_ "GenSigStartValue" SG_ 1184 RawPVS1 255;
+BA_ "FlexKomSID" SG_ 1184 RawPVS1 16902;
+BA_ "FlexKomSigStartPos" SG_ 1184 RawPVS1 7;
+BA_ "FlexKomSigLaenge" SG_ 1184 RawPVS1 64;
+BA_ "FlexKomSigName" SG_ 1184 RawPVS1 "EDR_Pkt";
+BA_ "FlexKomComment" SG_ 1184 RawPVS1 "EDR information packet";
+BA_ "FlexKomIsMotorola" SG_ 1184 RawPVS1 1;
+BA_ "GenSigSendType" SG_ 1184 PDL_POS_UNEDR 0;
+BA_ "GenSigCycleTime" SG_ 1184 PDL_POS_UNEDR 100;
+BA_ "FlexKomSigStartValue" SG_ 1184 PDL_POS_UNEDR "FFFFFFFFFFFFFF00h";
+BA_ "GenSigStartValue" SG_ 1184 PDL_POS_UNEDR 255;
+BA_ "FlexKomSID" SG_ 1184 PDL_POS_UNEDR 16902;
+BA_ "FlexKomSigStartPos" SG_ 1184 PDL_POS_UNEDR 7;
+BA_ "FlexKomSigLaenge" SG_ 1184 PDL_POS_UNEDR 64;
+BA_ "FlexKomSigName" SG_ 1184 PDL_POS_UNEDR "EDR_Pkt";
+BA_ "FlexKomComment" SG_ 1184 PDL_POS_UNEDR "EDR information packet";
+BA_ "FlexKomIsMotorola" SG_ 1184 PDL_POS_UNEDR 1;
+BA_ "GenSigSendType" SG_ 160 X_IMPACT 2;
+BA_ "GenSigCycleTime" SG_ 160 X_IMPACT 0;
+BA_ "GenSigCycleTimeActive" SG_ 160 X_IMPACT 20;
+BA_ "FlexKomSigStartValue" SG_ 160 X_IMPACT "0000000000000000h";
+BA_ "GenSigStartValue" SG_ 160 X_IMPACT 0;
+BA_ "FlexKomSID" SG_ 160 X_IMPACT 3370;
+BA_ "FlexKomSigStartPos" SG_ 160 X_IMPACT 7;
+BA_ "FlexKomSigLaenge" SG_ 160 X_IMPACT 64;
+BA_ "FlexKomSigName" SG_ 160 X_IMPACT "IMPACT";
+BA_ "FlexKomComment" SG_ 160 X_IMPACT "Impact events";
+BA_ "FlexKomIsMotorola" SG_ 160 X_IMPACT 1;
+BA_ "GenSigSendType" SG_ 160 IMPACT_F 2;
+BA_ "GenSigCycleTime" SG_ 160 IMPACT_F 0;
+BA_ "GenSigCycleTimeActive" SG_ 160 IMPACT_F 20;
+BA_ "FlexKomSigStartValue" SG_ 160 IMPACT_F "0000000000000000h";
+BA_ "GenSigStartValue" SG_ 160 IMPACT_F 0;
+BA_ "FlexKomSID" SG_ 160 IMPACT_F 3370;
+BA_ "FlexKomSigStartPos" SG_ 160 IMPACT_F 7;
+BA_ "FlexKomSigLaenge" SG_ 160 IMPACT_F 64;
+BA_ "FlexKomSigName" SG_ 160 IMPACT_F "IMPACT";
+BA_ "FlexKomComment" SG_ 160 IMPACT_F "Impact events";
+BA_ "FlexKomIsMotorola" SG_ 160 IMPACT_F 1;
+BA_ "GenSigSendType" SG_ 160 HIGH_V_CUT_SIDE 2;
+BA_ "GenSigCycleTime" SG_ 160 HIGH_V_CUT_SIDE 0;
+BA_ "GenSigCycleTimeActive" SG_ 160 HIGH_V_CUT_SIDE 20;
+BA_ "FlexKomSigStartValue" SG_ 160 HIGH_V_CUT_SIDE "0000000000000000h";
+BA_ "GenSigStartValue" SG_ 160 HIGH_V_CUT_SIDE 0;
+BA_ "FlexKomSID" SG_ 160 HIGH_V_CUT_SIDE 3370;
+BA_ "FlexKomSigStartPos" SG_ 160 HIGH_V_CUT_SIDE 7;
+BA_ "FlexKomSigLaenge" SG_ 160 HIGH_V_CUT_SIDE 64;
+BA_ "FlexKomSigName" SG_ 160 HIGH_V_CUT_SIDE "IMPACT";
+BA_ "FlexKomComment" SG_ 160 HIGH_V_CUT_SIDE "Impact events";
+BA_ "FlexKomIsMotorola" SG_ 160 HIGH_V_CUT_SIDE 1;
+BA_ "GenSigSendType" SG_ 160 HIGH_V_CUT_RLOVR 2;
+BA_ "GenSigCycleTime" SG_ 160 HIGH_V_CUT_RLOVR 0;
+BA_ "GenSigCycleTimeActive" SG_ 160 HIGH_V_CUT_RLOVR 20;
+BA_ "FlexKomSigStartValue" SG_ 160 HIGH_V_CUT_RLOVR "0000000000000000h";
+BA_ "GenSigStartValue" SG_ 160 HIGH_V_CUT_RLOVR 0;
+BA_ "FlexKomSID" SG_ 160 HIGH_V_CUT_RLOVR 3370;
+BA_ "FlexKomSigStartPos" SG_ 160 HIGH_V_CUT_RLOVR 7;
+BA_ "FlexKomSigLaenge" SG_ 160 HIGH_V_CUT_RLOVR 64;
+BA_ "FlexKomSigName" SG_ 160 HIGH_V_CUT_RLOVR "IMPACT";
+BA_ "FlexKomComment" SG_ 160 HIGH_V_CUT_RLOVR "Impact events";
+BA_ "FlexKomIsMotorola" SG_ 160 HIGH_V_CUT_RLOVR 1;
+BA_ "GenSigSendType" SG_ 160 HIGH_V_CUT_REAR 2;
+BA_ "GenSigCycleTime" SG_ 160 HIGH_V_CUT_REAR 0;
+BA_ "GenSigCycleTimeActive" SG_ 160 HIGH_V_CUT_REAR 20;
+BA_ "FlexKomSigStartValue" SG_ 160 HIGH_V_CUT_REAR "0000000000000000h";
+BA_ "GenSigStartValue" SG_ 160 HIGH_V_CUT_REAR 0;
+BA_ "FlexKomSID" SG_ 160 HIGH_V_CUT_REAR 3370;
+BA_ "FlexKomSigStartPos" SG_ 160 HIGH_V_CUT_REAR 7;
+BA_ "FlexKomSigLaenge" SG_ 160 HIGH_V_CUT_REAR 64;
+BA_ "FlexKomSigName" SG_ 160 HIGH_V_CUT_REAR "IMPACT";
+BA_ "FlexKomComment" SG_ 160 HIGH_V_CUT_REAR "Impact events";
+BA_ "FlexKomIsMotorola" SG_ 160 HIGH_V_CUT_REAR 1;
+BA_ "GenSigSendType" SG_ 160 HIGH_V_CUT_FRONT 2;
+BA_ "GenSigCycleTime" SG_ 160 HIGH_V_CUT_FRONT 0;
+BA_ "GenSigCycleTimeActive" SG_ 160 HIGH_V_CUT_FRONT 20;
+BA_ "FlexKomSigStartValue" SG_ 160 HIGH_V_CUT_FRONT "0000000000000000h";
+BA_ "GenSigStartValue" SG_ 160 HIGH_V_CUT_FRONT 0;
+BA_ "FlexKomSID" SG_ 160 HIGH_V_CUT_FRONT 3370;
+BA_ "FlexKomSigStartPos" SG_ 160 HIGH_V_CUT_FRONT 7;
+BA_ "FlexKomSigLaenge" SG_ 160 HIGH_V_CUT_FRONT 64;
+BA_ "FlexKomSigName" SG_ 160 HIGH_V_CUT_FRONT "IMPACT";
+BA_ "FlexKomComment" SG_ 160 HIGH_V_CUT_FRONT "Impact events";
+BA_ "FlexKomIsMotorola" SG_ 160 HIGH_V_CUT_FRONT 1;
+BA_ "GenSigSendType" SG_ 160 HIGH_V_CUT 2;
+BA_ "GenSigCycleTime" SG_ 160 HIGH_V_CUT 0;
+BA_ "GenSigCycleTimeActive" SG_ 160 HIGH_V_CUT 20;
+BA_ "FlexKomSigStartValue" SG_ 160 HIGH_V_CUT "0000000000000000h";
+BA_ "GenSigStartValue" SG_ 160 HIGH_V_CUT 0;
+BA_ "FlexKomSID" SG_ 160 HIGH_V_CUT 3370;
+BA_ "FlexKomSigStartPos" SG_ 160 HIGH_V_CUT 7;
+BA_ "FlexKomSigLaenge" SG_ 160 HIGH_V_CUT 64;
+BA_ "FlexKomSigName" SG_ 160 HIGH_V_CUT "IMPACT";
+BA_ "FlexKomComment" SG_ 160 HIGH_V_CUT "Impact events";
+BA_ "FlexKomIsMotorola" SG_ 160 HIGH_V_CUT 1;
+BA_ "GenSigSendType" SG_ 160 DRIVE_BATT_IMPACT_SIDE 2;
+BA_ "GenSigCycleTime" SG_ 160 DRIVE_BATT_IMPACT_SIDE 0;
+BA_ "GenSigCycleTimeActive" SG_ 160 DRIVE_BATT_IMPACT_SIDE 20;
+BA_ "FlexKomSigStartValue" SG_ 160 DRIVE_BATT_IMPACT_SIDE "0000000000000000h";
+BA_ "GenSigStartValue" SG_ 160 DRIVE_BATT_IMPACT_SIDE 0;
+BA_ "FlexKomSID" SG_ 160 DRIVE_BATT_IMPACT_SIDE 3370;
+BA_ "FlexKomSigStartPos" SG_ 160 DRIVE_BATT_IMPACT_SIDE 7;
+BA_ "FlexKomSigLaenge" SG_ 160 DRIVE_BATT_IMPACT_SIDE 64;
+BA_ "FlexKomSigName" SG_ 160 DRIVE_BATT_IMPACT_SIDE "IMPACT";
+BA_ "FlexKomComment" SG_ 160 DRIVE_BATT_IMPACT_SIDE "Impact events";
+BA_ "FlexKomIsMotorola" SG_ 160 DRIVE_BATT_IMPACT_SIDE 1;
+BA_ "GenSigSendType" SG_ 160 DRIVE_BATT_IMPACT_RLOVR 2;
+BA_ "GenSigCycleTime" SG_ 160 DRIVE_BATT_IMPACT_RLOVR 0;
+BA_ "GenSigCycleTimeActive" SG_ 160 DRIVE_BATT_IMPACT_RLOVR 20;
+BA_ "FlexKomSigStartValue" SG_ 160 DRIVE_BATT_IMPACT_RLOVR "0000000000000000h";
+BA_ "GenSigStartValue" SG_ 160 DRIVE_BATT_IMPACT_RLOVR 0;
+BA_ "FlexKomSID" SG_ 160 DRIVE_BATT_IMPACT_RLOVR 3370;
+BA_ "FlexKomSigStartPos" SG_ 160 DRIVE_BATT_IMPACT_RLOVR 7;
+BA_ "FlexKomSigLaenge" SG_ 160 DRIVE_BATT_IMPACT_RLOVR 64;
+BA_ "FlexKomSigName" SG_ 160 DRIVE_BATT_IMPACT_RLOVR "IMPACT";
+BA_ "FlexKomComment" SG_ 160 DRIVE_BATT_IMPACT_RLOVR "Impact events";
+BA_ "FlexKomIsMotorola" SG_ 160 DRIVE_BATT_IMPACT_RLOVR 1;
+BA_ "GenSigSendType" SG_ 160 DRIVE_BATT_IMPACT_REAR 2;
+BA_ "GenSigCycleTime" SG_ 160 DRIVE_BATT_IMPACT_REAR 0;
+BA_ "GenSigCycleTimeActive" SG_ 160 DRIVE_BATT_IMPACT_REAR 20;
+BA_ "FlexKomSigStartValue" SG_ 160 DRIVE_BATT_IMPACT_REAR "0000000000000000h";
+BA_ "GenSigStartValue" SG_ 160 DRIVE_BATT_IMPACT_REAR 0;
+BA_ "FlexKomSID" SG_ 160 DRIVE_BATT_IMPACT_REAR 3370;
+BA_ "FlexKomSigStartPos" SG_ 160 DRIVE_BATT_IMPACT_REAR 7;
+BA_ "FlexKomSigLaenge" SG_ 160 DRIVE_BATT_IMPACT_REAR 64;
+BA_ "FlexKomSigName" SG_ 160 DRIVE_BATT_IMPACT_REAR "IMPACT";
+BA_ "FlexKomComment" SG_ 160 DRIVE_BATT_IMPACT_REAR "Impact events";
+BA_ "FlexKomIsMotorola" SG_ 160 DRIVE_BATT_IMPACT_REAR 1;
+BA_ "GenSigSendType" SG_ 160 DRIVE_BATT_IMPACT_FRONT 2;
+BA_ "GenSigCycleTime" SG_ 160 DRIVE_BATT_IMPACT_FRONT 0;
+BA_ "GenSigCycleTimeActive" SG_ 160 DRIVE_BATT_IMPACT_FRONT 20;
+BA_ "FlexKomSigStartValue" SG_ 160 DRIVE_BATT_IMPACT_FRONT "0000000000000000h";
+BA_ "GenSigStartValue" SG_ 160 DRIVE_BATT_IMPACT_FRONT 0;
+BA_ "FlexKomSID" SG_ 160 DRIVE_BATT_IMPACT_FRONT 3370;
+BA_ "FlexKomSigStartPos" SG_ 160 DRIVE_BATT_IMPACT_FRONT 7;
+BA_ "FlexKomSigLaenge" SG_ 160 DRIVE_BATT_IMPACT_FRONT 64;
+BA_ "FlexKomSigName" SG_ 160 DRIVE_BATT_IMPACT_FRONT "IMPACT";
+BA_ "FlexKomComment" SG_ 160 DRIVE_BATT_IMPACT_FRONT "Impact events";
+BA_ "FlexKomIsMotorola" SG_ 160 DRIVE_BATT_IMPACT_FRONT 1;
+BA_ "GenSigSendType" SG_ 160 DRIVE_BATT_IMPACT 2;
+BA_ "GenSigCycleTime" SG_ 160 DRIVE_BATT_IMPACT 0;
+BA_ "GenSigCycleTimeActive" SG_ 160 DRIVE_BATT_IMPACT 20;
+BA_ "FlexKomSigStartValue" SG_ 160 DRIVE_BATT_IMPACT "0000000000000000h";
+BA_ "GenSigStartValue" SG_ 160 DRIVE_BATT_IMPACT 0;
+BA_ "FlexKomSID" SG_ 160 DRIVE_BATT_IMPACT 3370;
+BA_ "FlexKomSigStartPos" SG_ 160 DRIVE_BATT_IMPACT 7;
+BA_ "FlexKomSigLaenge" SG_ 160 DRIVE_BATT_IMPACT 64;
+BA_ "FlexKomSigName" SG_ 160 DRIVE_BATT_IMPACT "IMPACT";
+BA_ "FlexKomComment" SG_ 160 DRIVE_BATT_IMPACT "Impact events";
+BA_ "FlexKomIsMotorola" SG_ 160 DRIVE_BATT_IMPACT 1;
+BA_ "GenSigSendType" SG_ 160 DELTA_V_SIDE 2;
+BA_ "GenSigCycleTime" SG_ 160 DELTA_V_SIDE 0;
+BA_ "GenSigCycleTimeActive" SG_ 160 DELTA_V_SIDE 20;
+BA_ "FlexKomSigStartValue" SG_ 160 DELTA_V_SIDE "0000000000000000h";
+BA_ "GenSigStartValue" SG_ 160 DELTA_V_SIDE 0;
+BA_ "FlexKomSID" SG_ 160 DELTA_V_SIDE 3370;
+BA_ "FlexKomSigStartPos" SG_ 160 DELTA_V_SIDE 7;
+BA_ "FlexKomSigLaenge" SG_ 160 DELTA_V_SIDE 64;
+BA_ "FlexKomSigName" SG_ 160 DELTA_V_SIDE "IMPACT";
+BA_ "FlexKomComment" SG_ 160 DELTA_V_SIDE "Impact events";
+BA_ "FlexKomIsMotorola" SG_ 160 DELTA_V_SIDE 1;
+BA_ "GenSigSendType" SG_ 160 DELTA_V_REAR 2;
+BA_ "GenSigCycleTime" SG_ 160 DELTA_V_REAR 0;
+BA_ "GenSigCycleTimeActive" SG_ 160 DELTA_V_REAR 20;
+BA_ "FlexKomSigStartValue" SG_ 160 DELTA_V_REAR "0000000000000000h";
+BA_ "GenSigStartValue" SG_ 160 DELTA_V_REAR 0;
+BA_ "FlexKomSID" SG_ 160 DELTA_V_REAR 3370;
+BA_ "FlexKomSigStartPos" SG_ 160 DELTA_V_REAR 7;
+BA_ "FlexKomSigLaenge" SG_ 160 DELTA_V_REAR 64;
+BA_ "FlexKomSigName" SG_ 160 DELTA_V_REAR "IMPACT";
+BA_ "FlexKomComment" SG_ 160 DELTA_V_REAR "Impact events";
+BA_ "FlexKomIsMotorola" SG_ 160 DELTA_V_REAR 1;
+BA_ "GenSigSendType" SG_ 160 DELTA_V_FRONT 2;
+BA_ "GenSigCycleTime" SG_ 160 DELTA_V_FRONT 0;
+BA_ "GenSigCycleTimeActive" SG_ 160 DELTA_V_FRONT 20;
+BA_ "FlexKomSigStartValue" SG_ 160 DELTA_V_FRONT "0000000000000000h";
+BA_ "GenSigStartValue" SG_ 160 DELTA_V_FRONT 0;
+BA_ "FlexKomSID" SG_ 160 DELTA_V_FRONT 3370;
+BA_ "FlexKomSigStartPos" SG_ 160 DELTA_V_FRONT 7;
+BA_ "FlexKomSigLaenge" SG_ 160 DELTA_V_FRONT 64;
+BA_ "FlexKomSigName" SG_ 160 DELTA_V_FRONT "IMPACT";
+BA_ "FlexKomComment" SG_ 160 DELTA_V_FRONT "Impact events";
+BA_ "FlexKomIsMotorola" SG_ 160 DELTA_V_FRONT 1;
+BA_ "GenSigSendType" SG_ 160 DELTA_V 2;
+BA_ "GenSigCycleTime" SG_ 160 DELTA_V 0;
+BA_ "GenSigCycleTimeActive" SG_ 160 DELTA_V 20;
+BA_ "FlexKomSigStartValue" SG_ 160 DELTA_V "0000000000000000h";
+BA_ "GenSigStartValue" SG_ 160 DELTA_V 0;
+BA_ "FlexKomSID" SG_ 160 DELTA_V 3370;
+BA_ "FlexKomSigStartPos" SG_ 160 DELTA_V 7;
+BA_ "FlexKomSigLaenge" SG_ 160 DELTA_V 64;
+BA_ "FlexKomSigName" SG_ 160 DELTA_V "IMPACT";
+BA_ "FlexKomComment" SG_ 160 DELTA_V "Impact events";
+BA_ "FlexKomIsMotorola" SG_ 160 DELTA_V 1;
+BA_ "GenSigSendType" SG_ 160 CRASH_SEVERITY 2;
+BA_ "GenSigCycleTime" SG_ 160 CRASH_SEVERITY 0;
+BA_ "GenSigCycleTimeActive" SG_ 160 CRASH_SEVERITY 20;
+BA_ "FlexKomSigStartValue" SG_ 160 CRASH_SEVERITY "0000000000000000h";
+BA_ "GenSigStartValue" SG_ 160 CRASH_SEVERITY 0;
+BA_ "FlexKomSID" SG_ 160 CRASH_SEVERITY 3370;
+BA_ "FlexKomSigStartPos" SG_ 160 CRASH_SEVERITY 7;
+BA_ "FlexKomSigLaenge" SG_ 160 CRASH_SEVERITY 64;
+BA_ "FlexKomSigName" SG_ 160 CRASH_SEVERITY "IMPACT";
+BA_ "FlexKomComment" SG_ 160 CRASH_SEVERITY "Impact events";
+BA_ "FlexKomIsMotorola" SG_ 160 CRASH_SEVERITY 1;
+BA_ "GenSigSendType" SG_ 160 CRASH_HIGH_V_CUT 2;
+BA_ "GenSigCycleTime" SG_ 160 CRASH_HIGH_V_CUT 0;
+BA_ "GenSigCycleTimeActive" SG_ 160 CRASH_HIGH_V_CUT 20;
+BA_ "FlexKomSigStartValue" SG_ 160 CRASH_HIGH_V_CUT "0000000000000000h";
+BA_ "GenSigStartValue" SG_ 160 CRASH_HIGH_V_CUT 0;
+BA_ "FlexKomSID" SG_ 160 CRASH_HIGH_V_CUT 3370;
+BA_ "FlexKomSigStartPos" SG_ 160 CRASH_HIGH_V_CUT 7;
+BA_ "FlexKomSigLaenge" SG_ 160 CRASH_HIGH_V_CUT 64;
+BA_ "FlexKomSigName" SG_ 160 CRASH_HIGH_V_CUT "IMPACT";
+BA_ "FlexKomComment" SG_ 160 CRASH_HIGH_V_CUT "Impact events";
+BA_ "FlexKomIsMotorola" SG_ 160 CRASH_HIGH_V_CUT 1;
+BA_ "GenSigSendType" SG_ 160 CRASH_ECALL_SIDE 2;
+BA_ "GenSigCycleTime" SG_ 160 CRASH_ECALL_SIDE 0;
+BA_ "GenSigCycleTimeActive" SG_ 160 CRASH_ECALL_SIDE 20;
+BA_ "FlexKomSigStartValue" SG_ 160 CRASH_ECALL_SIDE "0000000000000000h";
+BA_ "GenSigStartValue" SG_ 160 CRASH_ECALL_SIDE 0;
+BA_ "FlexKomSID" SG_ 160 CRASH_ECALL_SIDE 3370;
+BA_ "FlexKomSigStartPos" SG_ 160 CRASH_ECALL_SIDE 7;
+BA_ "FlexKomSigLaenge" SG_ 160 CRASH_ECALL_SIDE 64;
+BA_ "FlexKomSigName" SG_ 160 CRASH_ECALL_SIDE "IMPACT";
+BA_ "FlexKomComment" SG_ 160 CRASH_ECALL_SIDE "Impact events";
+BA_ "FlexKomIsMotorola" SG_ 160 CRASH_ECALL_SIDE 1;
+BA_ "GenSigSendType" SG_ 160 CRASH_ECALL_RLOVR 2;
+BA_ "GenSigCycleTime" SG_ 160 CRASH_ECALL_RLOVR 0;
+BA_ "GenSigCycleTimeActive" SG_ 160 CRASH_ECALL_RLOVR 20;
+BA_ "FlexKomSigStartValue" SG_ 160 CRASH_ECALL_RLOVR "0000000000000000h";
+BA_ "GenSigStartValue" SG_ 160 CRASH_ECALL_RLOVR 0;
+BA_ "FlexKomSID" SG_ 160 CRASH_ECALL_RLOVR 3370;
+BA_ "FlexKomSigStartPos" SG_ 160 CRASH_ECALL_RLOVR 7;
+BA_ "FlexKomSigLaenge" SG_ 160 CRASH_ECALL_RLOVR 64;
+BA_ "FlexKomSigName" SG_ 160 CRASH_ECALL_RLOVR "IMPACT";
+BA_ "FlexKomComment" SG_ 160 CRASH_ECALL_RLOVR "Impact events";
+BA_ "FlexKomIsMotorola" SG_ 160 CRASH_ECALL_RLOVR 1;
+BA_ "GenSigSendType" SG_ 160 CRASH_ECALL_REAR 2;
+BA_ "GenSigCycleTime" SG_ 160 CRASH_ECALL_REAR 0;
+BA_ "GenSigCycleTimeActive" SG_ 160 CRASH_ECALL_REAR 20;
+BA_ "FlexKomSigStartValue" SG_ 160 CRASH_ECALL_REAR "0000000000000000h";
+BA_ "GenSigStartValue" SG_ 160 CRASH_ECALL_REAR 0;
+BA_ "FlexKomSID" SG_ 160 CRASH_ECALL_REAR 3370;
+BA_ "FlexKomSigStartPos" SG_ 160 CRASH_ECALL_REAR 7;
+BA_ "FlexKomSigLaenge" SG_ 160 CRASH_ECALL_REAR 64;
+BA_ "FlexKomSigName" SG_ 160 CRASH_ECALL_REAR "IMPACT";
+BA_ "FlexKomComment" SG_ 160 CRASH_ECALL_REAR "Impact events";
+BA_ "FlexKomIsMotorola" SG_ 160 CRASH_ECALL_REAR 1;
+BA_ "GenSigSendType" SG_ 160 CRASH_ECALL_FRONT 2;
+BA_ "GenSigCycleTime" SG_ 160 CRASH_ECALL_FRONT 0;
+BA_ "GenSigCycleTimeActive" SG_ 160 CRASH_ECALL_FRONT 20;
+BA_ "FlexKomSigStartValue" SG_ 160 CRASH_ECALL_FRONT "0000000000000000h";
+BA_ "GenSigStartValue" SG_ 160 CRASH_ECALL_FRONT 0;
+BA_ "FlexKomSID" SG_ 160 CRASH_ECALL_FRONT 3370;
+BA_ "FlexKomSigStartPos" SG_ 160 CRASH_ECALL_FRONT 7;
+BA_ "FlexKomSigLaenge" SG_ 160 CRASH_ECALL_FRONT 64;
+BA_ "FlexKomSigName" SG_ 160 CRASH_ECALL_FRONT "IMPACT";
+BA_ "FlexKomComment" SG_ 160 CRASH_ECALL_FRONT "Impact events";
+BA_ "FlexKomIsMotorola" SG_ 160 CRASH_ECALL_FRONT 1;
+BA_ "GenSigSendType" SG_ 160 CRASH_ECALL 2;
+BA_ "GenSigCycleTime" SG_ 160 CRASH_ECALL 0;
+BA_ "GenSigCycleTimeActive" SG_ 160 CRASH_ECALL 20;
+BA_ "FlexKomSigStartValue" SG_ 160 CRASH_ECALL "0000000000000000h";
+BA_ "GenSigStartValue" SG_ 160 CRASH_ECALL 0;
+BA_ "FlexKomSID" SG_ 160 CRASH_ECALL 3370;
+BA_ "FlexKomSigStartPos" SG_ 160 CRASH_ECALL 7;
+BA_ "FlexKomSigLaenge" SG_ 160 CRASH_ECALL 64;
+BA_ "FlexKomSigName" SG_ 160 CRASH_ECALL "IMPACT";
+BA_ "FlexKomComment" SG_ 160 CRASH_ECALL "Impact events";
+BA_ "FlexKomIsMotorola" SG_ 160 CRASH_ECALL 1;
+BA_ "GenSigSendType" SG_ 160 CRASH_DOOR_UNLOCK 2;
+BA_ "GenSigCycleTime" SG_ 160 CRASH_DOOR_UNLOCK 0;
+BA_ "GenSigCycleTimeActive" SG_ 160 CRASH_DOOR_UNLOCK 20;
+BA_ "FlexKomSigStartValue" SG_ 160 CRASH_DOOR_UNLOCK "0000000000000000h";
+BA_ "GenSigStartValue" SG_ 160 CRASH_DOOR_UNLOCK 0;
+BA_ "FlexKomSID" SG_ 160 CRASH_DOOR_UNLOCK 3370;
+BA_ "FlexKomSigStartPos" SG_ 160 CRASH_DOOR_UNLOCK 7;
+BA_ "FlexKomSigLaenge" SG_ 160 CRASH_DOOR_UNLOCK 64;
+BA_ "FlexKomSigName" SG_ 160 CRASH_DOOR_UNLOCK "IMPACT";
+BA_ "FlexKomComment" SG_ 160 CRASH_DOOR_UNLOCK "Impact events";
+BA_ "FlexKomIsMotorola" SG_ 160 CRASH_DOOR_UNLOCK 1;
+BA_ "GenSigSendType" SG_ 160 AB_DEPLOY_SIDE 2;
+BA_ "GenSigCycleTime" SG_ 160 AB_DEPLOY_SIDE 0;
+BA_ "GenSigCycleTimeActive" SG_ 160 AB_DEPLOY_SIDE 20;
+BA_ "FlexKomSigStartValue" SG_ 160 AB_DEPLOY_SIDE "0000000000000000h";
+BA_ "GenSigStartValue" SG_ 160 AB_DEPLOY_SIDE 0;
+BA_ "FlexKomSID" SG_ 160 AB_DEPLOY_SIDE 3370;
+BA_ "FlexKomSigStartPos" SG_ 160 AB_DEPLOY_SIDE 7;
+BA_ "FlexKomSigLaenge" SG_ 160 AB_DEPLOY_SIDE 64;
+BA_ "FlexKomSigName" SG_ 160 AB_DEPLOY_SIDE "IMPACT";
+BA_ "FlexKomComment" SG_ 160 AB_DEPLOY_SIDE "Impact events";
+BA_ "FlexKomIsMotorola" SG_ 160 AB_DEPLOY_SIDE 1;
+BA_ "GenSigSendType" SG_ 160 AB_DEPLOY_RLOVR 2;
+BA_ "GenSigCycleTime" SG_ 160 AB_DEPLOY_RLOVR 0;
+BA_ "GenSigCycleTimeActive" SG_ 160 AB_DEPLOY_RLOVR 20;
+BA_ "FlexKomSigStartValue" SG_ 160 AB_DEPLOY_RLOVR "0000000000000000h";
+BA_ "GenSigStartValue" SG_ 160 AB_DEPLOY_RLOVR 0;
+BA_ "FlexKomSID" SG_ 160 AB_DEPLOY_RLOVR 3370;
+BA_ "FlexKomSigStartPos" SG_ 160 AB_DEPLOY_RLOVR 7;
+BA_ "FlexKomSigLaenge" SG_ 160 AB_DEPLOY_RLOVR 64;
+BA_ "FlexKomSigName" SG_ 160 AB_DEPLOY_RLOVR "IMPACT";
+BA_ "FlexKomComment" SG_ 160 AB_DEPLOY_RLOVR "Impact events";
+BA_ "FlexKomIsMotorola" SG_ 160 AB_DEPLOY_RLOVR 1;
+BA_ "GenSigSendType" SG_ 160 AB_DEPLOY_RAER 2;
+BA_ "GenSigCycleTime" SG_ 160 AB_DEPLOY_RAER 0;
+BA_ "GenSigCycleTimeActive" SG_ 160 AB_DEPLOY_RAER 20;
+BA_ "FlexKomSigStartValue" SG_ 160 AB_DEPLOY_RAER "0000000000000000h";
+BA_ "GenSigStartValue" SG_ 160 AB_DEPLOY_RAER 0;
+BA_ "FlexKomSID" SG_ 160 AB_DEPLOY_RAER 3370;
+BA_ "FlexKomSigStartPos" SG_ 160 AB_DEPLOY_RAER 7;
+BA_ "FlexKomSigLaenge" SG_ 160 AB_DEPLOY_RAER 64;
+BA_ "FlexKomSigName" SG_ 160 AB_DEPLOY_RAER "IMPACT";
+BA_ "FlexKomComment" SG_ 160 AB_DEPLOY_RAER "Impact events";
+BA_ "FlexKomIsMotorola" SG_ 160 AB_DEPLOY_RAER 1;
+BA_ "GenSigSendType" SG_ 160 AB_DEPLOY_FRONT 2;
+BA_ "GenSigCycleTime" SG_ 160 AB_DEPLOY_FRONT 0;
+BA_ "GenSigCycleTimeActive" SG_ 160 AB_DEPLOY_FRONT 20;
+BA_ "FlexKomSigStartValue" SG_ 160 AB_DEPLOY_FRONT "0000000000000000h";
+BA_ "GenSigStartValue" SG_ 160 AB_DEPLOY_FRONT 0;
+BA_ "FlexKomSID" SG_ 160 AB_DEPLOY_FRONT 3370;
+BA_ "FlexKomSigStartPos" SG_ 160 AB_DEPLOY_FRONT 7;
+BA_ "FlexKomSigLaenge" SG_ 160 AB_DEPLOY_FRONT 64;
+BA_ "FlexKomSigName" SG_ 160 AB_DEPLOY_FRONT "IMPACT";
+BA_ "FlexKomComment" SG_ 160 AB_DEPLOY_FRONT "Impact events";
+BA_ "FlexKomIsMotorola" SG_ 160 AB_DEPLOY_FRONT 1;
+BA_ "GenSigSendType" SG_ 160 AB_DEPLOY 2;
+BA_ "GenSigCycleTime" SG_ 160 AB_DEPLOY 0;
+BA_ "GenSigCycleTimeActive" SG_ 160 AB_DEPLOY 20;
+BA_ "FlexKomSigStartValue" SG_ 160 AB_DEPLOY "0000000000000000h";
+BA_ "GenSigStartValue" SG_ 160 AB_DEPLOY 0;
+BA_ "FlexKomSID" SG_ 160 AB_DEPLOY 3370;
+BA_ "FlexKomSigStartPos" SG_ 160 AB_DEPLOY 7;
+BA_ "FlexKomSigLaenge" SG_ 160 AB_DEPLOY 64;
+BA_ "FlexKomSigName" SG_ 160 AB_DEPLOY "IMPACT";
+BA_ "FlexKomComment" SG_ 160 AB_DEPLOY "Impact events";
+BA_ "FlexKomIsMotorola" SG_ 160 AB_DEPLOY 1;
+BA_ "GenSigSendType" SG_ 8 SRS_LMP_RQ 5;
+BA_ "GenSigCycleTime" SG_ 8 SRS_LMP_RQ 1000;
+BA_ "FlexKomSigStartValue" SG_ 8 SRS_LMP_RQ "00h";
+BA_ "GenSigStartValue" SG_ 8 SRS_LMP_RQ 0;
+BA_ "FlexKomSID" SG_ 8 SRS_LMP_RQ 3364;
+BA_ "FlexKomSigStartPos" SG_ 8 SRS_LMP_RQ 3;
+BA_ "FlexKomSigLaenge" SG_ 8 SRS_LMP_RQ 1;
+BA_ "FlexKomSigName" SG_ 8 SRS_LMP_RQ "SRS_LMP_RQ";
+BA_ "FlexKomComment" SG_ 8 SRS_LMP_RQ "SRS indicator lamp request";
+BA_ "FlexKomIsMotorola" SG_ 8 SRS_LMP_RQ 1;
+BA_ "GenSigSendType" SG_ 8 PSG_SEATBELT 5;
+BA_ "GenSigCycleTime" SG_ 8 PSG_SEATBELT 1000;
+BA_ "FlexKomSigStartValue" SG_ 8 PSG_SEATBELT "01h";
+BA_ "GenSigStartValue" SG_ 8 PSG_SEATBELT 1;
+BA_ "FlexKomSID" SG_ 8 PSG_SEATBELT 3366;
+BA_ "FlexKomSigStartPos" SG_ 8 PSG_SEATBELT 23;
+BA_ "FlexKomSigLaenge" SG_ 8 PSG_SEATBELT 2;
+BA_ "FlexKomSigName" SG_ 8 PSG_SEATBELT "PSG_SEATBELT";
+BA_ "FlexKomComment" SG_ 8 PSG_SEATBELT "Passenger seat belt status";
+BA_ "FlexKomIsMotorola" SG_ 8 PSG_SEATBELT 1;
+BA_ "GenSigSendType" SG_ 8 PSG_BAG_DSBL 5;
+BA_ "GenSigCycleTime" SG_ 8 PSG_BAG_DSBL 1000;
+BA_ "FlexKomSigStartValue" SG_ 8 PSG_BAG_DSBL "00h";
+BA_ "GenSigStartValue" SG_ 8 PSG_BAG_DSBL 0;
+BA_ "FlexKomSID" SG_ 8 PSG_BAG_DSBL 3368;
+BA_ "FlexKomSigStartPos" SG_ 8 PSG_BAG_DSBL 46;
+BA_ "FlexKomSigLaenge" SG_ 8 PSG_BAG_DSBL 1;
+BA_ "FlexKomSigName" SG_ 8 PSG_BAG_DSBL "PSG_BAG_DSBL";
+BA_ "FlexKomComment" SG_ 8 PSG_BAG_DSBL "Pass. A/B disabled (required for SRIM)";
+BA_ "FlexKomIsMotorola" SG_ 8 PSG_BAG_DSBL 1;
+BA_ "GenSigSendType" SG_ 8 DRV_SEATBELT 5;
+BA_ "GenSigCycleTime" SG_ 8 DRV_SEATBELT 1000;
+BA_ "FlexKomSigStartValue" SG_ 8 DRV_SEATBELT "01h";
+BA_ "GenSigStartValue" SG_ 8 DRV_SEATBELT 1;
+BA_ "FlexKomSID" SG_ 8 DRV_SEATBELT 3367;
+BA_ "FlexKomSigStartPos" SG_ 8 DRV_SEATBELT 31;
+BA_ "FlexKomSigLaenge" SG_ 8 DRV_SEATBELT 2;
+BA_ "FlexKomSigName" SG_ 8 DRV_SEATBELT "DRV_SEATBELT";
+BA_ "FlexKomComment" SG_ 8 DRV_SEATBELT "Driver seat belt status";
+BA_ "FlexKomIsMotorola" SG_ 8 DRV_SEATBELT 1;
+BA_ "GenSigSendType" SG_ 8 BUS_OFF_SRS 5;
+BA_ "GenSigCycleTime" SG_ 8 BUS_OFF_SRS 1000;
+BA_ "FlexKomSigStartValue" SG_ 8 BUS_OFF_SRS "00h";
+BA_ "GenSigStartValue" SG_ 8 BUS_OFF_SRS 0;
+BA_ "FlexKomSID" SG_ 8 BUS_OFF_SRS 18266;
+BA_ "FlexKomSigStartPos" SG_ 8 BUS_OFF_SRS 47;
+BA_ "FlexKomSigLaenge" SG_ 8 BUS_OFF_SRS 1;
+BA_ "FlexKomSigName" SG_ 8 BUS_OFF_SRS "BUS_OFF_SRS";
+BA_ "FlexKomComment" SG_ 8 BUS_OFF_SRS "Bus off flag set";
+BA_ "FlexKomIsMotorola" SG_ 8 BUS_OFF_SRS 1;
+BA_ "FlexKomSigStartValue" SG_ 720 PSG_OC_FAULT "00h";
+BA_ "GenSigStartValue" SG_ 720 PSG_OC_FAULT 0;
+BA_ "FlexKomSID" SG_ 720 PSG_OC_FAULT 3372;
+BA_ "FlexKomSigStartPos" SG_ 720 PSG_OC_FAULT 3;
+BA_ "FlexKomSigLaenge" SG_ 720 PSG_OC_FAULT 1;
+BA_ "FlexKomSigName" SG_ 720 PSG_OC_FAULT "PSG_OC_FAULT";
+BA_ "FlexKomComment" SG_ 720 PSG_OC_FAULT "Passenger occupant classification fault";
+BA_ "FlexKomIsMotorola" SG_ 720 PSG_OC_FAULT 1;
+BA_ "FlexKomSigStartValue" SG_ 720 PSG_OC "07h";
+BA_ "GenSigStartValue" SG_ 720 PSG_OC 7;
+BA_ "FlexKomSID" SG_ 720 PSG_OC 3371;
+BA_ "FlexKomSigStartPos" SG_ 720 PSG_OC 2;
+BA_ "FlexKomSigLaenge" SG_ 720 PSG_OC 3;
+BA_ "FlexKomSigName" SG_ 720 PSG_OC "PSG_OC";
+BA_ "FlexKomComment" SG_ 720 PSG_OC "Occupant classification passenger";
+BA_ "FlexKomIsMotorola" SG_ 720 PSG_OC 1;
+BA_ "GenSigSendType" SG_ 1789 TRANS 0;
+BA_ "GenSigCycleTime" SG_ 1789 TRANS 300;
+BA_ "FlexKomSigStartValue" SG_ 1789 TRANS "0300000000000000h";
+BA_ "GenSigStartValue" SG_ 1789 TRANS 0;
+BA_ "FlexKomSID" SG_ 1789 TRANS 16691;
+BA_ "FlexKomSigStartPos" SG_ 1789 TRANS 7;
+BA_ "FlexKomSigLaenge" SG_ 1789 TRANS 64;
+BA_ "FlexKomSigName" SG_ 1789 TRANS "NET_CFG";
+BA_ "FlexKomComment" SG_ 1789 TRANS "Network ECU configuration";
+BA_ "FlexKomIsMotorola" SG_ 1789 TRANS 1;
+BA_ "GenSigSendType" SG_ 1789 SAS 0;
+BA_ "GenSigCycleTime" SG_ 1789 SAS 300;
+BA_ "FlexKomSigStartValue" SG_ 1789 SAS "0300000000000000h";
+BA_ "GenSigStartValue" SG_ 1789 SAS 0;
+BA_ "FlexKomSID" SG_ 1789 SAS 16691;
+BA_ "FlexKomSigStartPos" SG_ 1789 SAS 7;
+BA_ "FlexKomSigLaenge" SG_ 1789 SAS 64;
+BA_ "FlexKomSigName" SG_ 1789 SAS "NET_CFG";
+BA_ "FlexKomComment" SG_ 1789 SAS "Network ECU configuration";
+BA_ "FlexKomIsMotorola" SG_ 1789 SAS 1;
+BA_ "GenSigSendType" SG_ 1789 OSS 0;
+BA_ "GenSigCycleTime" SG_ 1789 OSS 300;
+BA_ "FlexKomSigStartValue" SG_ 1789 OSS "0300000000000000h";
+BA_ "GenSigStartValue" SG_ 1789 OSS 0;
+BA_ "FlexKomSID" SG_ 1789 OSS 16691;
+BA_ "FlexKomSigStartPos" SG_ 1789 OSS 7;
+BA_ "FlexKomSigLaenge" SG_ 1789 OSS 64;
+BA_ "FlexKomSigName" SG_ 1789 OSS "NET_CFG";
+BA_ "FlexKomComment" SG_ 1789 OSS "Network ECU configuration";
+BA_ "FlexKomIsMotorola" SG_ 1789 OSS 1;
+BA_ "GenSigSendType" SG_ 1789 OCM 0;
+BA_ "GenSigCycleTime" SG_ 1789 OCM 300;
+BA_ "FlexKomSigStartValue" SG_ 1789 OCM "0300000000000000h";
+BA_ "GenSigStartValue" SG_ 1789 OCM 0;
+BA_ "FlexKomSID" SG_ 1789 OCM 16691;
+BA_ "FlexKomSigStartPos" SG_ 1789 OCM 7;
+BA_ "FlexKomSigLaenge" SG_ 1789 OCM 64;
+BA_ "FlexKomSigName" SG_ 1789 OCM "NET_CFG";
+BA_ "FlexKomComment" SG_ 1789 OCM "Network ECU configuration";
+BA_ "FlexKomIsMotorola" SG_ 1789 OCM 1;
+BA_ "GenSigSendType" SG_ 1789 NET_CFG_STAT 0;
+BA_ "GenSigCycleTime" SG_ 1789 NET_CFG_STAT 300;
+BA_ "FlexKomSigStartValue" SG_ 1789 NET_CFG_STAT "0300000000000000h";
+BA_ "GenSigStartValue" SG_ 1789 NET_CFG_STAT 3;
+BA_ "FlexKomSID" SG_ 1789 NET_CFG_STAT 16691;
+BA_ "FlexKomSigStartPos" SG_ 1789 NET_CFG_STAT 7;
+BA_ "FlexKomSigLaenge" SG_ 1789 NET_CFG_STAT 64;
+BA_ "FlexKomSigName" SG_ 1789 NET_CFG_STAT "NET_CFG";
+BA_ "FlexKomComment" SG_ 1789 NET_CFG_STAT "Network ECU configuration";
+BA_ "FlexKomIsMotorola" SG_ 1789 NET_CFG_STAT 1;
+BA_ "GenSigSendType" SG_ 1789 METER 0;
+BA_ "GenSigCycleTime" SG_ 1789 METER 300;
+BA_ "FlexKomSigStartValue" SG_ 1789 METER "0300000000000000h";
+BA_ "GenSigStartValue" SG_ 1789 METER 0;
+BA_ "FlexKomSID" SG_ 1789 METER 16691;
+BA_ "FlexKomSigStartPos" SG_ 1789 METER 7;
+BA_ "FlexKomSigLaenge" SG_ 1789 METER 64;
+BA_ "FlexKomSigName" SG_ 1789 METER "NET_CFG";
+BA_ "FlexKomComment" SG_ 1789 METER "Network ECU configuration";
+BA_ "FlexKomIsMotorola" SG_ 1789 METER 1;
+BA_ "GenSigSendType" SG_ 1789 LEVER 0;
+BA_ "GenSigCycleTime" SG_ 1789 LEVER 300;
+BA_ "FlexKomSigStartValue" SG_ 1789 LEVER "0300000000000000h";
+BA_ "GenSigStartValue" SG_ 1789 LEVER 0;
+BA_ "FlexKomSID" SG_ 1789 LEVER 16691;
+BA_ "FlexKomSigStartPos" SG_ 1789 LEVER 7;
+BA_ "FlexKomSigLaenge" SG_ 1789 LEVER 64;
+BA_ "FlexKomSigName" SG_ 1789 LEVER "NET_CFG";
+BA_ "FlexKomComment" SG_ 1789 LEVER "Network ECU configuration";
+BA_ "FlexKomIsMotorola" SG_ 1789 LEVER 1;
+BA_ "GenSigSendType" SG_ 1789 FCM_CAM 0;
+BA_ "GenSigCycleTime" SG_ 1789 FCM_CAM 300;
+BA_ "FlexKomSigStartValue" SG_ 1789 FCM_CAM "0300000000000000h";
+BA_ "GenSigStartValue" SG_ 1789 FCM_CAM 0;
+BA_ "FlexKomSID" SG_ 1789 FCM_CAM 16691;
+BA_ "FlexKomSigStartPos" SG_ 1789 FCM_CAM 7;
+BA_ "FlexKomSigLaenge" SG_ 1789 FCM_CAM 64;
+BA_ "FlexKomSigName" SG_ 1789 FCM_CAM "NET_CFG";
+BA_ "FlexKomComment" SG_ 1789 FCM_CAM "Network ECU configuration";
+BA_ "FlexKomIsMotorola" SG_ 1789 FCM_CAM 1;
+BA_ "GenSigSendType" SG_ 1789 EV 0;
+BA_ "GenSigCycleTime" SG_ 1789 EV 300;
+BA_ "FlexKomSigStartValue" SG_ 1789 EV "0300000000000000h";
+BA_ "GenSigStartValue" SG_ 1789 EV 0;
+BA_ "FlexKomSID" SG_ 1789 EV 16691;
+BA_ "FlexKomSigStartPos" SG_ 1789 EV 7;
+BA_ "FlexKomSigLaenge" SG_ 1789 EV 64;
+BA_ "FlexKomSigName" SG_ 1789 EV "NET_CFG";
+BA_ "FlexKomComment" SG_ 1789 EV "Network ECU configuration";
+BA_ "FlexKomIsMotorola" SG_ 1789 EV 1;
+BA_ "GenSigSendType" SG_ 1789 EPS 0;
+BA_ "GenSigCycleTime" SG_ 1789 EPS 300;
+BA_ "FlexKomSigStartValue" SG_ 1789 EPS "0300000000000000h";
+BA_ "GenSigStartValue" SG_ 1789 EPS 0;
+BA_ "FlexKomSID" SG_ 1789 EPS 16691;
+BA_ "FlexKomSigStartPos" SG_ 1789 EPS 7;
+BA_ "FlexKomSigLaenge" SG_ 1789 EPS 64;
+BA_ "FlexKomSigName" SG_ 1789 EPS "NET_CFG";
+BA_ "FlexKomComment" SG_ 1789 EPS "Network ECU configuration";
+BA_ "FlexKomIsMotorola" SG_ 1789 EPS 1;
+BA_ "GenSigSendType" SG_ 1789 ENG 0;
+BA_ "GenSigCycleTime" SG_ 1789 ENG 300;
+BA_ "FlexKomSigStartValue" SG_ 1789 ENG "0300000000000000h";
+BA_ "GenSigStartValue" SG_ 1789 ENG 0;
+BA_ "FlexKomSID" SG_ 1789 ENG 16691;
+BA_ "FlexKomSigStartPos" SG_ 1789 ENG 7;
+BA_ "FlexKomSigLaenge" SG_ 1789 ENG 64;
+BA_ "FlexKomSigName" SG_ 1789 ENG "NET_CFG";
+BA_ "FlexKomComment" SG_ 1789 ENG "Network ECU configuration";
+BA_ "FlexKomIsMotorola" SG_ 1789 ENG 1;
+BA_ "GenSigSendType" SG_ 1789 AWC_ECU 0;
+BA_ "GenSigCycleTime" SG_ 1789 AWC_ECU 300;
+BA_ "FlexKomSigStartValue" SG_ 1789 AWC_ECU "0300000000000000h";
+BA_ "GenSigStartValue" SG_ 1789 AWC_ECU 0;
+BA_ "FlexKomSID" SG_ 1789 AWC_ECU 16691;
+BA_ "FlexKomSigStartPos" SG_ 1789 AWC_ECU 7;
+BA_ "FlexKomSigLaenge" SG_ 1789 AWC_ECU 64;
+BA_ "FlexKomSigName" SG_ 1789 AWC_ECU "NET_CFG";
+BA_ "FlexKomComment" SG_ 1789 AWC_ECU "Network ECU configuration";
+BA_ "FlexKomIsMotorola" SG_ 1789 AWC_ECU 1;
+BA_ "GenSigSendType" SG_ 1789 ASG 0;
+BA_ "GenSigCycleTime" SG_ 1789 ASG 300;
+BA_ "FlexKomSigStartValue" SG_ 1789 ASG "0300000000000000h";
+BA_ "GenSigStartValue" SG_ 1789 ASG 0;
+BA_ "FlexKomSID" SG_ 1789 ASG 16691;
+BA_ "FlexKomSigStartPos" SG_ 1789 ASG 7;
+BA_ "FlexKomSigLaenge" SG_ 1789 ASG 64;
+BA_ "FlexKomSigName" SG_ 1789 ASG "NET_CFG";
+BA_ "FlexKomComment" SG_ 1789 ASG "Network ECU configuration";
+BA_ "FlexKomIsMotorola" SG_ 1789 ASG 1;
+BA_ "GenSigSendType" SG_ 1789 ACCS 0;
+BA_ "GenSigCycleTime" SG_ 1789 ACCS 300;
+BA_ "FlexKomSigStartValue" SG_ 1789 ACCS "0300000000000000h";
+BA_ "GenSigStartValue" SG_ 1789 ACCS 0;
+BA_ "FlexKomSID" SG_ 1789 ACCS 16691;
+BA_ "FlexKomSigStartPos" SG_ 1789 ACCS 7;
+BA_ "FlexKomSigLaenge" SG_ 1789 ACCS 64;
+BA_ "FlexKomSigName" SG_ 1789 ACCS "NET_CFG";
+BA_ "FlexKomComment" SG_ 1789 ACCS "Network ECU configuration";
+BA_ "FlexKomIsMotorola" SG_ 1789 ACCS 1;
+BA_ "GenSigSendType" SG_ 1789 ABS_ASC 0;
+BA_ "GenSigCycleTime" SG_ 1789 ABS_ASC 300;
+BA_ "FlexKomSigStartValue" SG_ 1789 ABS_ASC "0300000000000000h";
+BA_ "GenSigStartValue" SG_ 1789 ABS_ASC 0;
+BA_ "FlexKomSID" SG_ 1789 ABS_ASC 16691;
+BA_ "FlexKomSigStartPos" SG_ 1789 ABS_ASC 7;
+BA_ "FlexKomSigLaenge" SG_ 1789 ABS_ASC 64;
+BA_ "FlexKomSigName" SG_ 1789 ABS_ASC "NET_CFG";
+BA_ "FlexKomComment" SG_ 1789 ABS_ASC "Network ECU configuration";
+BA_ "FlexKomIsMotorola" SG_ 1789 ABS_ASC 1;
+BA_ "GenSigSendType" SG_ 776 ENG_RPM 0;
+BA_ "GenSigCycleTime" SG_ 776 ENG_RPM 10;
+BA_ "FlexKomSigStartValue" SG_ 776 ENG_RPM "FFFFh";
+BA_ "GenSigStartValue" SG_ 776 ENG_RPM 65535;
+BA_ "FlexKomSID" SG_ 776 ENG_RPM 242;
+BA_ "FlexKomSigStartPos" SG_ 776 ENG_RPM 15;
+BA_ "FlexKomSigLaenge" SG_ 776 ENG_RPM 16;
+BA_ "FlexKomSigName" SG_ 776 ENG_RPM "ENG_RPM";
+BA_ "FlexKomComment" SG_ 776 ENG_RPM "Engine speed";
+BA_ "FlexKomIsMotorola" SG_ 776 ENG_RPM 1;
+BA_ "GenSigSendType" SG_ 528 CRUISE_EGD 0;
+BA_ "GenSigCycleTime" SG_ 528 CRUISE_EGD 20;
+BA_ "FlexKomSigStartValue" SG_ 528 CRUISE_EGD "00h";
+BA_ "GenSigStartValue" SG_ 528 CRUISE_EGD 0;
+BA_ "FlexKomSID" SG_ 528 CRUISE_EGD 132;
+BA_ "FlexKomSigStartPos" SG_ 528 CRUISE_EGD 36;
+BA_ "FlexKomSigLaenge" SG_ 528 CRUISE_EGD 1;
+BA_ "FlexKomSigName" SG_ 528 CRUISE_EGD "CRUISE_EGD";
+BA_ "FlexKomComment" SG_ 528 CRUISE_EGD "Cruise system is controlling speed";
+BA_ "FlexKomIsMotorola" SG_ 528 CRUISE_EGD 1;
+BA_ "GenSigSendType" SG_ 566 LRW 0;
+BA_ "GenSigCycleTime" SG_ 566 LRW 10;
+BA_ "FlexKomSigStartValue" SG_ 566 LRW "3FFF3FFF030000FFh";
+BA_ "GenSigStartValue" SG_ 566 LRW 16383;
+BA_ "FlexKomSID" SG_ 566 LRW 392;
+BA_ "FlexKomSigStartPos" SG_ 566 LRW 7;
+BA_ "FlexKomSigLaenge" SG_ 566 LRW 64;
+BA_ "FlexKomSigName" SG_ 566 LRW "LRW_ST";
+BA_ "FlexKomComment" SG_ 566 LRW "Status Lenkradwinkel";
+BA_ "FlexKomIsMotorola" SG_ 566 LRW 1;
+BA_ "GenSigSendType" SG_ 839 PSG_SBLT_DISP 5;
+BA_ "GenSigCycleTime" SG_ 839 PSG_SBLT_DISP 100;
+BA_ "FlexKomSigStartValue" SG_ 839 PSG_SBLT_DISP "00h";
+BA_ "GenSigStartValue" SG_ 839 PSG_SBLT_DISP 0;
+BA_ "FlexKomSID" SG_ 839 PSG_SBLT_DISP 18268;
+BA_ "FlexKomSigStartPos" SG_ 839 PSG_SBLT_DISP 5;
+BA_ "FlexKomSigLaenge" SG_ 839 PSG_SBLT_DISP 2;
+BA_ "FlexKomSigName" SG_ 839 PSG_SBLT_DISP "PSG_SBLT_DISP";
+BA_ "FlexKomComment" SG_ 839 PSG_SBLT_DISP "Passenger seat belt status for Meter input";
+BA_ "FlexKomIsMotorola" SG_ 839 PSG_SBLT_DISP 1;
+BA_ "GenSigSendType" SG_ 839 DRV_SBLT_DISP 5;
+BA_ "GenSigCycleTime" SG_ 839 DRV_SBLT_DISP 100;
+BA_ "FlexKomSigStartValue" SG_ 839 DRV_SBLT_DISP "00h";
+BA_ "GenSigStartValue" SG_ 839 DRV_SBLT_DISP 0;
+BA_ "FlexKomSID" SG_ 839 DRV_SBLT_DISP 17353;
+BA_ "FlexKomSigStartPos" SG_ 839 DRV_SBLT_DISP 1;
+BA_ "FlexKomSigLaenge" SG_ 839 DRV_SBLT_DISP 2;
+BA_ "FlexKomSigName" SG_ 839 DRV_SBLT_DISP "DRV_SBLT_DISP";
+BA_ "FlexKomComment" SG_ 839 DRV_SBLT_DISP "Driver seat belt status for Meter input";
+BA_ "FlexKomIsMotorola" SG_ 839 DRV_SBLT_DISP 1;
+BA_ "GenSigSendType" SG_ 340 ODO 0;
+BA_ "GenSigCycleTime" SG_ 340 ODO 100;
+BA_ "FlexKomSigStartValue" SG_ 340 ODO "FFFFFFh";
+BA_ "GenSigStartValue" SG_ 340 ODO 16777215;
+BA_ "FlexKomSID" SG_ 340 ODO 18184;
+BA_ "FlexKomSigStartPos" SG_ 340 ODO 47;
+BA_ "FlexKomSigLaenge" SG_ 340 ODO 24;
+BA_ "FlexKomSigName" SG_ 340 ODO "ODO";
+BA_ "FlexKomComment" SG_ 340 ODO "Odometer";
+BA_ "FlexKomIsMotorola" SG_ 340 ODO 1;
+BA_ "GenSigSendType" SG_ 546 LDW_STAT_RQ 5;
+BA_ "GenSigCycleTime" SG_ 546 LDW_STAT_RQ 100;
+BA_ "FlexKomSigStartValue" SG_ 546 LDW_STAT_RQ "00h";
+BA_ "GenSigStartValue" SG_ 546 LDW_STAT_RQ 0;
+BA_ "FlexKomSID" SG_ 546 LDW_STAT_RQ 17449;
+BA_ "FlexKomSigStartPos" SG_ 546 LDW_STAT_RQ 36;
+BA_ "FlexKomSigLaenge" SG_ 546 LDW_STAT_RQ 3;
+BA_ "FlexKomSigName" SG_ 546 LDW_STAT_RQ "LDW_STAT_RQ";
+BA_ "FlexKomComment" SG_ 546 LDW_STAT_RQ "LDW status request";
+BA_ "FlexKomIsMotorola" SG_ 546 LDW_STAT_RQ 1;
+BA_ "FlexKomSigStartValue" SG_ 323 PWR_MG_MODE "00h";
+BA_ "GenSigStartValue" SG_ 323 PWR_MG_MODE 0;
+BA_ "FlexKomSID" SG_ 323 PWR_MG_MODE 17581;
+BA_ "FlexKomSigStartPos" SG_ 323 PWR_MG_MODE 38;
+BA_ "FlexKomSigLaenge" SG_ 323 PWR_MG_MODE 4;
+BA_ "FlexKomSigName" SG_ 323 PWR_MG_MODE "PWR_MG_MODE";
+BA_ "FlexKomComment" SG_ 323 PWR_MG_MODE "power manegement mode";
+BA_ "FlexKomIsMotorola" SG_ 323 PWR_MG_MODE 1;
+BA_ "FlexKomSigStartValue" SG_ 813 MTR_REV_2 "4E20h";
+BA_ "GenSigStartValue" SG_ 813 MTR_REV_2 20000;
+BA_ "FlexKomSID" SG_ 813 MTR_REV_2 18493;
+BA_ "FlexKomSigStartPos" SG_ 813 MTR_REV_2 31;
+BA_ "FlexKomSigLaenge" SG_ 813 MTR_REV_2 16;
+BA_ "FlexKomSigName" SG_ 813 MTR_REV_2 "MTR_REV_2";
+BA_ "FlexKomComment" SG_ 813 MTR_REV_2 "Motor 2 revolution";
+BA_ "FlexKomIsMotorola" SG_ 813 MTR_REV_2 1;
+BA_ "FlexKomSigStartValue" SG_ 813 MTR_REV_1 "4E20h";
+BA_ "GenSigStartValue" SG_ 813 MTR_REV_1 20000;
+BA_ "FlexKomSID" SG_ 813 MTR_REV_1 18492;
+BA_ "FlexKomSigStartPos" SG_ 813 MTR_REV_1 15;
+BA_ "FlexKomSigLaenge" SG_ 813 MTR_REV_1 16;
+BA_ "FlexKomSigName" SG_ 813 MTR_REV_1 "MTR_REV_1";
+BA_ "FlexKomComment" SG_ 813 MTR_REV_1 "Motor 1 revolution";
+BA_ "FlexKomIsMotorola" SG_ 813 MTR_REV_1 1;
+BA_ "GenSigSendType" SG_ 558 EDR_CC_STATE 5;
+BA_ "GenSigCycleTime" SG_ 558 EDR_CC_STATE 100;
+BA_ "FlexKomSigStartValue" SG_ 558 EDR_CC_STATE "00h";
+BA_ "GenSigStartValue" SG_ 558 EDR_CC_STATE 0;
+BA_ "FlexKomSID" SG_ 558 EDR_CC_STATE 19997;
+BA_ "FlexKomSigStartPos" SG_ 558 EDR_CC_STATE 62;
+BA_ "FlexKomSigLaenge" SG_ 558 EDR_CC_STATE 3;
+BA_ "FlexKomSigName" SG_ 558 EDR_CC_STATE "EDR_CC_STATE";
+BA_ "FlexKomComment" SG_ 558 EDR_CC_STATE "CC status for EDR";
+BA_ "FlexKomIsMotorola" SG_ 558 EDR_CC_STATE 1;
+BA_ "GenSigSendType" SG_ 558 EDR_AEB_STATE 5;
+BA_ "GenSigCycleTime" SG_ 558 EDR_AEB_STATE 100;
+BA_ "FlexKomSigStartValue" SG_ 558 EDR_AEB_STATE "00h";
+BA_ "GenSigStartValue" SG_ 558 EDR_AEB_STATE 0;
+BA_ "FlexKomSID" SG_ 558 EDR_AEB_STATE 19996;
+BA_ "FlexKomSigStartPos" SG_ 558 EDR_AEB_STATE 39;
+BA_ "FlexKomSigLaenge" SG_ 558 EDR_AEB_STATE 4;
+BA_ "FlexKomSigName" SG_ 558 EDR_AEB_STATE "EDR_AEB_STATE";
+BA_ "FlexKomComment" SG_ 558 EDR_AEB_STATE "AEB status for EDR";
+BA_ "FlexKomIsMotorola" SG_ 558 EDR_AEB_STATE 1;
+BA_ "GenSigSendType" SG_ 558 EDR_ACCS_STATE 5;
+BA_ "GenSigCycleTime" SG_ 558 EDR_ACCS_STATE 100;
+BA_ "FlexKomSigStartValue" SG_ 558 EDR_ACCS_STATE "00h";
+BA_ "GenSigStartValue" SG_ 558 EDR_ACCS_STATE 0;
+BA_ "FlexKomSID" SG_ 558 EDR_ACCS_STATE 19965;
+BA_ "FlexKomSigStartPos" SG_ 558 EDR_ACCS_STATE 59;
+BA_ "FlexKomSigLaenge" SG_ 558 EDR_ACCS_STATE 4;
+BA_ "FlexKomSigName" SG_ 558 EDR_ACCS_STATE "EDR_ACCS_STATE";
+BA_ "FlexKomComment" SG_ 558 EDR_ACCS_STATE "ACCS status for EDR";
+BA_ "FlexKomIsMotorola" SG_ 558 EDR_ACCS_STATE 1;
+BA_ "GenSigSendType" SG_ 789 BRK_SW 0;
+BA_ "GenSigCycleTime" SG_ 789 BRK_SW 20;
+BA_ "FlexKomSigStartValue" SG_ 789 BRK_SW "03h";
+BA_ "GenSigStartValue" SG_ 789 BRK_SW 3;
+BA_ "FlexKomSID" SG_ 789 BRK_SW 105;
+BA_ "FlexKomSigStartPos" SG_ 789 BRK_SW 6;
+BA_ "FlexKomSigLaenge" SG_ 789 BRK_SW 7;
+BA_ "FlexKomSigName" SG_ 789 BRK_SW "BRK_SW_ST";
+BA_ "FlexKomComment" SG_ 789 BRK_SW "Brake Switch Status";
+BA_ "FlexKomIsMotorola" SG_ 789 BRK_SW 1;
+BA_ "GenSigSendType" SG_ 1060 IGN_STAT 0;
+BA_ "GenSigCycleTime" SG_ 1060 IGN_STAT 40;
+BA_ "FlexKomSigStartValue" SG_ 1060 IGN_STAT "00h";
+BA_ "GenSigStartValue" SG_ 1060 IGN_STAT 0;
+BA_ "GenSigTimeout_SRS" SG_ 1060 IGN_STAT 420;
+BA_ "FlexKomSID" SG_ 1060 IGN_STAT 16658;
+BA_ "FlexKomSigStartPos" SG_ 1060 IGN_STAT 2;
+BA_ "FlexKomSigLaenge" SG_ 1060 IGN_STAT 3;
+BA_ "FlexKomSigName" SG_ 1060 IGN_STAT "IGN_STAT";
+BA_ "FlexKomComment" SG_ 1060 IGN_STAT "Ignition switch status";
+BA_ "FlexKomIsMotorola" SG_ 1060 IGN_STAT 1;
+BA_ "GenSigSendType" SG_ 1060 FAULT_DETECT_ENABLE 0;
+BA_ "GenSigCycleTime" SG_ 1060 FAULT_DETECT_ENABLE 40;
+BA_ "FlexKomSigStartValue" SG_ 1060 FAULT_DETECT_ENABLE "00h";
+BA_ "GenSigStartValue" SG_ 1060 FAULT_DETECT_ENABLE 0;
+BA_ "FlexKomSID" SG_ 1060 FAULT_DETECT_ENABLE 18160;
+BA_ "FlexKomSigStartPos" SG_ 1060 FAULT_DETECT_ENABLE 18;
+BA_ "FlexKomSigLaenge" SG_ 1060 FAULT_DETECT_ENABLE 1;
+BA_ "FlexKomSigName" SG_ 1060 FAULT_DETECT_ENABLE "FAULT_DETECT_ENABLE";
+BA_ "FlexKomComment" SG_ 1060 FAULT_DETECT_ENABLE "Fault detection enable";
+BA_ "FlexKomIsMotorola" SG_ 1060 FAULT_DETECT_ENABLE 1;
+BA_ "GenSigSendType" SG_ 816 ASC_ACTIVE 0;
+BA_ "GenSigCycleTime" SG_ 816 ASC_ACTIVE 20;
+BA_ "FlexKomSigStartValue" SG_ 816 ASC_ACTIVE "00h";
+BA_ "GenSigStartValue" SG_ 816 ASC_ACTIVE 0;
+BA_ "FlexKomSID" SG_ 816 ASC_ACTIVE 18588;
+BA_ "FlexKomSigStartPos" SG_ 816 ASC_ACTIVE 20;
+BA_ "FlexKomSigLaenge" SG_ 816 ASC_ACTIVE 1;
+BA_ "FlexKomSigName" SG_ 816 ASC_ACTIVE "ASC_ACTIVE";
+BA_ "FlexKomComment" SG_ 816 ASC_ACTIVE "any ASC event active";
+BA_ "FlexKomIsMotorola" SG_ 816 ASC_ACTIVE 1;
+BA_ "GenSigSendType" SG_ 816 ABS_RR 0;
+BA_ "GenSigCycleTime" SG_ 816 ABS_RR 20;
+BA_ "FlexKomSigStartValue" SG_ 816 ABS_RR "00h";
+BA_ "GenSigStartValue" SG_ 816 ABS_RR 0;
+BA_ "FlexKomSID" SG_ 816 ABS_RR 18270;
+BA_ "FlexKomSigStartPos" SG_ 816 ABS_RR 11;
+BA_ "FlexKomSigLaenge" SG_ 816 ABS_RR 4;
+BA_ "FlexKomSigName" SG_ 816 ABS_RR "ABS_CTL_STAT";
+BA_ "FlexKomComment" SG_ 816 ABS_RR "ABS control active status";
+BA_ "FlexKomIsMotorola" SG_ 816 ABS_RR 1;
+BA_ "GenSigSendType" SG_ 816 ABS_RL 0;
+BA_ "GenSigCycleTime" SG_ 816 ABS_RL 20;
+BA_ "FlexKomSigStartValue" SG_ 816 ABS_RL "00h";
+BA_ "GenSigStartValue" SG_ 816 ABS_RL 0;
+BA_ "FlexKomSID" SG_ 816 ABS_RL 18270;
+BA_ "FlexKomSigStartPos" SG_ 816 ABS_RL 11;
+BA_ "FlexKomSigLaenge" SG_ 816 ABS_RL 4;
+BA_ "FlexKomSigName" SG_ 816 ABS_RL "ABS_CTL_STAT";
+BA_ "FlexKomComment" SG_ 816 ABS_RL "ABS control active status";
+BA_ "FlexKomIsMotorola" SG_ 816 ABS_RL 1;
+BA_ "GenSigSendType" SG_ 816 ABS_FR 0;
+BA_ "GenSigCycleTime" SG_ 816 ABS_FR 20;
+BA_ "FlexKomSigStartValue" SG_ 816 ABS_FR "00h";
+BA_ "GenSigStartValue" SG_ 816 ABS_FR 0;
+BA_ "FlexKomSID" SG_ 816 ABS_FR 18270;
+BA_ "FlexKomSigStartPos" SG_ 816 ABS_FR 11;
+BA_ "FlexKomSigLaenge" SG_ 816 ABS_FR 4;
+BA_ "FlexKomSigName" SG_ 816 ABS_FR "ABS_CTL_STAT";
+BA_ "FlexKomComment" SG_ 816 ABS_FR "ABS control active status";
+BA_ "FlexKomIsMotorola" SG_ 816 ABS_FR 1;
+BA_ "GenSigSendType" SG_ 816 ABS_FL 0;
+BA_ "GenSigCycleTime" SG_ 816 ABS_FL 20;
+BA_ "FlexKomSigStartValue" SG_ 816 ABS_FL "00h";
+BA_ "GenSigStartValue" SG_ 816 ABS_FL 0;
+BA_ "FlexKomSID" SG_ 816 ABS_FL 18270;
+BA_ "FlexKomSigStartPos" SG_ 816 ABS_FL 11;
+BA_ "FlexKomSigLaenge" SG_ 816 ABS_FL 4;
+BA_ "FlexKomSigName" SG_ 816 ABS_FL "ABS_CTL_STAT";
+BA_ "FlexKomComment" SG_ 816 ABS_FL "ABS control active status";
+BA_ "FlexKomIsMotorola" SG_ 816 ABS_FL 1;
+BA_ "GenSigSendType" SG_ 1308 D_RS_SRS 1;
+BA_ "FlexKomSigStartValue" SG_ 1308 D_RS_SRS "0000000000000000h";
+BA_ "GenSigStartValue" SG_ 1308 D_RS_SRS 0;
+BA_ "FlexKomSID" SG_ 1308 D_RS_SRS 13596;
+BA_ "FlexKomSigStartPos" SG_ 1308 D_RS_SRS 7;
+BA_ "FlexKomSigLaenge" SG_ 1308 D_RS_SRS 64;
+BA_ "FlexKomSigName" SG_ 1308 D_RS_SRS "D_RS_SRS";
+BA_ "FlexKomComment" SG_ 1308 D_RS_SRS "Diagnostic response";
+BA_ "FlexKomIsMotorola" SG_ 1308 D_RS_SRS 1;
+BA_ "GenSigSendType" SG_ 1760 D_RQ_SRS 1;
+BA_ "FlexKomSigStartValue" SG_ 1760 D_RQ_SRS "0000000000000000h";
+BA_ "GenSigStartValue" SG_ 1760 D_RQ_SRS 0;
+BA_ "FlexKomSID" SG_ 1760 D_RQ_SRS 14048;
+BA_ "FlexKomSigStartPos" SG_ 1760 D_RQ_SRS 7;
+BA_ "FlexKomSigLaenge" SG_ 1760 D_RQ_SRS 64;
+BA_ "FlexKomSigName" SG_ 1760 D_RQ_SRS "D_RQ_SRS";
+BA_ "FlexKomComment" SG_ 1760 D_RQ_SRS "Diagnostic request";
+BA_ "FlexKomIsMotorola" SG_ 1760 D_RQ_SRS 1;
+BA_ "GenSigSendType" SG_ 2015 D_RQ_GLOBAL 1;
+BA_ "FlexKomSigStartValue" SG_ 2015 D_RQ_GLOBAL "0000000000000000h";
+BA_ "GenSigStartValue" SG_ 2015 D_RQ_GLOBAL 0;
+BA_ "FlexKomSID" SG_ 2015 D_RQ_GLOBAL 16412;
+BA_ "FlexKomSigStartPos" SG_ 2015 D_RQ_GLOBAL 7;
+BA_ "FlexKomSigLaenge" SG_ 2015 D_RQ_GLOBAL 64;
+BA_ "FlexKomSigName" SG_ 2015 D_RQ_GLOBAL "D_RQ_GLOBAL";
+BA_ "FlexKomComment" SG_ 2015 D_RQ_GLOBAL "Global Diagnostic-Request";
+BA_ "FlexKomIsMotorola" SG_ 2015 D_RQ_GLOBAL 1;
+BA_ "GenSigSendType" SG_ 1419 GEAR_POS_CEDR 0;
+BA_ "GenSigCycleTime" SG_ 1419 GEAR_POS_CEDR 250;
+BA_ "FlexKomSigStartValue" SG_ 1419 GEAR_POS_CEDR "FFh";
+BA_ "GenSigStartValue" SG_ 1419 GEAR_POS_CEDR 255;
+BA_ "FlexKomSID" SG_ 1419 GEAR_POS_CEDR 19818;
+BA_ "FlexKomSigStartPos" SG_ 1419 GEAR_POS_CEDR 7;
+BA_ "FlexKomSigLaenge" SG_ 1419 GEAR_POS_CEDR 8;
+BA_ "FlexKomSigName" SG_ 1419 GEAR_POS_CEDR "GEAR_POS_CEDR";
+BA_ "FlexKomComment" SG_ 1419 GEAR_POS_CEDR "Gear Position Information for ChinaEDR";
+BA_ "FlexKomIsMotorola" SG_ 1419 GEAR_POS_CEDR 1;
+BA_ "GenSigSendType" SG_ 1417 STRG_ANGLE_CEDR 0;
+BA_ "GenSigCycleTime" SG_ 1417 STRG_ANGLE_CEDR 250;
+BA_ "FlexKomSigStartValue" SG_ 1417 STRG_ANGLE_CEDR "FFFFh";
+BA_ "GenSigStartValue" SG_ 1417 STRG_ANGLE_CEDR 65535;
+BA_ "FlexKomSID" SG_ 1417 STRG_ANGLE_CEDR 19817;
+BA_ "FlexKomSigStartPos" SG_ 1417 STRG_ANGLE_CEDR 7;
+BA_ "FlexKomSigLaenge" SG_ 1417 STRG_ANGLE_CEDR 16;
+BA_ "FlexKomSigName" SG_ 1417 STRG_ANGLE_CEDR "STRG_ANGLE_CEDR";
+BA_ "FlexKomComment" SG_ 1417 STRG_ANGLE_CEDR "Steering Angle Information for ChinaEDR";
+BA_ "FlexKomIsMotorola" SG_ 1417 STRG_ANGLE_CEDR 1;
+BA_ "FlexKomSigStartValue" SG_ 1432 BRAKE_WARNIG_FCM_CEDR "FFh";
+BA_ "GenSigStartValue" SG_ 1432 BRAKE_WARNIG_FCM_CEDR 255;
+BA_ "FlexKomSID" SG_ 1432 BRAKE_WARNIG_FCM_CEDR 19816;
+BA_ "FlexKomSigStartPos" SG_ 1432 BRAKE_WARNIG_FCM_CEDR 15;
+BA_ "FlexKomSigLaenge" SG_ 1432 BRAKE_WARNIG_FCM_CEDR 8;
+BA_ "FlexKomSigName" SG_ 1432 BRAKE_WARNIG_FCM_CEDR "BRAKE_WARNIG_FCM_CEDR";
+BA_ "FlexKomComment" SG_ 1432 BRAKE_WARNIG_FCM_CEDR "Brake System warnig state for ChinaEDR from FCM";
+BA_ "FlexKomIsMotorola" SG_ 1432 BRAKE_WARNIG_FCM_CEDR 1;
+BA_ "FlexKomSigStartValue" SG_ 1432 AEB_ACTIBITY_CEDR "FFh";
+BA_ "GenSigStartValue" SG_ 1432 AEB_ACTIBITY_CEDR 255;
+BA_ "FlexKomSID" SG_ 1432 AEB_ACTIBITY_CEDR 19815;
+BA_ "FlexKomSigStartPos" SG_ 1432 AEB_ACTIBITY_CEDR 7;
+BA_ "FlexKomSigLaenge" SG_ 1432 AEB_ACTIBITY_CEDR 8;
+BA_ "FlexKomSigName" SG_ 1432 AEB_ACTIBITY_CEDR "AEB_ACTIBITY_CEDR";
+BA_ "FlexKomComment" SG_ 1432 AEB_ACTIBITY_CEDR "AEB Activity for ChinaEDR";
+BA_ "FlexKomIsMotorola" SG_ 1432 AEB_ACTIBITY_CEDR 1;
+BA_ "GenSigSendType" SG_ 1430 TPMS_PRESSURE_WARNING_CEDR 0;
+BA_ "GenSigCycleTime" SG_ 1430 TPMS_PRESSURE_WARNING_CEDR 250;
+BA_ "FlexKomSigStartValue" SG_ 1430 TPMS_PRESSURE_WARNING_CEDR "FFh";
+BA_ "GenSigStartValue" SG_ 1430 TPMS_PRESSURE_WARNING_CEDR 255;
+BA_ "FlexKomSID" SG_ 1430 TPMS_PRESSURE_WARNING_CEDR 19802;
+BA_ "FlexKomSigStartPos" SG_ 1430 TPMS_PRESSURE_WARNING_CEDR 7;
+BA_ "FlexKomSigLaenge" SG_ 1430 TPMS_PRESSURE_WARNING_CEDR 8;
+BA_ "FlexKomSigName" SG_ 1430 TPMS_PRESSURE_WARNING_CEDR "TPMS_PRESSURE_WARNING_CEDR";
+BA_ "FlexKomComment" SG_ 1430 TPMS_PRESSURE_WARNING_CEDR "Low Tire Pressure Warning for ChinaEDR";
+BA_ "FlexKomIsMotorola" SG_ 1430 TPMS_PRESSURE_WARNING_CEDR 1;
+BA_ "GenSigSendType" SG_ 1355 PSG_BELT_STATE_CEDR 0;
+BA_ "GenSigCycleTime" SG_ 1355 PSG_BELT_STATE_CEDR 250;
+BA_ "FlexKomSigStartValue" SG_ 1355 PSG_BELT_STATE_CEDR "FFh";
+BA_ "GenSigStartValue" SG_ 1355 PSG_BELT_STATE_CEDR 255;
+BA_ "FlexKomSID" SG_ 1355 PSG_BELT_STATE_CEDR 19800;
+BA_ "FlexKomSigStartPos" SG_ 1355 PSG_BELT_STATE_CEDR 15;
+BA_ "FlexKomSigLaenge" SG_ 1355 PSG_BELT_STATE_CEDR 8;
+BA_ "FlexKomSigName" SG_ 1355 PSG_BELT_STATE_CEDR "PSG_BELT_STATE_CEDR";
+BA_ "FlexKomComment" SG_ 1355 PSG_BELT_STATE_CEDR "Passenger's Seatbelt Status for ChinaEDR";
+BA_ "FlexKomIsMotorola" SG_ 1355 PSG_BELT_STATE_CEDR 1;
+BA_ "GenSigSendType" SG_ 1355 PKB_STATE_MTR_CEDR 0;
+BA_ "GenSigCycleTime" SG_ 1355 PKB_STATE_MTR_CEDR 250;
+BA_ "FlexKomSigStartValue" SG_ 1355 PKB_STATE_MTR_CEDR "FFh";
+BA_ "GenSigStartValue" SG_ 1355 PKB_STATE_MTR_CEDR 255;
+BA_ "FlexKomSID" SG_ 1355 PKB_STATE_MTR_CEDR 19801;
+BA_ "FlexKomSigStartPos" SG_ 1355 PKB_STATE_MTR_CEDR 23;
+BA_ "FlexKomSigLaenge" SG_ 1355 PKB_STATE_MTR_CEDR 8;
+BA_ "FlexKomSigName" SG_ 1355 PKB_STATE_MTR_CEDR "PKB_STATE_MTR_CEDR";
+BA_ "FlexKomComment" SG_ 1355 PKB_STATE_MTR_CEDR "Parking Brake state for ChinaEDR from METER";
+BA_ "FlexKomIsMotorola" SG_ 1355 PKB_STATE_MTR_CEDR 1;
+BA_ "GenSigSendType" SG_ 1355 DRV_BELT_STATE_CEDR 0;
+BA_ "GenSigCycleTime" SG_ 1355 DRV_BELT_STATE_CEDR 250;
+BA_ "FlexKomSigStartValue" SG_ 1355 DRV_BELT_STATE_CEDR "FFh";
+BA_ "GenSigStartValue" SG_ 1355 DRV_BELT_STATE_CEDR 255;
+BA_ "FlexKomSID" SG_ 1355 DRV_BELT_STATE_CEDR 19799;
+BA_ "FlexKomSigStartPos" SG_ 1355 DRV_BELT_STATE_CEDR 7;
+BA_ "FlexKomSigLaenge" SG_ 1355 DRV_BELT_STATE_CEDR 8;
+BA_ "FlexKomSigName" SG_ 1355 DRV_BELT_STATE_CEDR "DRV_BELT_STATE_CEDR";
+BA_ "FlexKomComment" SG_ 1355 DRV_BELT_STATE_CEDR "Driver's Seatbelt Status for ChinaEDR";
+BA_ "FlexKomIsMotorola" SG_ 1355 DRV_BELT_STATE_CEDR 1;
+BA_ "GenSigSendType" SG_ 1418 YEAR_INFO_CEDR 0;
+BA_ "GenSigCycleTime" SG_ 1418 YEAR_INFO_CEDR 250;
+BA_ "FlexKomSigStartValue" SG_ 1418 YEAR_INFO_CEDR "FFh";
+BA_ "GenSigStartValue" SG_ 1418 YEAR_INFO_CEDR 255;
+BA_ "FlexKomSID" SG_ 1418 YEAR_INFO_CEDR 19803;
+BA_ "FlexKomSigStartPos" SG_ 1418 YEAR_INFO_CEDR 7;
+BA_ "FlexKomSigLaenge" SG_ 1418 YEAR_INFO_CEDR 8;
+BA_ "FlexKomSigName" SG_ 1418 YEAR_INFO_CEDR "YEAR_INFO_CEDR";
+BA_ "FlexKomComment" SG_ 1418 YEAR_INFO_CEDR "Year Information for ChinaEDR";
+BA_ "FlexKomIsMotorola" SG_ 1418 YEAR_INFO_CEDR 1;
+BA_ "GenSigSendType" SG_ 1418 SECOND_INFO_CEDR 0;
+BA_ "GenSigCycleTime" SG_ 1418 SECOND_INFO_CEDR 250;
+BA_ "FlexKomSigStartValue" SG_ 1418 SECOND_INFO_CEDR "FFh";
+BA_ "GenSigStartValue" SG_ 1418 SECOND_INFO_CEDR 255;
+BA_ "FlexKomSID" SG_ 1418 SECOND_INFO_CEDR 19808;
+BA_ "FlexKomSigStartPos" SG_ 1418 SECOND_INFO_CEDR 47;
+BA_ "FlexKomSigLaenge" SG_ 1418 SECOND_INFO_CEDR 8;
+BA_ "FlexKomSigName" SG_ 1418 SECOND_INFO_CEDR "SECOND_INFO_CEDR";
+BA_ "FlexKomComment" SG_ 1418 SECOND_INFO_CEDR "Second Information for ChinaEDR";
+BA_ "FlexKomIsMotorola" SG_ 1418 SECOND_INFO_CEDR 1;
+BA_ "GenSigSendType" SG_ 1418 MONTH_INFO_CEDR 0;
+BA_ "GenSigCycleTime" SG_ 1418 MONTH_INFO_CEDR 250;
+BA_ "FlexKomSigStartValue" SG_ 1418 MONTH_INFO_CEDR "FFh";
+BA_ "GenSigStartValue" SG_ 1418 MONTH_INFO_CEDR 255;
+BA_ "FlexKomSID" SG_ 1418 MONTH_INFO_CEDR 19804;
+BA_ "FlexKomSigStartPos" SG_ 1418 MONTH_INFO_CEDR 15;
+BA_ "FlexKomSigLaenge" SG_ 1418 MONTH_INFO_CEDR 8;
+BA_ "FlexKomSigName" SG_ 1418 MONTH_INFO_CEDR "MONTH_INFO_CEDR";
+BA_ "FlexKomComment" SG_ 1418 MONTH_INFO_CEDR "Month Information for ChinaEDR";
+BA_ "FlexKomIsMotorola" SG_ 1418 MONTH_INFO_CEDR 1;
+BA_ "GenSigSendType" SG_ 1418 MINUTE_INFO_CEDR 0;
+BA_ "GenSigCycleTime" SG_ 1418 MINUTE_INFO_CEDR 250;
+BA_ "FlexKomSigStartValue" SG_ 1418 MINUTE_INFO_CEDR "FFh";
+BA_ "GenSigStartValue" SG_ 1418 MINUTE_INFO_CEDR 255;
+BA_ "FlexKomSID" SG_ 1418 MINUTE_INFO_CEDR 19807;
+BA_ "FlexKomSigStartPos" SG_ 1418 MINUTE_INFO_CEDR 39;
+BA_ "FlexKomSigLaenge" SG_ 1418 MINUTE_INFO_CEDR 8;
+BA_ "FlexKomSigName" SG_ 1418 MINUTE_INFO_CEDR "MINUTE_INFO_CEDR";
+BA_ "FlexKomComment" SG_ 1418 MINUTE_INFO_CEDR "Minute Information for ChinaEDR";
+BA_ "FlexKomIsMotorola" SG_ 1418 MINUTE_INFO_CEDR 1;
+BA_ "GenSigSendType" SG_ 1418 HOUR_INFO_CEDR 0;
+BA_ "GenSigCycleTime" SG_ 1418 HOUR_INFO_CEDR 250;
+BA_ "FlexKomSigStartValue" SG_ 1418 HOUR_INFO_CEDR "FFh";
+BA_ "GenSigStartValue" SG_ 1418 HOUR_INFO_CEDR 255;
+BA_ "FlexKomSID" SG_ 1418 HOUR_INFO_CEDR 19806;
+BA_ "FlexKomSigStartPos" SG_ 1418 HOUR_INFO_CEDR 31;
+BA_ "FlexKomSigLaenge" SG_ 1418 HOUR_INFO_CEDR 8;
+BA_ "FlexKomSigName" SG_ 1418 HOUR_INFO_CEDR "HOUR_INFO_CEDR";
+BA_ "FlexKomComment" SG_ 1418 HOUR_INFO_CEDR "Hour Information for ChinaEDR";
+BA_ "FlexKomIsMotorola" SG_ 1418 HOUR_INFO_CEDR 1;
+BA_ "GenSigSendType" SG_ 1418 DATE_INFO_CEDR 0;
+BA_ "GenSigCycleTime" SG_ 1418 DATE_INFO_CEDR 250;
+BA_ "FlexKomSigStartValue" SG_ 1418 DATE_INFO_CEDR "FFh";
+BA_ "GenSigStartValue" SG_ 1418 DATE_INFO_CEDR 255;
+BA_ "FlexKomSID" SG_ 1418 DATE_INFO_CEDR 19805;
+BA_ "FlexKomSigStartPos" SG_ 1418 DATE_INFO_CEDR 23;
+BA_ "FlexKomSigLaenge" SG_ 1418 DATE_INFO_CEDR 8;
+BA_ "FlexKomSigName" SG_ 1418 DATE_INFO_CEDR "DATE_INFO_CEDR";
+BA_ "FlexKomComment" SG_ 1418 DATE_INFO_CEDR "Date Information for ChinaEDR";
+BA_ "FlexKomIsMotorola" SG_ 1418 DATE_INFO_CEDR 1;
+BA_ "GenSigSendType" SG_ 1354 TURN_SIGNAL_CEDR 0;
+BA_ "GenSigCycleTime" SG_ 1354 TURN_SIGNAL_CEDR 250;
+BA_ "FlexKomSigStartValue" SG_ 1354 TURN_SIGNAL_CEDR "FFh";
+BA_ "GenSigStartValue" SG_ 1354 TURN_SIGNAL_CEDR 255;
+BA_ "FlexKomSID" SG_ 1354 TURN_SIGNAL_CEDR 19822;
+BA_ "FlexKomSigStartPos" SG_ 1354 TURN_SIGNAL_CEDR 15;
+BA_ "FlexKomSigLaenge" SG_ 1354 TURN_SIGNAL_CEDR 8;
+BA_ "FlexKomSigName" SG_ 1354 TURN_SIGNAL_CEDR "TURN_SIGNAL_CEDR";
+BA_ "FlexKomComment" SG_ 1354 TURN_SIGNAL_CEDR "Turn Signal Information for ChinaEDR";
+BA_ "FlexKomIsMotorola" SG_ 1354 TURN_SIGNAL_CEDR 1;
+BA_ "GenSigSendType" SG_ 1354 SERVICE_BRAKE_CEDR 0;
+BA_ "GenSigCycleTime" SG_ 1354 SERVICE_BRAKE_CEDR 250;
+BA_ "FlexKomSigStartValue" SG_ 1354 SERVICE_BRAKE_CEDR "FFh";
+BA_ "GenSigStartValue" SG_ 1354 SERVICE_BRAKE_CEDR 255;
+BA_ "FlexKomSID" SG_ 1354 SERVICE_BRAKE_CEDR 19821;
+BA_ "FlexKomSigStartPos" SG_ 1354 SERVICE_BRAKE_CEDR 7;
+BA_ "FlexKomSigLaenge" SG_ 1354 SERVICE_BRAKE_CEDR 8;
+BA_ "FlexKomSigName" SG_ 1354 SERVICE_BRAKE_CEDR "SERVICE_BRAKE_CEDR";
+BA_ "FlexKomComment" SG_ 1354 SERVICE_BRAKE_CEDR "Service Brake(On/Off) information for ChinaEDR";
+BA_ "FlexKomIsMotorola" SG_ 1354 SERVICE_BRAKE_CEDR 1;
+BA_ "FlexKomSigStartValue" SG_ 1420 PKB_STATE_EPB_CEDR "FFh";
+BA_ "GenSigStartValue" SG_ 1420 PKB_STATE_EPB_CEDR 255;
+BA_ "FlexKomSID" SG_ 1420 PKB_STATE_EPB_CEDR 19819;
+BA_ "FlexKomSigStartPos" SG_ 1420 PKB_STATE_EPB_CEDR 7;
+BA_ "FlexKomSigLaenge" SG_ 1420 PKB_STATE_EPB_CEDR 8;
+BA_ "FlexKomSigName" SG_ 1420 PKB_STATE_EPB_CEDR "PKB_STATE_EPB_CEDR";
+BA_ "FlexKomComment" SG_ 1420 PKB_STATE_EPB_CEDR "Parking Brake state for ChinaEDR from EPB";
+BA_ "FlexKomIsMotorola" SG_ 1420 PKB_STATE_EPB_CEDR 1;
+BA_ "FlexKomSigStartValue" SG_ 1420 BRAKE_WARNIG_EPB_CEDR "FFh";
+BA_ "GenSigStartValue" SG_ 1420 BRAKE_WARNIG_EPB_CEDR 255;
+BA_ "FlexKomSID" SG_ 1420 BRAKE_WARNIG_EPB_CEDR 19820;
+BA_ "FlexKomSigStartPos" SG_ 1420 BRAKE_WARNIG_EPB_CEDR 15;
+BA_ "FlexKomSigLaenge" SG_ 1420 BRAKE_WARNIG_EPB_CEDR 8;
+BA_ "FlexKomSigName" SG_ 1420 BRAKE_WARNIG_EPB_CEDR "BRAKE_WARNIG_EPB_CEDR";
+BA_ "FlexKomComment" SG_ 1420 BRAKE_WARNIG_EPB_CEDR "Brake System warnig state for ChinaEDR from EPB";
+BA_ "FlexKomIsMotorola" SG_ 1420 BRAKE_WARNIG_EPB_CEDR 1;
+BA_ "GenSigSendType" SG_ 1357 CRUISE_CONT_ACTIBITY_CEDR 0;
+BA_ "GenSigCycleTime" SG_ 1357 CRUISE_CONT_ACTIBITY_CEDR 250;
+BA_ "FlexKomSigStartValue" SG_ 1357 CRUISE_CONT_ACTIBITY_CEDR "FFh";
+BA_ "GenSigStartValue" SG_ 1357 CRUISE_CONT_ACTIBITY_CEDR 255;
+BA_ "FlexKomSID" SG_ 1357 CRUISE_CONT_ACTIBITY_CEDR 19826;
+BA_ "FlexKomSigStartPos" SG_ 1357 CRUISE_CONT_ACTIBITY_CEDR 15;
+BA_ "FlexKomSigLaenge" SG_ 1357 CRUISE_CONT_ACTIBITY_CEDR 8;
+BA_ "FlexKomSigName" SG_ 1357 CRUISE_CONT_ACTIBITY_CEDR "CRUISE_CONT_ACTIBITY_CEDR";
+BA_ "FlexKomComment" SG_ 1357 CRUISE_CONT_ACTIBITY_CEDR "Cruise Control System Activity Information for Chi";
+BA_ "FlexKomIsMotorola" SG_ 1357 CRUISE_CONT_ACTIBITY_CEDR 1;
+BA_ "GenSigSendType" SG_ 1357 ACCEL_PEDAL_CEDR 0;
+BA_ "GenSigCycleTime" SG_ 1357 ACCEL_PEDAL_CEDR 250;
+BA_ "FlexKomSigStartValue" SG_ 1357 ACCEL_PEDAL_CEDR "FFh";
+BA_ "GenSigStartValue" SG_ 1357 ACCEL_PEDAL_CEDR 255;
+BA_ "FlexKomSID" SG_ 1357 ACCEL_PEDAL_CEDR 19825;
+BA_ "FlexKomSigStartPos" SG_ 1357 ACCEL_PEDAL_CEDR 7;
+BA_ "FlexKomSigLaenge" SG_ 1357 ACCEL_PEDAL_CEDR 8;
+BA_ "FlexKomSigName" SG_ 1357 ACCEL_PEDAL_CEDR "ACCEL_PEDAL_CEDR";
+BA_ "FlexKomComment" SG_ 1357 ACCEL_PEDAL_CEDR "Accel Pedal,(%) full Information for ChinaEDR";
+BA_ "FlexKomIsMotorola" SG_ 1357 ACCEL_PEDAL_CEDR 1;
+BA_ "GenSigSendType" SG_ 1353 VEH_SPEED_CEDR 0;
+BA_ "GenSigCycleTime" SG_ 1353 VEH_SPEED_CEDR 250;
+BA_ "FlexKomSigStartValue" SG_ 1353 VEH_SPEED_CEDR "FFh";
+BA_ "GenSigStartValue" SG_ 1353 VEH_SPEED_CEDR 255;
+BA_ "FlexKomSID" SG_ 1353 VEH_SPEED_CEDR 19824;
+BA_ "FlexKomSigStartPos" SG_ 1353 VEH_SPEED_CEDR 7;
+BA_ "FlexKomSigLaenge" SG_ 1353 VEH_SPEED_CEDR 8;
+BA_ "FlexKomSigName" SG_ 1353 VEH_SPEED_CEDR "VEH_SPEED_CEDR";
+BA_ "FlexKomComment" SG_ 1353 VEH_SPEED_CEDR "Vehicle speed for ChinaEDR";
+BA_ "FlexKomIsMotorola" SG_ 1353 VEH_SPEED_CEDR 1;
+BA_ "GenSigSendType" SG_ 1356 ENG_RPM_CEDR 0;
+BA_ "GenSigCycleTime" SG_ 1356 ENG_RPM_CEDR 250;
+BA_ "FlexKomSigStartValue" SG_ 1356 ENG_RPM_CEDR "FFh";
+BA_ "GenSigStartValue" SG_ 1356 ENG_RPM_CEDR 255;
+BA_ "FlexKomSID" SG_ 1356 ENG_RPM_CEDR 19823;
+BA_ "FlexKomSigStartPos" SG_ 1356 ENG_RPM_CEDR 7;
+BA_ "FlexKomSigLaenge" SG_ 1356 ENG_RPM_CEDR 8;
+BA_ "FlexKomSigName" SG_ 1356 ENG_RPM_CEDR "ENG_RPM_CEDR";
+BA_ "FlexKomComment" SG_ 1356 ENG_RPM_CEDR "Engine RPM Information for ChinaEDR";
+BA_ "FlexKomIsMotorola" SG_ 1356 ENG_RPM_CEDR 1;
+BA_ "GenSigSendType" SG_ 1416 YAW_RATE_CEDR 0;
+BA_ "GenSigCycleTime" SG_ 1416 YAW_RATE_CEDR 250;
+BA_ "FlexKomSigStartValue" SG_ 1416 YAW_RATE_CEDR "FFFFh";
+BA_ "GenSigStartValue" SG_ 1416 YAW_RATE_CEDR 65535;
+BA_ "FlexKomSID" SG_ 1416 YAW_RATE_CEDR 19827;
+BA_ "FlexKomSigStartPos" SG_ 1416 YAW_RATE_CEDR 7;
+BA_ "FlexKomSigLaenge" SG_ 1416 YAW_RATE_CEDR 16;
+BA_ "FlexKomSigName" SG_ 1416 YAW_RATE_CEDR "YAW_RATE_CEDR";
+BA_ "FlexKomComment" SG_ 1416 YAW_RATE_CEDR "Yaw rate for ChinaEDR";
+BA_ "FlexKomIsMotorola" SG_ 1416 YAW_RATE_CEDR 1;
+BA_ "GenSigSendType" SG_ 1416 TRACTION_CONT_ACTIBITY_CEDR 0;
+BA_ "GenSigCycleTime" SG_ 1416 TRACTION_CONT_ACTIBITY_CEDR 250;
+BA_ "FlexKomSigStartValue" SG_ 1416 TRACTION_CONT_ACTIBITY_CEDR "FFh";
+BA_ "GenSigStartValue" SG_ 1416 TRACTION_CONT_ACTIBITY_CEDR 255;
+BA_ "FlexKomSID" SG_ 1416 TRACTION_CONT_ACTIBITY_CEDR 19831;
+BA_ "FlexKomSigStartPos" SG_ 1416 TRACTION_CONT_ACTIBITY_CEDR 47;
+BA_ "FlexKomSigLaenge" SG_ 1416 TRACTION_CONT_ACTIBITY_CEDR 8;
+BA_ "FlexKomSigName" SG_ 1416 TRACTION_CONT_ACTIBITY_CEDR "TRACTION_CONT_ACTIBITY_CEDR";
+BA_ "FlexKomComment" SG_ 1416 TRACTION_CONT_ACTIBITY_CEDR "Traction Control System Activity for ChinaEDR";
+BA_ "FlexKomIsMotorola" SG_ 1416 TRACTION_CONT_ACTIBITY_CEDR 1;
+BA_ "GenSigSendType" SG_ 1416 BRAKE_WARNIG_ASC_CEDR 0;
+BA_ "GenSigCycleTime" SG_ 1416 BRAKE_WARNIG_ASC_CEDR 250;
+BA_ "FlexKomSigStartValue" SG_ 1416 BRAKE_WARNIG_ASC_CEDR "FFh";
+BA_ "GenSigStartValue" SG_ 1416 BRAKE_WARNIG_ASC_CEDR 255;
+BA_ "FlexKomSID" SG_ 1416 BRAKE_WARNIG_ASC_CEDR 19828;
+BA_ "FlexKomSigStartPos" SG_ 1416 BRAKE_WARNIG_ASC_CEDR 23;
+BA_ "FlexKomSigLaenge" SG_ 1416 BRAKE_WARNIG_ASC_CEDR 8;
+BA_ "FlexKomSigName" SG_ 1416 BRAKE_WARNIG_ASC_CEDR "BRAKE_WARNIG_ASC_CEDR";
+BA_ "FlexKomComment" SG_ 1416 BRAKE_WARNIG_ASC_CEDR "Brake System warnig state for ChinaEDR from ABS/AS";
+BA_ "FlexKomIsMotorola" SG_ 1416 BRAKE_WARNIG_ASC_CEDR 1;
+BA_ "GenSigSendType" SG_ 1416 ASC_ACTIVITY_CEDR 0;
+BA_ "GenSigCycleTime" SG_ 1416 ASC_ACTIVITY_CEDR 250;
+BA_ "FlexKomSigStartValue" SG_ 1416 ASC_ACTIVITY_CEDR "FFh";
+BA_ "GenSigStartValue" SG_ 1416 ASC_ACTIVITY_CEDR 255;
+BA_ "FlexKomSID" SG_ 1416 ASC_ACTIVITY_CEDR 19830;
+BA_ "FlexKomSigStartPos" SG_ 1416 ASC_ACTIVITY_CEDR 39;
+BA_ "FlexKomSigLaenge" SG_ 1416 ASC_ACTIVITY_CEDR 8;
+BA_ "FlexKomSigName" SG_ 1416 ASC_ACTIVITY_CEDR "ASC_ACTIVITY_CEDR";
+BA_ "FlexKomComment" SG_ 1416 ASC_ACTIVITY_CEDR "ASC Activity for ChinaEDR";
+BA_ "FlexKomIsMotorola" SG_ 1416 ASC_ACTIVITY_CEDR 1;
+BA_ "GenSigSendType" SG_ 1416 ABS_ACTIVITY_CEDR 0;
+BA_ "GenSigCycleTime" SG_ 1416 ABS_ACTIVITY_CEDR 250;
+BA_ "FlexKomSigStartValue" SG_ 1416 ABS_ACTIVITY_CEDR "FFh";
+BA_ "GenSigStartValue" SG_ 1416 ABS_ACTIVITY_CEDR 255;
+BA_ "FlexKomSID" SG_ 1416 ABS_ACTIVITY_CEDR 19829;
+BA_ "FlexKomSigStartPos" SG_ 1416 ABS_ACTIVITY_CEDR 31;
+BA_ "FlexKomSigLaenge" SG_ 1416 ABS_ACTIVITY_CEDR 8;
+BA_ "FlexKomSigName" SG_ 1416 ABS_ACTIVITY_CEDR "ABS_ACTIVITY_CEDR";
+BA_ "FlexKomComment" SG_ 1416 ABS_ACTIVITY_CEDR "ABS Activity for ChinaEDR";
+BA_ "FlexKomIsMotorola" SG_ 1416 ABS_ACTIVITY_CEDR 1;
+BA_ "FlexKomSigStartValue" SG_ 1431 ACCS_ACTIBITY_CEDR "FFh";
+BA_ "GenSigStartValue" SG_ 1431 ACCS_ACTIBITY_CEDR 255;
+BA_ "FlexKomSID" SG_ 1431 ACCS_ACTIBITY_CEDR 19814;
+BA_ "FlexKomSigStartPos" SG_ 1431 ACCS_ACTIBITY_CEDR 7;
+BA_ "FlexKomSigLaenge" SG_ 1431 ACCS_ACTIBITY_CEDR 8;
+BA_ "FlexKomSigName" SG_ 1431 ACCS_ACTIBITY_CEDR "ACCS_ACTIBITY_CEDR";
+BA_ "FlexKomComment" SG_ 1431 ACCS_ACTIBITY_CEDR "ACCS Activity for ChinaEDR";
+BA_ "FlexKomIsMotorola" SG_ 1431 ACCS_ACTIBITY_CEDR 1;
+BA_ "GenSigSendType" SG_ 808 ESP_STAT 0;
+BA_ "GenSigCycleTime" SG_ 808 ESP_STAT 20;
+BA_ "FlexKomSigStartValue" SG_ 808 ESP_STAT "03h";
+BA_ "GenSigStartValue" SG_ 808 ESP_STAT 3;
+BA_ "FlexKomSID" SG_ 808 ESP_STAT 17187;
+BA_ "FlexKomSigStartPos" SG_ 808 ESP_STAT 33;
+BA_ "FlexKomSigLaenge" SG_ 808 ESP_STAT 2;
+BA_ "FlexKomSigName" SG_ 808 ESP_STAT "ESP_STAT";
+BA_ "FlexKomComment" SG_ 808 ESP_STAT "ASC control mode information";
+BA_ "FlexKomIsMotorola" SG_ 808 ESP_STAT 1;
+BA_ "GenSigSendType" SG_ 808 ASC_MALFUNC_UNEDR 0;
+BA_ "GenSigCycleTime" SG_ 808 ASC_MALFUNC_UNEDR 20;
+BA_ "FlexKomSigStartValue" SG_ 808 ASC_MALFUNC_UNEDR "00h";
+BA_ "GenSigStartValue" SG_ 808 ASC_MALFUNC_UNEDR 0;
+BA_ "FlexKomSID" SG_ 808 ASC_MALFUNC_UNEDR 19919;
+BA_ "FlexKomSigStartPos" SG_ 808 ASC_MALFUNC_UNEDR 31;
+BA_ "FlexKomSigLaenge" SG_ 808 ASC_MALFUNC_UNEDR 2;
+BA_ "FlexKomSigName" SG_ 808 ASC_MALFUNC_UNEDR "ABS_ASC_MALFUNC_UNEDR";
+BA_ "FlexKomComment" SG_ 808 ASC_MALFUNC_UNEDR "ABS/ASC malfunction information for UNR160";
+BA_ "FlexKomIsMotorola" SG_ 808 ASC_MALFUNC_UNEDR 1;
+BA_ "GenSigSendType" SG_ 808 ABS_MALFUNC_UNEDR 0;
+BA_ "GenSigCycleTime" SG_ 808 ABS_MALFUNC_UNEDR 20;
+BA_ "FlexKomSigStartValue" SG_ 808 ABS_MALFUNC_UNEDR "00h";
+BA_ "GenSigStartValue" SG_ 808 ABS_MALFUNC_UNEDR 0;
+BA_ "FlexKomSID" SG_ 808 ABS_MALFUNC_UNEDR 19919;
+BA_ "FlexKomSigStartPos" SG_ 808 ABS_MALFUNC_UNEDR 31;
+BA_ "FlexKomSigLaenge" SG_ 808 ABS_MALFUNC_UNEDR 2;
+BA_ "FlexKomSigName" SG_ 808 ABS_MALFUNC_UNEDR "ABS_ASC_MALFUNC_UNEDR";
+BA_ "FlexKomComment" SG_ 808 ABS_MALFUNC_UNEDR "ABS/ASC malfunction information for UNR160";
+BA_ "FlexKomIsMotorola" SG_ 808 ABS_MALFUNC_UNEDR 1;
+BA_ "GenSigSendType" SG_ 768 YAW_RATE 0;
+BA_ "GenSigCycleTime" SG_ 768 YAW_RATE 20;
+BA_ "FlexKomSigStartValue" SG_ 768 YAW_RATE "FFFFh";
+BA_ "GenSigStartValue" SG_ 768 YAW_RATE 65535;
+BA_ "FlexKomSID" SG_ 768 YAW_RATE 709;
+BA_ "FlexKomSigStartPos" SG_ 768 YAW_RATE 55;
+BA_ "FlexKomSigLaenge" SG_ 768 YAW_RATE 16;
+BA_ "FlexKomSigName" SG_ 768 YAW_RATE "YAW_RATE";
+BA_ "FlexKomComment" SG_ 768 YAW_RATE "Raw signal - yaw rate without comparison/filtering";
+BA_ "FlexKomIsMotorola" SG_ 768 YAW_RATE 1;
+BA_ "FlexKomSigStartValue" SG_ 1682 APPL_SG_ORC "0000000000000000h";
+BA_ "GenSigStartValue" SG_ 1682 APPL_SG_ORC 0;
+BA_ "FlexKomSID" SG_ 1682 APPL_SG_ORC 14049;
+BA_ "FlexKomSigStartPos" SG_ 1682 APPL_SG_ORC 7;
+BA_ "FlexKomSigLaenge" SG_ 1682 APPL_SG_ORC 64;
+BA_ "FlexKomSigName" SG_ 1682 APPL_SG_ORC "APPL_SG_ORC";
+BA_ "FlexKomComment" SG_ 1682 APPL_SG_ORC "External Application to ECU";
+BA_ "FlexKomIsMotorola" SG_ 1682 APPL_SG_ORC 1;
+BA_ "GenSigSendType" SG_ 2041 AB_DPL_RS 1;
+BA_ "FlexKomSigStartValue" SG_ 2041 AB_DPL_RS "0000000000000000h";
+BA_ "GenSigStartValue" SG_ 2041 AB_DPL_RS 0;
+BA_ "FlexKomSID" SG_ 2041 AB_DPL_RS 18252;
+BA_ "FlexKomSigStartPos" SG_ 2041 AB_DPL_RS 7;
+BA_ "FlexKomSigLaenge" SG_ 2041 AB_DPL_RS 64;
+BA_ "FlexKomSigName" SG_ 2041 AB_DPL_RS "AB_DPL_RS";
+BA_ "FlexKomComment" SG_ 2041 AB_DPL_RS "Air Bag deployment response";
+BA_ "FlexKomIsMotorola" SG_ 2041 AB_DPL_RS 1;
+BA_ "GenSigSendType" SG_ 2033 AB_DPL_RQ 1;
+BA_ "FlexKomSigStartValue" SG_ 2033 AB_DPL_RQ "0000000000000000h";
+BA_ "GenSigStartValue" SG_ 2033 AB_DPL_RQ 0;
+BA_ "FlexKomSID" SG_ 2033 AB_DPL_RQ 18253;
+BA_ "FlexKomSigStartPos" SG_ 2033 AB_DPL_RQ 7;
+BA_ "FlexKomSigLaenge" SG_ 2033 AB_DPL_RQ 64;
+BA_ "FlexKomSigName" SG_ 2033 AB_DPL_RQ "AB_DPL_RQ";
+BA_ "FlexKomComment" SG_ 2033 AB_DPL_RQ "Air Bag deployment request";
+BA_ "FlexKomIsMotorola" SG_ 2033 AB_DPL_RQ 1;
+VAL_ 1786 VIN_MSG 3 "SNA" 2 "VIN_HI" 1 "VIN_MID" 0 "VIN_LO" ;
+VAL_ 533 VEH_SPEED 65535 "SNA" ;
+VAL_ 438 TPM_IND_RQ 7 "UNDEFINED" 4 "IND_LMP_ON_RESET" 3 "IND_LMP_ON_SYS_FAIL" 2 "IND_LMP_FLASH" 1 "IND_LMP_ON_LOW_PRES" 0 "IND_LMP_OFF" ;
+VAL_ 1184 RawPVS1 255 "SNA" ;
+VAL_ 1184 PDL_POS_UNEDR 255 "SNA" ;
+VAL_ 160 CRASH_SEVERITY 3 "UNDEFINED" 2 "SEV_HI" 1 "SEV_LO" 0 "SEV_DEFAULT" ;
+VAL_ 8 PSG_SEATBELT 3 "SEATBELT_SNA" 2 "SEATBELT_FAIL" 1 "PSG_SEATBELT_NOK" 0 "PSG_SEATBELT_OK" ;
+VAL_ 8 DRV_SEATBELT 3 "SEATBELT_SNA" 2 "SEATBELT_FAIL" 1 "DRV_SEATBELT_NOK" 0 "DRV_SEATBELT_OK" ;
+VAL_ 720 PSG_OC 7 "OC_UNDETRMD" 4 "OC_LESS_5TH" 3 "OC_5TH_UP" 2 "OC_CHILD" 1 "OC_RFIS" 0 "OC_EMPTY" ;
+VAL_ 1789 NET_CFG_STAT 3 "DATA_SNA" 2 "REQUEST_DATA" 1 "PROGRAMMED" 0 "NOT_PROGRAMMED" ;
+VAL_ 776 ENG_RPM 65535 "SNA" ;
+VAL_ 566 LRW 16383 "SNA" ;
+VAL_ 839 PSG_SBLT_DISP 3 "SNA" 2 "PSG_SBLT_FAIL" 1 "PSG_SBLT_NOK" 0 "PSG_SBLT_OK" ;
+VAL_ 839 DRV_SBLT_DISP 3 "SNA" 2 "DRV_SBLT_FAIL" 1 "DRV_SBLT_NOK" 0 "DRV_SBLT_OK" ;
+VAL_ 340 ODO 16777215 "SNA" ;
+VAL_ 546 LDW_STAT_RQ 7 "LDW_SYS_FAIL" 6 "LDW_TEMP_FAIL" 5 "LDWWARNING_L" 4 "LDWWARNING_R" 3 "LDW_STANDBY" 2 "LDW_ON" 1 "LDW_OFF" 0 "DEFAULT_SNA" ;
+VAL_ 323 PWR_MG_MODE 9 "ENGINE_STPO_MODE" 8 "PARALLEL_END_MODE" 7 "CLUTCH_OPEN_MODE" 6 "PARALLEL_MODE" 5 "CLUTCH_CLOSE_MODE" 4 "PARALLEL_START_MODE" 3 "SERIESE_MODE" 2 "ENGINE_START_MODE" 1 "EV_MODE" 0 "NOT_DRIVE_MODE" ;
+VAL_ 813 MTR_REV_2 65535 "SNA" ;
+VAL_ 813 MTR_REV_1 65535 "SNA" ;
+VAL_ 558 EDR_CC_STATE 7 "SNA" 5 "SYSTEM_FAILURE" 4 "TEMPORARY_FAILURE" 3 "ACTIVE_SUSPEND" 2 "ACTIVE_ADAPTIVE" 1 "STANDBY" 0 "OFF" ;
+VAL_ 558 EDR_AEB_STATE 15 "SNA" 9 "SYSTEM_FAILURE" 8 "TEMPORARY_FAILURE" 7 "STANDSTILL" 6 "FULL_BRAKING" 5 "PARTIAL_BRAKING" 4 "BRAKE_ASSIST" 3 "PREFILL" 2 "WARNING" 1 "STANDBY" 0 "OFF" ;
+VAL_ 558 EDR_ACCS_STATE 15 "SNA" 7 "SYSTEM_FAILURE" 6 "TEMPORARY_FAILURE" 5 "STANDSTILL_WAIT" 4 "STANDSTILL_ACTIVE" 3 "ACTIVE_SUSPEND" 2 "ACTIVE_ADAPTIVE" 1 "STANDBY" 0 "OFF" ;
+VAL_ 789 BRK_SW 3 "SNA" 1 "BRAKE_ON" 0 "BRAKE_OFF" ;
+VAL_ 1060 IGN_STAT 7 "IGN_SNA" 5 "IGN_START" 4 "IGN_RUN" 3 "IGN_OFF_ACC" 2 "IGN_ACC" 1 "IGN_OFF" 0 "IGN_LOCK" ;
+VAL_ 1419 GEAR_POS_CEDR 255 "UNACQUIRABLE_VALUE" 254 "SNA" 3 "Gear_D" 2 "Gear_N" 1 "Gear_R" 0 "Gear_P" ;
+VAL_ 1417 STRG_ANGLE_CEDR 65534 "SNA" ;
+VAL_ 1432 BRAKE_WARNIG_FCM_CEDR 255 "UNACQUIRABLE_VALUE" 254 "SNA" 1 "ON" 0 "OFF" ;
+VAL_ 1432 AEB_ACTIBITY_CEDR 255 "UNACQUIRABLE_VALUE" 254 "SNA" 3 "Fault" 2 "Commanded_Off" 1 "On_and_Activated" 0 "ON_but_Not_Activated" ;
+VAL_ 1430 TPMS_PRESSURE_WARNING_CEDR 255 "UNACQUIRABLE_VALUE" 254 "SNA" 1 "ON" 0 "OFF" ;
+VAL_ 1355 PSG_BELT_STATE_CEDR 255 "UNACQUIRABLE_VALUE" 254 "SNA" 1 "Unbelted" 0 "Belted" ;
+VAL_ 1355 PKB_STATE_MTR_CEDR 255 "UNACQUIRABLE_VALUE" 254 "SNA" 2 "OFF" 1 "Fault" 0 "ON" ;
+VAL_ 1355 DRV_BELT_STATE_CEDR 255 "UNACQUIRABLE_VALUE" 254 "SNA" 1 "Unbelted" 0 "Belted" ;
+VAL_ 1418 YEAR_INFO_CEDR 254 "SNA" ;
+VAL_ 1418 SECOND_INFO_CEDR 254 "SNA" ;
+VAL_ 1418 MONTH_INFO_CEDR 254 "SNA" ;
+VAL_ 1418 MINUTE_INFO_CEDR 254 "SNA" ;
+VAL_ 1418 HOUR_INFO_CEDR 254 "SNA" ;
+VAL_ 1418 DATE_INFO_CEDR 254 "SNA" ;
+VAL_ 1354 TURN_SIGNAL_CEDR 255 "UNACQUIRABLE_VALUE" 254 "SNA" 3 "Emergency_flasher" 2 "Right" 1 "Left" 0 "OFF" ;
+VAL_ 1354 SERVICE_BRAKE_CEDR 255 "UNACQUIRABLE_VALUE" 254 "SNA" 1 "ON" 0 "OFF" ;
+VAL_ 1420 PKB_STATE_EPB_CEDR 255 "UNACQUIRABLE_VALUE" 254 "SNA" 2 "OFF" 1 "Fault" 0 "ON" ;
+VAL_ 1420 BRAKE_WARNIG_EPB_CEDR 255 "UNACQUIRABLE_VALUE" 254 "SNA" 1 "ON" 0 "OFF" ;
+VAL_ 1357 CRUISE_CONT_ACTIBITY_CEDR 255 "UNACQUIRABLE_VALUE" 254 "SNA" 3 "Fault" 2 "Commanded_Off" 1 "On_and_Activated" 0 "ON_but_Not_Activated" ;
+VAL_ 1357 ACCEL_PEDAL_CEDR 254 "SNA" ;
+VAL_ 1353 VEH_SPEED_CEDR 254 "SNA" ;
+VAL_ 1356 ENG_RPM_CEDR 254 "SNA" ;
+VAL_ 1416 YAW_RATE_CEDR 65534 "SNA" ;
+VAL_ 1416 TRACTION_CONT_ACTIBITY_CEDR 255 "UNACQUIRABLE_VALUE" 254 "SNA" 3 "Fault" 2 "Commanded_Off" 1 "On_and_Activated" 0 "ON_but_Not_Activated" ;
+VAL_ 1416 BRAKE_WARNIG_ASC_CEDR 255 "UNACQUIRABLE_VALUE" 254 "SNA" 1 "ON" 0 "OFF" ;
+VAL_ 1416 ASC_ACTIVITY_CEDR 255 "UNACQUIRABLE_VALUE" 254 "SNA" 3 "Fault" 2 "Commanded_Off" 1 "On_and_Activated" 0 "ON_but_Not_Activated" ;
+VAL_ 1416 ABS_ACTIVITY_CEDR 255 "UNACQUIRABLE_VALUE" 254 "SNA" 2 "Fault" 1 "On_and_Activated" 0 "ON_but_Not_Activated" ;
+VAL_ 1431 ACCS_ACTIBITY_CEDR 255 "UNACQUIRABLE_VALUE" 254 "SNA" 3 "Fault" 2 "Commanded_Off" 1 "On_and_Activated" 0 "ON_but_Not_Activated" ;
+VAL_ 808 ESP_STAT 3 "ASC_FAIL" 2 "ESP_OFF_SAWC_OFF" 1 "ESP_OFF_SAWC_ON" 0 "ESP_ON_SAWC_ON" ;
+VAL_ 768 YAW_RATE 65535 "SNA" ;
+
