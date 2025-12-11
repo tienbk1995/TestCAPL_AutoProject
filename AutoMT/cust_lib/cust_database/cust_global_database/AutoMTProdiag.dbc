@@ -38,7 +38,7 @@ BU_:
 
 
 
-EV_ Env_ProDiagBufferRequestLength: 0 [0|512] "" 0 1 DUMMY_NODE_VECTOR0 Vector__XXX;
+EV_ Env_ProDiagBufferRequestLength: 0 [0|0] "" 0 1 DUMMY_NODE_VECTOR0 Vector__XXX;
 
 EV_ Env_ProDiagSadFilePath: 0 [0|0] "" 0 2 DUMMY_NODE_VECTOR8000 Vector__XXX;
 
@@ -55,7 +55,6 @@ EV_ Env_ProDiagBufferResponse: 0 [0|0] "" 0 7 DUMMY_NODE_VECTOR0 Vector__XXX;
 EV_ Env_ProDiagBufferResponseLength: 0 [0|0] "" 0 8 DUMMY_NODE_VECTOR0 Vector__XXX;
 
 EV_ Env_ProDiagReceivedResp: 0 [0|0] "" 0 9 DUMMY_NODE_VECTOR0 Vector__XXX;
-
 ENVVAR_DATA_ Env_ProDiagBufferRequest: 512;
 ENVVAR_DATA_ Env_ProDiagBufferResponse: 1024;
 

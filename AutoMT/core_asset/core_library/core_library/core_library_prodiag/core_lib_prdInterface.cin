@@ -238,6 +238,49 @@ void Prodiag_GetRequestCmdDataBuffer(byte command_au8[])
     envProdiag_GetCommandBeforeSend(command_au8);
 }
 
+/*
+ * Function: Prodiag_GetResponseDataBuffer
+ * =======================================
+ * Retrieves the ProDiag response data from the environment variable into a local buffer.
+ * 
+ * This function copies the complete response data received from the diagnostic request
+ * from the environment variable storage to the provided local buffer. It is called after
+ * a response is received to access and process the diagnostic data.
+ * 
+ * Data Flow:
+ *   Environment Variable Response Buffer -> Local Function Buffer
+ *   Copies the entire received response for processing
+ * 
+ * Parameters:
+ *   data_au8[] : Pointer to local buffer that will receive the response data
+ *                Must be at least as large as the response data expected
+ *                Typical size: PRODIAG_MAX_RESPONSE_LEN or similar constant
+ * 
+ * Returns:
+ *   None
+ * 
+ * Typical Usage:
+ *   byte ResponseBuffer_au8[PRODIAG_MAX_RESPONSE_LEN];
+ *   Prodiag_GetResponseDataBuffer(ResponseBuffer_au8);
+ *   // Now process ResponseBuffer_au8 to extract diagnostic information
+ * 
+ * Note:
+ *   - Non-blocking function
+ *   - Buffer size must be sufficient to hold all response data
+ *   - Safe to call multiple times (deterministic copy operation)
+ *   - Should be called after response reception is confirmed
+ *   - Response data validity depends on Prodiag_GetReponseLength()
+ * 
+ * Preconditions:
+ *   - Response must have been received from target ECU
+ *   - Environment variable Env_ProDiagBufferResponse must be populated
+ *   - Target buffer must be allocated
+ * 
+ * Related Functions:
+ *   - Prodiag_GetReponseLength() : Returns response data length
+ *   - Prodiag_GetRespFlag() : Checks response status
+ *   - Prodiag_SetResponseBuffer() : Stores response data to environment
+ */
 void Prodiag_GetResponseDataBuffer(byte data_au8[])
 {
     getValue(Env_ProDiagBufferResponse,data_au8);

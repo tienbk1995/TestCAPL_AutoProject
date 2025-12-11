@@ -9,6 +9,8 @@ void ProDiag_WriteVar(char VarName[], dword VarValue_u32)
     VarType_u32 = Prodiag_GetVarDataType(VarName);
     /* Send Request write data */ 
     ProDiag_WriteVar(VarName, VarType_u32/8  , VarValue_u32);
+    /* Pending for time processing request data */
+    Prodiag_WaitForProcessRequest();
 
 }
 

@@ -56,14 +56,17 @@ byte ProDiag_AutoChecksum(byte Buffer_au8[], byte ByteCheckSum_u8)
 }
 
 /*
-  @API: SadFile_ReadVarAddProcessing
+  @Provide function : Prodiag_ReadVarAddProcessing
+  @Description: Reads the memory address of a variable from a SAD (Symbol Address Definition) file
   @Argument:
-      - filePath: Path of *.sad file
-      - VarName: Variabble name needed to get address
+      - VarName: Variable name to get address for
   @Return:
-      - dword: Address getting from *.sad file (32bit)
+      - dword: Memory address of the variable (32-bit)
+  @Usage: Used in ProDiag read/write variable operations to locate variable in target ECU memory
   @Note: 
-      - n/a
+      - Requires SAD file path to be set in environment variable Env_ProDiagSadFilePath
+      - Parses SAD file line by line to find matching variable name
+      - Returns 0 if variable not found or file cannot be opened
 */
 dword Prodiag_ReadVarAddProcessing(char VarName[]){
   dword glbHandle;
@@ -121,15 +124,29 @@ dword Prodiag_ReadVarAddProcessing(char VarName[]){
 }
 
 /*
- * Function: SadFile_GetVarDataType
+ * Function: Prodiag_GetVarDataType
  * --------------------------------
  * Extracts the data type suffix from a variable name and returns its bit width.
  *
+ * This function parses the variable name suffix to determine the data type and 
+ * returns the corresponding bit width. Supports unsigned (u), signed (s), and 
+ * enumeration (en) types.
+ *
+ * Naming Convention:
+ *   - Signal_u8, Signal_u16, Signal_u32 : Unsigned integers (8/16/32 bits)
+ *   - Value_s8, Value_s16, Value_s32 : Signed integers (8/16/32 bits)
+ *   - Status_en : Enumeration type (default 8 bits)
+ *
  * Parameters:
- *   VarName[] : Variable name string (e.g., "Signal_u16", "Status_en", "Value_s8").
+ *   VarName[] : Variable name string with type suffix (e.g., "Signal_u16", "Status_en")
  *
  * Returns:
- *   dword : Bit width of the variable type (e.g., 8, 16, etc.).
+ *   dword : Bit width of the variable type (8, 16, 32, etc.)
+ *           Minimum return value is 8 bits
+ *
+ * Example:
+ *   dword width = Prodiag_GetVarDataType("Temperature_u16");  // Returns 16
+ *   dword width = Prodiag_GetVarDataType("Status_en");        // Returns 8
  */
 dword Prodiag_GetVarDataType(char VarName[]){
 
@@ -167,6 +184,16 @@ dword Prodiag_GetVarDataType(char VarName[]){
  * Function: ProDiag_GetSadFilePath
  * --------------------------------
  * Retrieves the SAD file path from the environment variable using the envProdiag wrapper.
+ *
+ * Parameters:
+ *   PathFileAddress_ac8[] : Character array to store the SAD file path
+ *
+ * Returns:
+ *   void
+ *
+ * Note:
+ *   - Path is obtained from environment variable through envProdiag_GetSadFilePath
+ *   - Ensure sufficient buffer size for the full file path
  */
 void ProDiag_GetSadFilePath(char PathFileAddress_ac8[])
 {
@@ -215,4 +242,91 @@ void Prodiag_RegisterSadFile(byte IsTemporaryInclude)
       }
     }
   }
+}
+
+void Prodiag_SetReponseLength(word value_u16)
+{
+    envProdiag_SetReponseLength(value_u16);
+}
+
+/*
+ * Function: Prodiag_GetReponseLength
+ * -----------------------------------
+ * Retrieves the length of the ProDiag response data from the environment.
+ *
+ * Returns:
+ *   word : Length of the response data in bytes
+ *
+ * Usage: Call after receiving ProDiag response to determine data size for processing
+ */
+word Prodiag_GetReponseLength()
+{
+    return envProdiag_GetReponseLength();
+}
+
+/*
+ * Function: Prodiag_SetRespFlag
+ * ------------------------------
+ * Sets the response flag in the ProDiag environment.
+ *
+ * Parameters:
+ *   value : Flag value to set
+ *
+ * Returns:
+ *   void
+ */
+void Prodiag_SetRespFlag(word value)
+{
+    envProdiag_SetRespFlag(value);
+}
+
+/*
+ * Function: Prodiag_GetRespFlag
+ * -----------------------------
+ * Retrieves the response flag from the ProDiag environment.
+ *
+ * Returns:
+ *   word : Current response flag value
+ *
+ * Usage: Check response status or validation state
+ */
+word Prodiag_GetRespFlag()
+{
+    return envProdiag_GetRespFlag();
+}
+
+/*
+ * Function: Prodiag_SetResponseBuffer
+ * ------------------------------------
+ * Sets the ProDiag response data buffer in the environment.
+ *
+ * Parameters:
+ *   data_au8[] : Byte array containing the response data to store
+ *
+ * Returns:
+ *   void
+ *
+ * Usage: Store received response data for later processing or validation
+ */
+void Prodiag_SetResponseBuffer(byte data_au8[])
+{
+    envProdiag_SetResponseBuffer(data_au8);
+}
+
+/*
+ * Function: Prodiag_GetResponseBuffer
+ * ------------------------------------
+ * Retrieves the ProDiag response data buffer from the environment.
+ *
+ * Parameters:
+ *   data_au8[] : Byte array to receive the response data
+ *
+ * Returns:
+ *   void
+ *
+ * Usage: Retrieve stored response data for analysis or validation
+ */
+void Prodiag_GetResponseBuffer(byte data_au8[])
+{
+    envProdiag_GetResponseBuffer(data_au8);
 }

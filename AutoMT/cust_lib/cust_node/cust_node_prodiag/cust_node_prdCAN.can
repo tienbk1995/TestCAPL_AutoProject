@@ -23,27 +23,25 @@ on preStart
 
 on start
 {
-  setTimer(CyclicRunningTimer,1000);
+  setTimer(CyclicRunningTimer,10);
+  setTimer(TIM_InitTimer,100);
+  Prodiag_RegisterSadFile(0);
+  glbInitState = 0;
 }
 
 on timer TIM_InitTimer
 {
 	byte CommandUnlock_au8[PRODIAG_FRAME_DLC_CU16];
 
-  Prodiag_RegisterSadFile(0);
 	if(glbInitState < 2)
 	{
-    if(glbInitState == 0)
-    {
-      
-    }
-    /* Start timer again */
-		setTimer(TIM_InitTimer,100);
+
 		/* Get command to process */
-		Prodiag_CommandUnlock(glbInitState,CommandUnlock_au8);
+		Prodiag_CommandUnlock(glbInitState++,CommandUnlock_au8);
 		/* Provide command to buffer and it shall be sent by timer CyclicRunningTimer */
 		Prodiag_TriggerSendCommand(CommandUnlock_au8,PRODIAG_FRAME_DLC_CU16);
-    glbInitState++;
+    /* Start timer again */
+		setTimer(TIM_InitTimer,100);
 	}
 	else
 	{
@@ -67,4 +65,43 @@ on timer CyclicRunningTimer
     Prodiag_TransmitData(msgProDiag,CurrentCommand);
   }
   
+}
+
+
+
+on message ProDiag_RESPONSE_ID
+{
+  byte LocalBuffer_au8[PRODIAG_FRAME_MAX_CU16];
+  word Index_u16;
+  word LocalIndex_u16;
+  if(Prodiag_GetSendRequestFlag() == Prodiag_SendRequestDone_en)
+  {
+      switch((enum Prodiag_HandleRespState_ten)Prodiag_GetRespFlag())
+      {
+        /* Response shall received after requesting */
+        case Prodiag_HandleRespInit_en:
+          Index_u16 = 0;
+          Prodiag_SetRespFlag(Prodiag_HandleRespProcessing_en);
+          Prodiag_SetReponseLength((word)this.byte(0));
+        /* Reserve for multi complete response package */
+        case Prodiag_HandleRespDoneFrame_en:
+          Prodiag_SetRespFlag((enum Prodiag_HandleRespState_ten)Prodiag_HandleRespProcessing_en);
+        /* Handle */
+        case Prodiag_HandleRespProcessing_en:
+          for(LocalIndex_u16 = 0; (LocalIndex_u16 < PRODIAG_FRAME_DLC_CU16)&&(Index_u16 < Prodiag_GetReponseLength()); LocalIndex_u16++)
+          {
+            LocalBuffer_au8.byte(Index_u16++) = this.byte(LocalIndex_u16);
+          }
+          /* Check last data */
+          if(Index_u16 == Prodiag_GetReponseLength())
+          {
+            Prodiag_SetRespFlag((enum Prodiag_HandleRespState_ten)Prodiag_HandleRespDoneFrame_en);
+            Prodiag_SetResponseBuffer(LocalBuffer_au8);
+          }
+          break;
+        default:
+          break;
+      }
+  }
+
 }

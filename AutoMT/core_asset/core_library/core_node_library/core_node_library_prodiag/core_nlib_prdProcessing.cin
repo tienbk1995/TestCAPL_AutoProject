@@ -43,6 +43,9 @@ byte Prodiag_ProcessTransmitData(byte CurrentCommand[])
             }
             else
             {
+                /* Request is done */
+                Prodiag_SetRespFlag((word)Prodiag_HandleRespInit_en);
+                /* Change state */
                 Prodiag_SetSendRequestFlag(Prodiag_SendRequestDone_en);
             }
         
@@ -54,3 +57,4 @@ byte Prodiag_ProcessTransmitData(byte CurrentCommand[])
     }
     return ReturnVal_u8;
 }
+

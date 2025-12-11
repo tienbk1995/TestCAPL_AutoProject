@@ -9,7 +9,7 @@ variables
     /* Process Data in Test module */
     char PRD_RECEIVED_RESP_STR[64] = "PRD_RECEIVED_RESP_STR";
     CONST WORD PRD_RECEIVED_RESP_TIMEMAX_CU16 = 1000;
-
+    CONST WORD PRD_RECEIVED_REQ_TIMEMAX_CU16 = 100;
     /* Define global variable */
     byte glbPRD_RECEIVED_RESP_BUFF[1024];
 }

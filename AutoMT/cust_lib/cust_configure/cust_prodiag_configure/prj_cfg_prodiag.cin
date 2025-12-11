@@ -16,4 +16,13 @@ variables
         Prodiag_SendRequestDone_en,
         Prodiag_SendRequestStateMax_en
     };
+
+    enum Prodiag_HandleRespState_ten
+    {
+        Prodiag_HandleRespOff_en,
+        Prodiag_HandleRespInit_en,
+        Prodiag_HandleRespProcessing_en,
+        Prodiag_HandleRespDoneFrame_en,
+        Prodiag_HandleRespStateMax_en
+    };
 }
