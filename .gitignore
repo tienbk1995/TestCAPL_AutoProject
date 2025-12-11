@@ -2,4 +2,5 @@
 *.vtestreport
 *.settings
 *.stcfg
-/.vscode
+# Ignore folder with specific name anywhere
+**/output/
