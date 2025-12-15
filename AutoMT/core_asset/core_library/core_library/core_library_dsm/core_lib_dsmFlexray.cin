@@ -46,8 +46,7 @@
  * Parameters:
  *   frame[]          : Frame data (PCI + payload)
  *   frameLen         : Total frame length in bytes
- *   targetId         : FlexRay slot ID for the request
- *   addressingMode   : 0=physical (by SlotID), 1=functional (broadcast)
+ *   reqMsg           : Pointer to FlexRay frame object for transmission
  * 
  * Returns:
  *   1 = Success
@@ -56,17 +55,73 @@
  * Note:
  *   This is a stub implementation. To complete:
  *   - Configure FlexRay frame buffer
- *   - Use FR_SendFrame() or equivalent
+ *   - Use frOutputDynFrame() or equivalent
  *   - Handle FlexRay cycles and slots appropriately
  */
-int FLEX_DSM_TransmitFrame(byte frame[], int frameLen, word targetId, byte addressingMode)
+int FLEX_DSM_TransmitFrame(byte frame[], int frameLen, frframe *reqMsg)
 {
-    // TODO: Implement FlexRay transmission
-    // Example placeholder:
-    // byte flxrayBuffer[254];
-    // memcpy(flxrayBuffer, 0, frame, 0, frameLen);
-    // FR_SendFrame(targetId, flxrayBuffer, frameLen);
+    int i;
     
-    // For now, return success (requires actual FlexRay implementation)
-    return 1;
+    // Validate frame length for FlexRay
+    if (frameLen > 254) {
+        return 0;  // Error: Frame too long
+    }
+    
+    // Set frame properties
+    reqMsg.dlc = frameLen;
+    
+    // Copy frame data to FlexRay frame payload
+    for (i = 0; i < frameLen; i++) {
+        reqMsg.byte(i) = frame[i];
+    }
+    
+    // Transmit FlexRay dynamic frame
+    frOutputDynFrame(reqMsg);
+    
+    return 1;  // Success
+}
+
+// ==================== FlexRay-Specific Reception Implementation ====================
+
+/**
+ * Function: FLEX_DSM_ReceiveFrame
+ * ===============================
+ * FlexRay-specific implementation for receiving diagnostic response frames.
+ * Waits for frame on the specified FlexRay frframe object.
+ * 
+ * Parameters:
+ *   responseBuffer[] : Buffer to store received frame data
+ *   maxLen           : Maximum buffer size
+ *   respMsg          : Pointer to frframe object to receive on
+ *   timeoutMs        : Timeout in milliseconds
+ * 
+ * Returns:
+ *   > 0 = Success (frame length in bytes)
+ *   0   = Timeout
+ *   -1  = Error
+ */
+int FLEX_DSM_ReceiveFrame(byte responseBuffer[], int maxLen, frframe *respMsg, int timeoutMs)
+{
+    int i;
+    int dataLen;
+    
+    // Wait for the FlexRay frame with timeout
+    if (TestWaitForMessage(respMsg, timeoutMs)) {
+        
+        dataLen = respMsg.dlc;
+        
+        // Validate length
+        if (dataLen > maxLen) {
+            return -1;  // Error: Frame too large
+        }
+        
+        // Copy data from FlexRay frame to buffer
+        for (i = 0; i < dataLen; i++) {
+            responseBuffer[i] = respMsg.byte(i);
+        }
+        
+        return dataLen;  // Success - return frame length
+    }
+    
+    return 0;  // Timeout
 }

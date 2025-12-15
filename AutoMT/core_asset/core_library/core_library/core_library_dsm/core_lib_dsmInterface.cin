@@ -72,13 +72,6 @@ variables
 // message DIAG_REQUEST_ID msgDiagReqst;
 // message DIAG_RESPONSE_ID msgDiagResp;
 
-/* Definition of indicate Frame type */
-// const SINGLE_FRAME       = 0x00;
-// const FIRST_FRAME        = 0x01;
-// const CONSECUTIVE_FRAME  = 0x02;
-// const FLOWCONTROL_FRAME  = 0x03;
-// const LAST_FRAME         = 0x04;
-
 /* Diag PCI */
 BYTE V_TPCIByte_U32 = 0x00;
   
@@ -92,16 +85,14 @@ BYTE V_TPCIByte_U32 = 0x00;
 // ==================== PUBLIC API ====================
 
 /**
- * Function: DSM_SendSingleFrameRequest
- * ====================================
- * PUBLIC API - Sends a single-frame diagnostic request (ISO-TP SF).
- * 
- * PROTOCOL-INDEPENDENT: Works with any transport layer (CAN, FlexRay, etc.)
+ * Function: DSM_SendSingleFrameRequest (CAN)
+ * ==========================================
+ * PUBLIC API - Sends a single-frame diagnostic request (ISO-TP SF) on CAN.
  * 
  * Parameters:
+ *   reqMsg           : Pointer to message object for transmission
  *   data[]           : Diagnostic request data (UDS service + parameters)
  *   dataLen          : Length of data in bytes
- *   targetId         : Physical addressing ID for the request
  *   addressingMode   : Type of addressing (0=physical, 1=functional)
  * 
  * Returns:
@@ -109,37 +100,100 @@ BYTE V_TPCIByte_U32 = 0x00;
  *   0 = Failure (data too large for single frame)
  * 
  * Example:
- *   byte cmd[7] = {0x22, 0xF1, 0x90};  // UDS ReadDataByIdentifier
- *   DSM_SendSingleFrameRequest(cmd, 3, 0x6E0, 0);
+ *   message 0x6E0 msgDiagReq;
+ *   byte cmd[3] = {0x22, 0xF1, 0x90};
+ *   DSM_SendSingleFrameRequest(msgDiagReq, cmd, 3, 0);
  */
-int DSM_SendSingleFrameRequest(byte data[], int dataLen, word targetId, byte addressingMode);
+int DSM_SendSingleFrameRequest(message *reqMsg, byte data[], int dataLen, byte addressingMode);
+
+/**
+ * Function: DSM_SendSingleFrameRequest (FlexRay)
+ * ==============================================
+ * PUBLIC API - Sends a single-frame diagnostic request (ISO-TP SF) on FlexRay.
+ * 
+ * Parameters:
+ *   reqMsg           : Pointer to frframe object for transmission
+ *   data[]           : Diagnostic request data (UDS service + parameters)
+ *   dataLen          : Length of data in bytes
+ *   addressingMode   : Type of addressing (0=physical, 1=functional)
+ * 
+ * Returns:
+ *   1 = Success
+ *   0 = Failure (data too large for single frame)
+ */
+int DSM_SendSingleFrameRequest(frframe *reqMsg, byte data[], int dataLen, byte addressingMode);
+
+// ==================== Receive API (CAN Version) ====================
+
+/**
+ * Function: DSM_WaitForResponse (CAN)
+ * ===================================
+ * PUBLIC API - Waits for and receives a diagnostic response (CAN protocol).
+ * 
+ * Parameters:
+ *   respMsg         : Pointer to message object to receive response
+ *   response[]      : Buffer to store received response data
+ *   maxRespLen      : Maximum size of response buffer (in bytes)
+ *   timeoutMs       : Maximum wait time in milliseconds
+ * 
+ * Returns:
+ *   > 0 = Success (returns actual response length in bytes)
+ *   0   = Timeout (no response received)
+ *   -1  = Error (bad frame, protocol error, etc.)
+ * 
+ * Example:
+ *   message 0x51C msgDiagResp;
+ *   byte resp[100];
+ *   int respLen = DSM_WaitForResponse(msgDiagResp, resp, 100, 2000);
+ */
+int DSM_WaitForResponse(message *respMsg, byte response[], int maxRespLen, int timeoutMs);
+
+// ==================== Receive API (FlexRay Version) ====================
+
+/**
+ * Function: DSM_WaitForResponse (FlexRay)
+ * ======================================
+ * PUBLIC API - Waits for and receives a diagnostic response (FlexRay protocol).
+ * 
+ * Parameters:
+ *   respMsg         : Pointer to frframe object to receive response
+ *   response[]      : Buffer to store received response data
+ *   maxRespLen      : Maximum size of response buffer (in bytes)
+ *   timeoutMs       : Maximum wait time in milliseconds
+ * 
+ * Returns:
+ *   > 0 = Success (returns actual response length in bytes)
+ *   0   = Timeout (no response received)
+ *   -1  = Error (bad frame, protocol error, etc.)
+ */
+int DSM_WaitForResponse(frframe *respMsg, byte response[], int maxRespLen, int timeoutMs);
 
 // ==================== DEPRECATED - DO NOT USE ====================
 
-byte DSM_GetFrameType (message *Diagmsg);
-byte DSM_SendFlowCtrlCts(message *ReqDiagmsg, message *ResDiagmsg, byte FrameType_u8);
-byte DSM_CheckBlockSize(message *ResDiagmsg, byte FrameType_u8, byte ValidBLockSize[]);
-int DSM_IsPositiveResponse(message *respMsg, byte SID_POSITION, byte data[]);
-int DSM_CopyResponseData(message *respMsg, byte buffer[], int bufferOffset, int bufferLenth, int startOffset);
-void DSM_SendFirstFrame(message *ReqDiagmsg, byte data[], int totalLen);
-void DSM_SendConsecutiveFrame(message *ReqDiagmsg, byte data[], int dataOffset, int dataLen, byte seqNum);
-byte DSM_SendFlowCtrlFrame(message *ReqDiagmsg, message *ResDiagmsg, byte FrameType_u8);
-void DSM_ClearBuffer(byte buffer[], int size);
-int DSM_HandleSingleFrameResponse(message *respMsg, byte responseBuffer[], int expectedLen, int startOffset);
-int DSM_HandleFirstFrameResponse(message *respMsg, byte responseBuffer[], dword diagResponseLen[], 
-                                   dword diagResponseCopied[], dword diagNextSeqNum[]);
-int DSM_HandleConsecutiveFrameResponse(message *respMsg, byte responseBuffer[], int diagResponseLen,
-                                         dword diagResponseCopied[], dword diagNextSeqNum[]);
-int DSM_HandleFlowControlFrame(message *respMsg, byte flowStatus[], byte blockSize[], byte separationTime[]);
-int DSM_IsMultiFrameComplete(int diagResponseCopied, int diagResponseLen);
-int DSM_UpdateDiagnosticState(byte diagnosticRequest[], int currentState);
-void DSM_SendMultiFrameRequest(message *ReqDiagmsg, byte data[], int dataLen);
-void DSM_SendDiagnosticRequest(message *reqMsg, byte data[], int dataLen);
-void DSM_SetFlowControlParams(byte status, byte blockSize, byte separationTime);
-void DSM_GetFlowControlParams(byte status[], byte blockSize[], byte separationTime[]);
-int DSM_IsFlowControlReceived();
-int DSM_IsFlowControlReceived();
-void DSM_ResetFlowControl();
+// byte DSM_GetFrameType (message *Diagmsg);
+// byte DSM_SendFlowCtrlCts(message *ReqDiagmsg, message *ResDiagmsg, byte FrameType_u8);
+// byte DSM_CheckBlockSize(message *ResDiagmsg, byte FrameType_u8, byte ValidBLockSize[]);
+// int DSM_IsPositiveResponse(message *respMsg, byte SID_POSITION, byte data[]);
+// int DSM_CopyResponseData(message *respMsg, byte buffer[], int bufferOffset, int bufferLenth, int startOffset);
+// void DSM_SendFirstFrame(message *ReqDiagmsg, byte data[], int totalLen);
+// void DSM_SendConsecutiveFrame(message *ReqDiagmsg, byte data[], int dataOffset, int dataLen, byte seqNum);
+// byte DSM_SendFlowCtrlFrame(message *ReqDiagmsg, message *ResDiagmsg, byte FrameType_u8);
+// void DSM_ClearBuffer(byte buffer[], int size);
+// int DSM_HandleSingleFrameResponse(message *respMsg, byte responseBuffer[], int expectedLen, int startOffset);
+// int DSM_HandleFirstFrameResponse(message *respMsg, byte responseBuffer[], dword diagResponseLen[], 
+//                                    dword diagResponseCopied[], dword diagNextSeqNum[]);
+// int DSM_HandleConsecutiveFrameResponse(message *respMsg, byte responseBuffer[], int diagResponseLen,
+//                                          dword diagResponseCopied[], dword diagNextSeqNum[]);
+// int DSM_HandleFlowControlFrame(message *respMsg, byte flowStatus[], byte blockSize[], byte separationTime[]);
+// int DSM_IsMultiFrameComplete(int diagResponseCopied, int diagResponseLen);
+// int DSM_UpdateDiagnosticState(byte diagnosticRequest[], int currentState);
+// void DSM_SendMultiFrameRequest(message *ReqDiagmsg, byte data[], int dataLen);
+// void DSM_SendDiagnosticRequest(message *reqMsg, byte data[], int dataLen);
+// void DSM_SetFlowControlParams(byte status, byte blockSize, byte separationTime);
+// void DSM_GetFlowControlParams(byte status[], byte blockSize[], byte separationTime[]);
+// int DSM_IsFlowControlReceived();
+// int DSM_IsFlowControlReceived();
+// void DSM_ResetFlowControl();
 
 
 

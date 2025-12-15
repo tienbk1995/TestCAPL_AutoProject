@@ -1,4 +1,9 @@
 /*@!Encoding:1252*/
 // Auto-generated include file for cust_node_dsmCAN.can
 // Created by script
-
+includes
+{
+	#include "../../../core_asset/core_library/core_library/core_library_dsm/core_lib_dsmInterface.cin"
+	#include "../../../core_asset/core_configure/core_configure_dsm/core_configure_dsm.cin"
+	#include "../../../cust_lib/cust_configure/cust_dsm_configure/prj_cfg_dsm.cin"
+}

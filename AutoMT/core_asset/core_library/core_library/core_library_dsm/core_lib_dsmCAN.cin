@@ -46,8 +46,7 @@
  * Parameters:
  *   frame[]          : Frame data (PCI + payload)
  *   frameLen         : Total frame length in bytes
- *   targetId         : CAN ID for the request (physical or functional)
- *   addressingMode   : 0=physical (single target), 1=functional (broadcast)
+ *   reqMsg           : Pointer to CAN message object for transmission
  * 
  * Returns:
  *   1 = Success
@@ -57,9 +56,8 @@
  *   - Frame length must be <= 8 bytes for standard CAN
  *   - For CAN-FD, max 64 bytes
  */
-int CAN_DSM_TransmitFrame(byte frame[], int frameLen, word targetId, byte addressingMode)
+int CAN_DSM_TransmitFrame(byte frame[], int frameLen, message *reqMsg)
 {
-    message reqMsg;
     int i;
     
     // Validate frame length for CAN (max 8 bytes standard, 64 for CAN-FD)
@@ -67,8 +65,7 @@ int CAN_DSM_TransmitFrame(byte frame[], int frameLen, word targetId, byte addres
         return 0;  // Error: Frame too long for standard CAN
     }
     
-    // Create CAN message with target ID
-    reqMsg.id = targetId;
+    // Set message properties
     reqMsg.dlc = frameLen;
     
     // Copy frame data to CAN message payload
@@ -80,4 +77,49 @@ int CAN_DSM_TransmitFrame(byte frame[], int frameLen, word targetId, byte addres
     output(reqMsg);
     
     return 1;  // Success
+}
+
+// ==================== CAN-Specific Reception Implementation ====================
+
+/**
+ * Function: CAN_DSM_ReceiveFrame
+ * ==============================
+ * CAN-specific implementation for receiving diagnostic response frames.
+ * Waits for message on the specified CAN message object.
+ * 
+ * Parameters:
+ *   responseBuffer[] : Buffer to store received frame data
+ *   maxLen           : Maximum buffer size
+ *   respMsg          : Pointer to message object to receive on
+ *   timeoutMs        : Timeout in milliseconds
+ * 
+ * Returns:
+ *   > 0 = Success (frame length in bytes)
+ *   0   = Timeout
+ *   -1  = Error
+ */
+int CAN_DSM_ReceiveFrame(byte responseBuffer[], int maxLen, message *respMsg, int timeoutMs)
+{
+    int i;
+    int dataLen;
+    
+    // Wait for the message with timeout
+    if (TestWaitForMessage(respMsg, timeoutMs)) {
+        
+        dataLen = respMsg.dlc;
+        
+        // Validate length
+        if (dataLen > maxLen) {
+            return -1;  // Error: Message too large
+        }
+        
+        // Copy data from message to buffer
+        for (i = 0; i < dataLen; i++) {
+            responseBuffer[i] = respMsg.data[i];
+        }
+        
+        return dataLen;  // Success - return frame length
+    }
+    
+    return 0;  // Timeout
 }
