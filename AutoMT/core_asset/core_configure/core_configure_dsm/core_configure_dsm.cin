@@ -36,68 +36,46 @@
 // ==================== Protocol Constants ====================
 variables
 {
+/* Definition of DSM Send Request State Machine States */
+enum DSM_SendRequestState_ten
+{
+    DSM_SendRequestOff_en,
+    DSM_SendRequestInit_en,
+    DSM_SendRequestPending_en,
+    DSM_SendRequestDone_en,
+    DSM_SendRequestStateMax_en
+};
+
+enum DSM_HandleRespState_ten
+{
+    DSM_HandleRespOff_en,
+    DSM_HandleRespInit_en,
+    DSM_HandleRespProcessing_en,
+    DSM_HandleRespDoneFrame_en,
+    DSM_HandleRespStateMax_en
+};
+
+/* End of DSM Handle Response State Machine States */
+
+/* Definition of DSM Frame Type Definitions */
+enum DSM_FrameType_ten
+{
+    DSM_SingleFrame_en,
+    DSM_FirstFrame_en,
+    DSM_ConsecutiveFrame_en,
+    DSM_FlowControlFrame_en,
+    DSM_LastFrame_en,
+    DSM_FrameTypeMax_en
+};
+/* End of DSM Frame Type Definitions */
+
+
 /**
  * Protocol type constants
  * Customer configuration uses these to set DSM_PROTOCOL_TYPE
  */
-const int DSM_PROTOCOL_CAN = 0;
-const int DSM_PROTOCOL_FLEXRAY = 1;
+const byte DSM_PROTOCOL_CAN = 0;
+const byte DSM_PROTOCOL_FLEXRAY = 1;
 
-// ==================== CAN ID Addressing Constants ====================
-
-/**
- * Physical addressing IDs (single target)
- */
-const word CAN_ID_PHYSICAL_ADDRESSING_0x6E0 = 0x6E0;   // Common diagnostic request ID
-const word CAN_ID_PHYSICAL_ADDRESSING_0x7E0 = 0x7E0;   // Alternative diagnostic request ID
-const word CAN_ID_PHYSICAL_ADDRESSING_0x51C = 0x51C;   // Common diagnostic response ID
-
-/**
- * Functional addressing IDs (broadcast)
- */
-const word CAN_ID_FUNCTIONAL_ADDRESSING_0x7DF = 0x7DF; // Standard OBD-II functional broadcast
-const word CAN_ID_FUNCTIONAL_ADDRESSING_0x7E0 = 0x7E0; // Alternative functional broadcast
-
-// ==================== Timeout Constants ====================
-
-/**
- * Request timeout values (milliseconds)
- * Used for DSM_REQUEST_TIMEOUT_MS
- */
-const int DSM_TIMEOUT_FAST_ECU = 1000;    // Modern ECU (ms)
-const int DSM_TIMEOUT_NORMAL_ECU = 2000;  // Standard ECU (ms)
-const int DSM_TIMEOUT_SLOW_ECU = 5000;    // Legacy ECU (ms)
-
-// ==================== Frame Timing Constants ====================
-
-/**
- * Frame separation time (milliseconds)
- * Minimum time between consecutive frames in multi-frame requests
- * ISO-TP requirement for ECU processing time
- * Used for DSM_FRAME_SEPARATION_TIME_MS
- */
-const int DSM_FRAME_SEP_FAST = 5;    // Fast ECU (ms)
-const int DSM_FRAME_SEP_NORMAL = 10; // Standard ECU (ms)
-const int DSM_FRAME_SEP_SLOW = 20;   // Slow ECU (ms)
-
-// ==================== Data Length Constants ====================
-
-/**
- * Maximum diagnostic data length (bytes)
- * Used for DSM_MAX_DIAGNOSTIC_DATA_LENGTH
- */
-const int DSM_MAX_DATA_CAN_STANDARD = 4095;   // Standard CAN with ISO-TP
-const int DSM_MAX_DATA_CAN_FD = 4095;         // CAN-FD with ISO-TP
-const int DSM_MAX_DATA_FLEXRAY = 254;         // FlexRay typical frame size
-
-/* Definition of indicate Frame type */
-const int SINGLE_FRAME       = 0x00;
-const int FIRST_FRAME        = 0x01;
-const int CONSECUTIVE_FRAME  = 0x02;
-const int FLOWCONTROL_FRAME  = 0x03;
-const int LAST_FRAME         = 0x04;
 // ==================== End of Protocol Constants ====================
 }
-// ==================== Include Customer Configuration ====================
-
-#include "../../../../cust_lib/cust_configure/cust_dsm_configure/prj_cfg_dsm.cin"

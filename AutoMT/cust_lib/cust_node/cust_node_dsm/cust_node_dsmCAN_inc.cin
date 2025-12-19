@@ -1,9 +1,68 @@
 /*@!Encoding:1252*/
+
+/**
+ * ============================================================================
+ * File: cust_node_dsmCAN_inc.cin
+ * ============================================================================
+ * 
+ * Purpose:
+ * --------
+ * Include file for customer CAN node DSM (Diagnostic Service Manager) support.
+ * Aggregates all necessary CAN-specific DSM libraries and configurations.
+ * 
+ * Included Libraries:
+ * ------------------
+ * 1. DSM Interface (Public API)
+ *    - DSM_SendRequest() - Main diagnostic communication function
+ * 
+ * 2. DSM Core Configuration
+ *    - Base DSM defines and constants
+ * 
+ * 3. DSM General Layer (Routing)
+ *    - Protocol selection and message routing
+ *    - Internal request processing
+ * 
+ * 4. DSM CAN Handler
+ *    - ISO-TP frame handling (SF, FF, CF)
+ *    - Multi-frame support
+ * 
+ * 5. Environment Wrapper Functions
+ *    - Access to diagnostic buffers
+ *    - Configuration parameters
+ * 
+ * 6. CAN Configuration
+ *    - Customer-specific CAN IDs and timeouts
+ * 
+ * Usage:
+ * ------
+ * Include this file in cust_node_dsmCAN.can to enable DSM CAN support.
+ * 
+ * Example in node file:
+ *   includes
+ *   {
+ *       #include "cust_node_dsmCAN_inc.cin"
+ *   }
+ * 
+ * ============================================================================
+ */
+
 // Auto-generated include file for cust_node_dsmCAN.can
 // Created by script
+
 includes
 {
+	// DSM Core Public Node API Interface
+	#include "../../../core_asset/core_library/core_node_library/core_node_library_dsm/core_nlib_dsmInterface.cin"
+
+	// DSM Core Library Interface (public APIs for configuration and buffer management)
 	#include "../../../core_asset/core_library/core_library/core_library_dsm/core_lib_dsmInterface.cin"
-	#include "../../../core_asset/core_configure/core_configure_dsm/core_configure_dsm.cin"
+
+	// DSM Environment Variable Wrappers (Buffer access and configuration)
+	#include "../../../core_asset/core_lib_env/core_lib_env_dsm.cin"
+	
+	// Customer Prj Configuration (CAN/Flex IDs, timeouts, frame timing)
 	#include "../../../cust_lib/cust_configure/cust_dsm_configure/prj_cfg_dsm.cin"
+
+	// Customer DSM Library
+	#include "../../../cust_lib/cust_library/cust_library_dsm/cust_library_dsm.cin"
 }

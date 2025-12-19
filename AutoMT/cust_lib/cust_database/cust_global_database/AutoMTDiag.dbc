@@ -53,9 +53,28 @@ EV_ Env_SizeOfDiagBufferResponse_u16: 0 [0|20480] "" 0 6 DUMMY_NODE_VECTOR0 Vect
 EV_ Env_ResponseDiagBuffer_au8: 0 [0|0] "" 0 7 DUMMY_NODE_VECTOR0 Vector__XXX;
 
 EV_ Env_TrigUnlockProdiagFlag_u8: 0 [0|0] "" 0 8 DUMMY_NODE_VECTOR0 Vector__XXX;
+
+EV_ Env_DSMProtocolType_u8: 0 [0|1] "" 0 9 DUMMY_NODE_VECTOR0 Vector__XXX;
+
+EV_ Env_DSMRequestCANID_u32: 0 [0|0x1FFFFFFF] "" 0 10 DUMMY_NODE_VECTOR0 Vector__XXX;
+
+EV_ Env_DSMResponseCANID_u32: 0 [0|0x1FFFFFFF] "" 0 11 DUMMY_NODE_VECTOR0 Vector__XXX;
+
+EV_ Env_DSMTimeoutMs_u16: 0 [0|10000] "" 0 12 DUMMY_NODE_VECTOR0 Vector__XXX;
+
 ENVVAR_DATA_ Env_RequestDiagBuffer_au8: 512;
 ENVVAR_DATA_ Env_ResponseDiagBuffer_au8: 5000;
 
 CM_ EV_ Env_TriggerRequestFlag "1: Trigger
 0: OFF";
+
+CM_ EV_ Env_DSMProtocolType_u8 "0: CAN
+1: FlexRay";
+
+CM_ EV_ Env_DSMRequestCANID_u32 "CAN ID for diagnostic request (0x6E0 typical)";
+
+CM_ EV_ Env_DSMResponseCANID_u32 "CAN ID for diagnostic response (0x51C typical)";
+
+CM_ EV_ Env_DSMTimeoutMs_u16 "Response timeout in milliseconds";
+
 
