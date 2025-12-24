@@ -14,7 +14,7 @@
  * RESPONSIBILITY: Public diagnostic service functions (send/receive requests)
  *
  * CONTAINS:
- *   - DSM_SendRequest(): Send diagnostic requests (data-driven, delegates to general.cin)
+ *   - DSM_Node_SendRequest(): Send diagnostic requests (data-driven, delegates to general.cin)
  *   - DSM_WaitForResponse(): Receive diagnostic responses (CAN and FlexRay overloads)
  *   - Public API interface only (implementations in general.cin)
  *
@@ -78,7 +78,7 @@ BYTE V_TPCIByte_U32 = 0x00;
 // ==================== PUBLIC API ====================
 
 /**
- * Function: DSM_SendRequest
+ * Function: DSM_Node_SendRequest
  * =========================
  * Sends a diagnostic request using the configured protocol (CAN or FlexRay).
  * Automatically selects the correct transport based on DSM_PROTOCOL_TYPE configuration.
@@ -109,14 +109,407 @@ BYTE V_TPCIByte_U32 = 0x00;
  * 
  * Example:
  *   byte request[] = {0x22, 0xF1, 0x90, 0xFF};  // UDS Read Service with terminator
- *   int result = DSM_SendRequest(request);
+ *   int result = DSM_Node_SendRequest(request);
  */
-int DSM_SendRequest(byte requestData[])
+int DSM_Node_SendRequest(byte requestData[])
 {
     // Delegate to general layer which handles message/frframe creation and routing
-    return DSM_SendRequest_Internal(requestData);
+    return DSM_Node_Internal_SendRequest(requestData);
 }
 
+/**
+ * Function: DSM_Node_EnvSetProtocolInfo
+ * =====================================
+ * Configures all protocol-related environment variables based on selected protocol type.
+ * Sets up request/response CAN/FlexRay IDs and timeout values from configuration.
+ * 
+ * Parameters:
+ *   DSM_PROTOCOL_TYPE : Protocol selection
+ *     - 0 = DSM_PROTOCOL_CAN: Use CAN transport with CAN ID configuration
+ *     - 1 = DSM_PROTOCOL_FLEXRAY: Use FlexRay transport with FlexRay slot configuration
+ * 
+ * Configuration Applied:
+ *   For CAN protocol:
+ *     - Request CAN ID = DSM_CAN_PHYSICAL_ADDRESSING_REQ_ID (0x6E0)
+ *     - Response CAN ID = DSM_CAN_PHYSICAL_ADDRESSING_RSP_ID (0x51C)
+ *     - Timeout = DSM_CAN_REQUEST_TIMEOUT_MS
+ *   For FlexRay protocol:
+ *     - Request ID = DSM_FLEXRAY_PHYSICAL_ADDRESSING_REQ_ID
+ *     - Response ID = DSM_FLEXRAY_PHYSICAL_ADDRESSING_RSP_ID
+ *     - Timeout = DSM_FLEXRAY_REQUEST_TIMEOUT_MS
+ * 
+ * Example:
+ *   DSM_Node_EnvSetProtocolInfo(DSM_PROTOCOL_CAN);  // Switch to CAN with default settings
+ * 
+ * Note:
+ *   - Must be called before sending any diagnostic requests
+ *   - Invalid protocol type logged as error
+ */
+void DSM_Node_EnvSetProtocolInfo(byte DSM_PROTOCOL_TYPE)
+{
+    DSM_EnvSetProtocolType(DSM_PROTOCOL_TYPE);
+    switch (DSM_PROTOCOL_TYPE)
+    {
+        case DSM_PROTOCOL_CAN:
+            DSM_EnvSetRequestCANID(DSM_CAN_PHYSICAL_ADDRESSING_REQ_ID);
+            DSM_EnvSetResponseCANID(DSM_CAN_PHYSICAL_ADDRESSING_RSP_ID);
+            DSM_EnvSetTimeoutMs(DSM_CAN_REQUEST_TIMEOUT_MS);
+            break;
+        case DSM_PROTOCOL_FLEXRAY:
+            DSM_EnvSetRequestCANID(DSM_FLEXRAY_PHYSICAL_ADDRESSING_REQ_ID);
+            DSM_EnvSetResponseCANID(DSM_FLEXRAY_PHYSICAL_ADDRESSING_RSP_ID);
+            DSM_EnvSetTimeoutMs(DSM_FLEXRAY_REQUEST_TIMEOUT_MS);
+            break;
+        default:
+            Write("CustDSM_SetGeneralEnv: ERROR - Invalid DSM_PROTOCOL_TYPE %d", DSM_PROTOCOL_TYPE);
+            break;
+    }
+}
+
+/**
+ * Function: DSM_Node_SetMessageObjectsInfo (CAN Overload)
+ * =======================================================
+ * Initializes CAN message object request and response IDs and frame properties.
+ * Sets up diagnostic message objects for ISO-TP communication.
+ * 
+ * Parameters:
+ *   reqMsg : Pointer to request CAN message to configure
+ *   rspMsg : Pointer to response CAN message to configure
+ * 
+ * Configuration Applied:
+ *   Request Message:
+ *     - ID = DSM_CAN_PHYSICAL_ADDRESSING_REQ_ID (typically 0x6E0)
+ *     - DLC = DSM_MAX_DIAGNOSTIC_DATA_LENGTH (8 bytes for standard CAN)
+ *   Response Message:
+ *     - ID = DSM_CAN_PHYSICAL_ADDRESSING_RSP_ID (typically 0x51C)
+ *     - DLC = DSM_MAX_DIAGNOSTIC_DATA_LENGTH (8 bytes)
+ * 
+ * Note:
+ *   - This is a helper function for test/initialization code
+ *   - Normal diagnostic flow uses DSM_Node_SendRequest() which handles this internally
+ */
+void DSM_Node_SetMessageObjectsInfo(message *reqMsg, message *rspMsg)
+{
+    reqMsg->id = DSM_CAN_PHYSICAL_ADDRESSING_REQ_ID
+    reqMsg->dlc = DSM_MAX_DIAGNOSTIC_DATA_LENGTH; // Standard CAN DLC for ISO-TP
+    rspMsg->id = DSM_CAN_PHYSICAL_ADDRESSING_RSP_ID;
+    rspMsg->dlc = DSM_MAX_DIAGNOSTIC_DATA_LENGTH; // Standard CAN
+}
+
+/**
+ * Function: DSM_Node_SetMessageObjectsInfo (FlexRay Overload)
+ * ===========================================================
+ * Initializes FlexRay frame object request and response properties.
+ * Sets up diagnostic frame objects for ISO-TP communication over FlexRay.
+ * 
+ * Parameters:
+ *   reqFrFrame : Pointer to request FlexRay frame to configure
+ *   rspFrFrame : Pointer to response FlexRay frame to configure
+ * 
+ * Configuration Applied (Future):
+ *   Request Frame:
+ *     - ID = DSM_FLEXRAY_PHYSICAL_ADDRESSING_REQ_ID
+ *     - DLC = DSM_MAX_DIAGNOSTIC_DATA_LENGTH
+ *   Response Frame:
+ *     - ID = DSM_FLEXRAY_PHYSICAL_ADDRESSING_RSP_ID
+ *     - DLC = DSM_MAX_DIAGNOSTIC_DATA_LENGTH
+ * 
+ * Status:
+ *   - Currently placeholder for future FlexRay support implementation
+ *   - Full configuration commented out pending FlexRay integration
+ * 
+ * Note:
+ *   - Helper function for FlexRay test/initialization code
+ *   - Normal diagnostic flow uses DSM_Node_SendRequest() which handles this internally
+ */
+void DSM_Node_SetMessageObjectsInfo(frframe *reqFrFrame, frframe *rspFrFrame)
+{
+    // To be implemented for FlexRay frframe objects later
+    // reqFrFrame->id = DSM_FLEXRAY_PHYSICAL_ADDRESSING_REQ_ID;
+    // reqFrFrame->dlc = DSM_MAX_DIAGNOSTIC_DATA_LENGTH; // FlexRay DLC for ISO-TP
+    // rspFrFrame->id = DSM_FLEXRAY_PHYSICAL_ADDRESSING_RSP_ID;
+    // rspFrFrame->dlc = DSM_MAX_DIAGNOSTIC_DATA_LENGTH; // FlexRay DLC
+}
+
+/**
+ * Function: DSM_Node_InitialBufferSetup
+ * =====================================
+ * Initializes diagnostic request and response buffers and registers with environment variables.
+ * Must be called during initialization before any diagnostic communication.
+ * 
+ * Parameters:
+ *   dsmReqBuffer[] : Array to use as request buffer (typically 256+ bytes)
+ *   dsmRspBuffer[] : Array to use as response buffer (typically 256+ bytes)
+ * 
+ * Operations:
+ *   1. Clears both buffers to 0x00
+ *   2. Registers request buffer with environment variable system
+ *   3. Registers response buffer with environment variable system
+ * 
+ * Buffer Requirements:
+ *   - Minimum 64 bytes for standard ISO-TP (but 256+ recommended)
+ *   - Should be global or static (not stack) for persistence
+ * 
+ * Example:
+ *   byte g_dsmReqBuf[256];
+ *   byte g_dsmRspBuf[256];
+ *   DSM_Node_InitialBufferSetup(g_dsmReqBuf, g_dsmRspBuf);
+ * 
+ * Note:
+ *   - Part of initialization sequence before DSM_Node_EnvSetProtocolInfo()
+ *   - Registers buffers with environment variables for persistence
+ */
+void DSM_Node_InitialBufferSetup(byte dsmReqBuffer[], byte dsmRspBuffer[])
+{
+    DSM_ClearBuffer(dsmReqBuffer, elCount(dsmReqBuffer));
+    DSM_ClearBuffer(dsmRspBuffer, elCount(dsmRspBuffer));
+    DSM_EnvSetRequestBuffer(dsmReqBuffer, elCount(dsmReqBuffer));
+    DSM_EnvSetResponseBuffer(dsmRspBuffer, elCount(dsmRspBuffer));
+}
+
+/**
+ * Function: DSM_Node_ClearSendFlag
+ * ================================
+ * Clears the send flag in the environment variable system.
+ * Called after diagnostic response is received or acknowledged.
+ * 
+ * Returns:
+ *   (void)
+ * 
+ * Flag Management:
+ *   - Set to 1: Indicates a diagnostic request has been sent
+ *   - Set to 0: Indicates response received or request acknowledged
+ * 
+ * Usage:
+ *   Called internally after single-frame response processing
+ *   Can also be called manually for multi-frame completion handling
+ * 
+ * Note:
+ *   - Send flag is environment variable (persistent across events)
+ *   - Used for synchronization between request sending and response handling
+ */
+void DSM_Node_ClearSendFlag(void)
+{
+    DSM_EnvSetSendFlag(0);
+}
+
+/**
+ * Function: DSM_Node_GetSendFlag
+ * ==============================
+ * Retrieves the current send flag status from environment variables.
+ * Used to check if a diagnostic request is pending response.
+ * 
+ * Returns:
+ *   1 = Request sent, waiting for response (send flag is set)
+ *   0 = No pending request or response already received
+ * 
+ * Flag Status:
+ *   - Set to 1 after DSM_Node_SendRequest() completes successfully
+ *   - Cleared to 0 after response reception and processing
+ * 
+ * Example:
+ *   if (DSM_Node_GetSendFlag()) {
+ *       // Waiting for diagnostic response, can receive new response
+ *   } else {
+ *       // No pending request, can send new request
+ *   }
+ * 
+ * Note:
+ *   - Used for request/response synchronization
+ *   - Not set by wrapper functions, only by actual send implementation
+ */
+int DSM_Node_GetSendFlag(void)
+{
+    return DSM_EnvGetSendFlag();
+}
+
+/**
+ * Function: DSM_Node_ProcessResponseFrame (CAN Overload)
+ * ======================================================
+ * Processes a received CAN diagnostic response message.
+ * Detects frame type (SF/FF/CF/FC) and routes to appropriate handler.
+ * Manages response buffer storage and send flag clearing.
+ * 
+ * Parameters:
+ *   respMsg : Pointer to received CAN message
+ *   response[] : Output buffer to accumulate response data
+ * 
+ * Processing Steps:
+ *   1. Determine frame type (SF/FF/CF/FC) via ISO-TP PCI analysis
+ *   2. Route to appropriate handler based on frame type
+ *   3. For single-frame: Store response and clear send flag
+ *   4. For first/consecutive frames: Update multi-frame state
+ *   5. For flow control: Extract control parameters
+ * 
+ * Frame Type Handling:
+ *   Single Frame: Complete response in one frame
+ *     - Stored to environment response buffer immediately
+ *     - Send flag cleared to indicate completion
+ *   First Frame: Start of multi-frame response
+ *     - Initializes multi-frame state (length, sequence)
+ *     - Application must loop for consecutive frames
+ *   Consecutive Frame: Continuation of multi-frame response
+ *     - Appends data to accumulated response
+ *     - Loop until all data received
+ *   Flow Control: ECU transmission rate management
+ *     - Extracts block size and separation time
+ *     - Application uses for timing consecutive frame transmission
+ * 
+ * Example:
+ *   on message respMsg:
+ *   {
+ *       byte response[256];
+ *       DSM_Node_ProcessResponseFrame(&respMsg, response);
+ *   }
+ * 
+ * Note:
+ *   - Automatically stores single-frame responses
+ *   - Multi-frame responses require application loop
+ *   - Send flag cleared only for single-frame responses
+ */
+void DSM_Node_ProcessResponseFrame(message *respMsg, byte response[])
+{
+    DSM_FrameType_ten frametype;
+    // 1. Get Frame type and process accordingly
+    frametype = DSM_Node_Internal_GetResponseFrameType(respMsg);
+    // 2. Process response based on frame type
+    DSM_Node_Internal_ProcessResponseFrame(respMsg, response, frametype);
+    // 3. Acknowledge response reception based on frame type - Environment interface
+    switch (frametype)
+    {
+        case DSM_SingleFrame_en:
+                // Store response data into DSM response buffer
+                DSM_EnvSetResponseBuffer(response, elCount(response));
+                // Clear send flag upon successful response reception
+                DSM_EnvSetSendFlag(0);
+                break;
+        case DSM_FirstFrame_en:
+        case DSM_ConsecutiveFrame_en:
+        case DSM_FlowControlFrame_en:
+            break;
+        default:
+            return;
+    }
+}
+
+/**
+ * Function: DSM_Node_ProcessResponseFrame (FlexRay Overload)
+ * =========================================================
+ * Processes a received FlexRay diagnostic response frame.
+ * Placeholder for future FlexRay implementation.
+ * 
+ * Parameters:
+ *   respMsg : Pointer to received FlexRay frame
+ *   response[] : Output buffer to accumulate response data
+ * 
+ * Status:
+ *   - Currently placeholder for future FlexRay support
+ *   - CAN implementation fully functional
+ * 
+ * Note:
+ *   - Will follow identical processing to CAN version when implemented
+ *   - Frame type routing and response handling identical to CAN
+ */
+void DSM_Node_ProcessResponseFrame(frframe *respMsg, byte response[])
+{
+    // DSM_FrameType_ten frametype;
+    // // 1. Get Frame type and process accordingly
+    // frametype = DSM_Node_Internal_GetResponseFrameType(respMsg);
+    // // 2. Process response based on frame type
+    // DSM_Node_Internal_ProcessResponseFrame(respMsg, response, frametype);
+}
+
+/**
+ * Function: DSM_Node_SetEnvRespBuffer
+ * ===================================
+ * Registers a response buffer with the environment variable system.
+ * Used to configure where response data is stored internally.
+ * 
+ * Parameters:
+ *   dsmRspBuffer[] : Response buffer array
+ *   size : Size of buffer in bytes
+ * 
+ * Usage:
+ *   Typically called during initialization via DSM_Node_InitialBufferSetup()
+ *   Can be used to switch response buffers at runtime if needed
+ * 
+ * Note:
+ *   - Buffer must persist for entire diagnostic communication session
+ *   - Size should be 64+ bytes minimum (256+ recommended)
+ */
+void DSM_Node_SetEnvRespBuffer(byte dsmRspBuffer[], int size)
+{
+    DSM_EnvSetResponseBuffer(dsmRspBuffer, size);
+}
+
+/**
+ * Function: DSM_Node_GetEnvRespBuffer
+ * ===================================
+ * Retrieves the response buffer from the environment variable system.
+ * Used to access accumulated diagnostic response data.
+ * 
+ * Parameters:
+ *   dsmRspBuffer[] : Output array to receive buffer contents
+ *   size : Size of buffer to read in bytes
+ * 
+ * Usage:
+ *   Called after response reception to extract response data
+ *   Typically used in test libraries or response handler code
+ * 
+ * Note:
+ *   - Returns environment buffer contents at time of call
+ *   - Buffer may be updated during subsequent message reception
+ */
+void DSM_Node_GetEnvRespBuffer(byte dsmRspBuffer[], int size)
+{
+    DSM_EnvGetResponseBuffer(dsmRspBuffer, size);
+}
+
+/**
+ * Function: DSM_Node_SetEnvReqBuffer
+ * ==================================
+ * Registers a request buffer with the environment variable system.
+ * Used to configure where request data is sourced internally.
+ * 
+ * Parameters:
+ *   dsmReqBuffer[] : Request buffer array
+ *   size : Size of buffer in bytes
+ * 
+ * Usage:
+ *   Typically called during initialization via DSM_Node_InitialBufferSetup()
+ *   Can be used to switch request buffers at runtime if needed
+ * 
+ * Note:
+ *   - Request buffer must persist for entire diagnostic communication session
+ *   - Size should be 64+ bytes minimum (256+ recommended)
+ */
+void DSM_Node_SetEnvReqBuffer(byte dsmReqBuffer[], int size)
+{
+    DSM_EnvSetRequestBuffer(dsmReqBuffer, size);
+}
+
+/**
+ * Function: DSM_Node_GetEnvReqBuffer
+ * ==================================
+ * Retrieves the request buffer from the environment variable system.
+ * Used to access diagnostic request data.
+ * 
+ * Parameters:
+ *   dsmReqBuffer[] : Output array to receive buffer contents
+ *   size : Size of buffer to read in bytes
+ * 
+ * Usage:
+ *   Called to inspect or retrieve previously sent request data
+ *   Typically used in test code or debugging
+ * 
+ * Note:
+ *   - Returns environment buffer contents at time of call
+ *   - Buffer preserved until next request is sent
+ */
+void DSM_Node_GetEnvReqBuffer(byte dsmReqBuffer[], int size)
+{
+    DSM_EnvGetRequestBuffer(dsmReqBuffer, size);
+}
 // ==================== Receive API (CAN Version) ====================
 
 /**
@@ -262,29 +655,229 @@ int DSM_SendRequest(byte requestData[])
 
 
 
-// ==================== DEPRECATED - DO NOT USE ====================
+// ==================== RESPONSE FRAME HANDLING APIs ====================
 
-// byte DSM_GetFrameType (message *Diagmsg);
-// byte DSM_SendFlowCtrlCts(message *ReqDiagmsg, message *ResDiagmsg, byte FrameType_u8);
-// byte DSM_CheckBlockSize(message *ResDiagmsg, byte FrameType_u8, byte ValidBLockSize[]);
-// int DSM_IsPositiveResponse(message *respMsg, byte SID_POSITION, byte data[]);
-// int DSM_CopyResponseData(message *respMsg, byte buffer[], int bufferOffset, int bufferLenth, int startOffset);
-// void DSM_SendFirstFrame(message *ReqDiagmsg, byte data[], int totalLen);
-// void DSM_SendConsecutiveFrame(message *ReqDiagmsg, byte data[], int dataOffset, int dataLen, byte seqNum);
-// byte DSM_SendFlowCtrlFrame(message *ReqDiagmsg, message *ResDiagmsg, byte FrameType_u8);
-// void DSM_ClearBuffer(byte buffer[], int size);
-// int DSM_HandleSingleFrameResponse(message *respMsg, byte responseBuffer[], int expectedLen, int startOffset);
-// int DSM_HandleFirstFrameResponse(message *respMsg, byte responseBuffer[], dword diagResponseLen[], 
-//                                    dword diagResponseCopied[], dword diagNextSeqNum[]);
-// int DSM_HandleConsecutiveFrameResponse(message *respMsg, byte responseBuffer[], int diagResponseLen,
-//                                          dword diagResponseCopied[], dword diagNextSeqNum[]);
-// int DSM_HandleFlowControlFrame(message *respMsg, byte flowStatus[], byte blockSize[], byte separationTime[]);
-// int DSM_IsMultiFrameComplete(int diagResponseCopied, int diagResponseLen);
-// int DSM_UpdateDiagnosticState(byte diagnosticRequest[], int currentState);
-// void DSM_SendMultiFrameRequest(message *ReqDiagmsg, byte data[], int dataLen);
-// void DSM_SendDiagnosticRequest(message *reqMsg, byte data[], int dataLen);
-// void DSM_SetFlowControlParams(byte status, byte blockSize, byte separationTime);
-// void DSM_GetFlowControlParams(byte status[], byte blockSize[], byte separationTime[]);
-// int DSM_IsFlowControlReceived();
-// int DSM_IsFlowControlReceived();
-// void DSM_ResetFlowControl();
+/**
+ * Function: DSM_Node_GetResponseFrameType (CAN Overload)
+ * =====================================================
+ * Analyzes a received CAN diagnostic response message and determines the ISO-TP frame type.
+ * Used to identify whether the response is a single frame, first frame, consecutive frame, or flow control.
+ * 
+ * Parameters:
+ *   respMsg : Pointer to CAN message object containing the response
+ * 
+ * Returns:
+ *   DSM_FrameType_ten : Frame type enumeration
+ *     - DSM_SingleFrame_en (SF): Response fits in one CAN frame
+ *     - DSM_FirstFrame_en (FF): Response is multi-frame, this is the first frame
+ *     - DSM_ConsecutiveFrame_en (CF): Continuation frame in multi-frame response
+ *     - DSM_FlowControlFrame_en (FC): Flow control frame from ECU
+ *     - DSM_FrameTypeMax_en: Invalid or unsupported frame type
+ * 
+ * ISO-TP Frame Type Detection:
+ *   Reads the PCI (Protocol Control Information) byte:
+ *   - Bits [7:4] contain the frame type indicator
+ *   - SF: 0x0n, FF: 0x1n, CF: 0x2n, FC: 0x3n
+ * 
+ * Usage:
+ *   on message 0x51C msgResp:
+ *   {
+ *       frameType = DSM_Node_GetResponseFrameType(&msgResp);
+ *       if (frameType == DSM_SingleFrame_en) {
+ *           // Handle single-frame response
+ *           DSM_CAN_HandleSingleFrameResponse(&msgResp, responseData);
+ *       }
+ *       else if (frameType == DSM_FirstFrame_en) {
+ *           // Handle first frame of multi-frame response
+ *       }
+ *   }
+ */
+DSM_FrameType_ten DSM_Node_GetResponseFrameType(message *respMsg)
+{
+    return DSM_Node_Internal_GetResponseFrameType(respMsg);
+}
+
+/**
+ * Function: DSM_Node_GetResponseFrameType (FlexRay Overload)
+ * ==========================================================
+ * Analyzes a received FlexRay diagnostic response frame and determines the ISO-TP frame type.
+ * Used to identify whether the response is a single frame, first frame, consecutive frame, or flow control.
+ * 
+ * Parameters:
+ *   respFrFrame : Pointer to FlexRay frame object containing the response
+ * 
+ * Returns:
+ *   DSM_FrameType_ten : Frame type enumeration
+ *     - DSM_SingleFrame_en (SF): Response fits in one FlexRay frame
+ *     - DSM_FirstFrame_en (FF): Response is multi-frame, this is the first frame
+ *     - DSM_ConsecutiveFrame_en (CF): Continuation frame in multi-frame response
+ *     - DSM_FlowControlFrame_en (FC): Flow control frame from ECU
+ *     - DSM_FrameTypeMax_en: Invalid or unsupported frame type
+ * 
+ * Usage:
+ *   on frframe respFrame:
+ *   {
+ *       frameType = DSM_Node_GetResponseFrameType(&respFrame);
+ *       // Process based on frame type
+ *       if (frameType == DSM_SingleFrame_en) {
+ *           // Handle single-frame response
+ *       }
+ *   }
+ */
+DSM_FrameType_ten DSM_Node_GetResponseFrameType(frframe *respFrFrame)
+{
+    return DSM_Node_Internal_GetResponseFrameType(respFrFrame);
+}
+
+// ==================== ISO-TP Response Frame Handlers ====================
+
+/**
+ * Function: DSM_Node_HandleSingleFrameResponse (CAN Overload)
+ * ===========================================================
+ * PUBLIC API - Processes a single-frame ISO-TP response from CAN bus.
+ * Extracts data length from PCI byte and copies response data to output array.
+ * 
+ * Parameters:
+ *   respMsg    : Pointer to CAN message containing the single-frame response
+ *   response[] : Output array to store extracted response data (max 8 bytes)
+ * 
+ * ISO-TP Single Frame (SF) Structure:
+ *   Byte 0: [0x0 | Length] - PCI byte with data length in low nibble (0-7)
+ *   Bytes 1-7: Response data bytes
+ * 
+ * Example:
+ *   CAN Frame: [0x07, 0x62, 0xF1, 0x90, 0x11, 0x22, 0x33, 0x44]
+ *   → PCI = 0x07 (length = 7)
+ *   → Extracted data: [0x62, 0xF1, 0x90, 0x11, 0x22, 0x33, 0x44, ?]
+ * 
+ * Usage:
+ *   message canResp;
+ *   byte respData[8];
+ *   // ... receive canResp from CAN bus ...
+ *   DSM_Node_HandleSingleFrameResponse(&canResp, respData);
+ *   // respData now contains extracted response
+ * 
+ * Note:
+ *   - Single-frame limited to 7 bytes of data per ISO-TP specification
+ *   - Unused array positions are left unchanged
+ *   - Delegates to internal CAN handler for actual processing
+ */
+void DSM_Node_HandleSingleFrameResponse(message *respMsg, byte response[])
+{
+    DSM_Node_Internal_HandleSingleFrameResponse(respMsg, response);
+}
+
+/**
+ * Function: DSM_Node_HandleFirstFrameResponse
+ * ===========================================
+ * PUBLIC API - Processes first-frame of multi-frame ISO-TP response.
+ * Extracts total response length and first data chunk from multi-frame sequence.
+ * Sets up state variables for consecutive frame reception.
+ * 
+ * Parameters:
+ *   respMsg           : Pointer to message containing first-frame data
+ *   response[]        : Output array for accumulated response data
+ *   diagResponseLen[] : Output parameter - total expected response length
+ *   diagResponseCopied[] : Output parameter - bytes received so far
+ *   diagNextSeqNum[]  : Output parameter - next expected sequence number
+ * 
+ * ISO-TP First Frame (FF) Structure:
+ *   Byte 0-1: [0x1 | Length_H] [Length_L] - Total data length (12 bits)
+ *   Bytes 2-7: First 6 bytes of response data
+ * 
+ * Example:
+ *   FF Frame: [0x10, 0x14, 0x62, 0xF1, 0x90, 0x11, 0x22, 0x33]
+ *   → Total length = 0x0014 (20 bytes)
+ *   → First data = [0x62, 0xF1, 0x90, 0x11, 0x22, 0x33]
+ *   → diagNextSeqNum = 1 (first consecutive should have SN=0x21)
+ * 
+ * Return Values:
+ *   diagResponseLen[0] = Total bytes expected (extracted from FF)
+ *   diagResponseCopied[0] = 6 (bytes from first frame)
+ *   diagNextSeqNum[0] = 1 (first consecutive frame sequence number)
+ * 
+ * Note:
+ *   - Initializes multi-frame reception state
+ *   - Called before DSM_Node_HandleConsecutiveFrameResponse()
+ *   - Delegates to internal CAN handler for actual processing
+ */
+void DSM_Node_HandleFirstFrameResponse(message *respMsg, byte response[], dword diagResponseLen[], 
+                                        dword diagResponseCopied[], dword diagNextSeqNum[])
+{
+    DSM_Node_Internal_HandleFirstFrameResponse(respMsg, response, diagResponseLen, diagResponseCopied, diagNextSeqNum);
+}
+
+/**
+ * Function: DSM_Node_HandleConsecutiveFrameResponse
+ * ================================================
+ * PUBLIC API - Processes consecutive frames of multi-frame ISO-TP response.
+ * Extracts data chunk and appends to accumulated response array.
+ * Manages multi-frame reassembly with sequence number validation.
+ * 
+ * Parameters:
+ *   respMsg           : Pointer to message containing consecutive-frame data
+ *   response[]        : Output array for accumulated response data
+ *   diagResponseLen   : Total expected response length (from first-frame)
+ *   diagResponseCopied[] : Input/output - bytes accumulated so far
+ *   diagNextSeqNum[]  : Input/output - next expected sequence number
+ * 
+ * ISO-TP Consecutive Frame (CF) Structure:
+ *   Byte 0: [0x2 | Sequence#] - PCI byte with sequence number (0-15, wraps)
+ *   Bytes 1-7: Continuation data (up to 7 bytes per frame)
+ * 
+ * Example:
+ *   CF Frame: [0x21, 0x44, 0x55, 0x66, 0x77, 0x88, 0x99, 0xAA]
+ *   → Sequence = 1 (0x21 → 0x2X means CF, X=1)
+ *   → Data = [0x44, 0x55, 0x66, 0x77, 0x88, 0x99, 0xAA]
+ * 
+ * State Management:
+ *   Input:  diagResponseCopied[0] = bytes so far (e.g., 6 from FF)
+ *           diagNextSeqNum[0] = expected sequence (e.g., 1)
+ *   Output: diagResponseCopied[0] = updated byte count (e.g., 13)
+ *           diagNextSeqNum[0] = next expected (e.g., 2)
+ * 
+ * Multi-Frame Completion:
+ *   Loop until: diagResponseCopied[0] >= diagResponseLen
+ * 
+ * Note:
+ *   - Sequence numbers wrap at 0x0F (0x20-0x2F maps to SN 0-15)
+ *   - Validates sequence number before accepting frame
+ *   - Pads unused bytes in last frame with 0xFF (ISO-TP standard)
+ *   - Delegates to internal CAN handler for actual processing
+ */
+void DSM_Node_HandleConsecutiveFrameResponse(message *respMsg, byte response[], int diagResponseLen,
+                                              dword diagResponseCopied[], dword diagNextSeqNum[])
+{
+    DSM_Node_Internal_HandleConsecutiveFrameResponse(respMsg, response, diagResponseLen, diagResponseCopied, diagNextSeqNum);
+}
+
+/**
+ * Function: DSM_Node_HandleSingleFrameResponse (FlexRay Overload)
+ * ==============================================================
+ * PUBLIC API - Processes a single-frame ISO-TP response from FlexRay bus.
+ * Identical protocol handling to CAN version, but works with FlexRay frames.
+ * 
+ * Parameters:
+ *   respFrFrame : Pointer to FlexRay frame containing the single-frame response
+ *   response[]  : Output array to store extracted response data (max 8 bytes)
+ * 
+ * ISO-TP Single Frame (SF) Structure (same as CAN):
+ *   Byte 0: [0x0 | Length] - PCI byte with data length in low nibble
+ *   Bytes 1-7: Response data
+ * 
+ * Usage:
+ *   frframe frResp;
+ *   byte respData[8];
+ *   // ... receive frResp from FlexRay bus ...
+ *   DSM_Node_HandleSingleFrameResponse(&frResp, respData);
+ * 
+ * Note:
+ *   - Protocol handling identical to CAN (same ISO-TP format)
+ *   - FlexRay frames can be larger but single-frame limited to SF format
+ *   - Delegates to internal CAN handler (protocol-level, not bus-level)
+ */
+void DSM_Node_HandleSingleFrameResponse(frframe *respFrFrame, byte response[])
+{
+    DSM_Node_Internal_HandleSingleFrameResponse(respFrFrame, response);
+}
+

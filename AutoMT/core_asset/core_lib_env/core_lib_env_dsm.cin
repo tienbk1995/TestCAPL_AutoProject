@@ -33,9 +33,9 @@
  * ARCHITECTURE:
  *   Node Code
  *       ↓
- *   DSM_SendRequest() [Public API]
+ *   DSM_Node_SendRequest() [Public API]
  *       ↓
- *   DSM_SendRequest_Internal() [Routes and builds frames]
+ *   DSM_Node_SendRequest_Internal() [Routes and builds frames]
  *       ↓
  *   CAN_DSM_TransmitFrame() or FLEX_DSM_TransmitFrame() [Protocol handlers]
  *       ↓
@@ -273,7 +273,7 @@ word envDSM_GetFrameLength()
  *
  * CAUTION: Internal function - DO NOT CALL DIRECTLY!
  *   This is a low-level environment variable wrapper.
- *   See: DSM_SendRequest_Internal() in core_nlib_dsmGeneral.cin
+ *   See: DSM_Node_SendRequest_Internal() in core_nlib_dsmGeneral.cin
  */
 void envDSM_SetSendFlag(byte FlagStatus_u8)
 {

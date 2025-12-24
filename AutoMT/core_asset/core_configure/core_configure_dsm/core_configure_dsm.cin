@@ -37,13 +37,13 @@
 variables
 {
 /* Definition of DSM Send Request State Machine States */
-enum DSM_SendRequestState_ten
+enum DSM_Node_SendRequestState_ten
 {
-    DSM_SendRequestOff_en,
-    DSM_SendRequestInit_en,
-    DSM_SendRequestPending_en,
-    DSM_SendRequestDone_en,
-    DSM_SendRequestStateMax_en
+    DSM_Node_SendRequestOff_en,
+    DSM_Node_SendRequestInit_en,
+    DSM_Node_SendRequestPending_en,
+    DSM_Node_SendRequestDone_en,
+    DSM_Node_SendRequestStateMax_en
 };
 
 enum DSM_HandleRespState_ten

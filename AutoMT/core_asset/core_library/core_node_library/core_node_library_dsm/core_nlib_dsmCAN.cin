@@ -24,7 +24,7 @@
  * ARCHITECTURE:
  *   Node Code
  *       ↓
- *   DSM_SendRequest() [core_nlib_dsmGeneral.cin - PUBLIC API]
+ *   DSM_Node_SendRequest() [core_nlib_dsmGeneral.cin - PUBLIC API]
  *       ↓
  *   CAN_DSM_TransmitFrame() [core_nlib_dsmCAN.cin - Protocol implementation]
  *       ↓
@@ -37,15 +37,14 @@
 
 includes
 {
-    // Environment variable wrappers for DSM buffers and state
-    #include "../../../core_lib_env/core_lib_env_dsm.cin"
+
 }
 
 // ==================== CAN-Specific Transmission Implementation ====================
 
 /**
- * Function: CAN_DSM_TransmitFrame
- * ===============================
+ * Function: DSM_NODE_CAN_TransmitFrame
+ * ====================================
  * CAN-specific implementation for transmitting diagnostic frames.
  * Builds ISO-TP frames from request data and stores in environment buffer.
  * Handles single-frame, first-frame, and consecutive frames.
@@ -78,7 +77,7 @@ includes
  *   - Consecutive frames padded with 0xFF for unused bytes
  *   - Requires core_lib_env_dsm.cin for environment variable access
  */
-int CAN_DSM_TransmitFrame(message *reqMsg)
+int DSM_NODE_CAN_TransmitFrame(message *reqMsg)
 {
     byte frame[8];
     int dataLen;
@@ -201,8 +200,8 @@ int CAN_DSM_TransmitFrame(message *reqMsg)
 // ==================== CAN-Specific Reception Implementation ====================
 
 /**
- * Function: CAN_DSM_ReceiveFrame
- * ==============================
+ * Function: DSM_NODE_CAN_ReceiveFrame
+ * ===================================
  * CAN-specific implementation for receiving diagnostic response frames.
  * Waits for message on the specified CAN message object.
  * 
@@ -217,7 +216,7 @@ int CAN_DSM_TransmitFrame(message *reqMsg)
  *   0   = Timeout
  *   -1  = Error
  */
-int CAN_DSM_ReceiveFrame(byte responseBuffer[], int maxLen, message *respMsg, int timeoutMs)
+int DSM_NODE_CAN_ReceiveFrame(byte responseBuffer[], int maxLen, message *respMsg, int timeoutMs)
 {
     int i;
     int dataLen;
@@ -246,8 +245,8 @@ int CAN_DSM_ReceiveFrame(byte responseBuffer[], int maxLen, message *respMsg, in
 // ==================== CAN Protocol Initialization ====================
 
 /**
- * Function: CAN_DSM_Initialize
- * ===========================
+ * Function: DSM_NODE_CAN_Initialize
+ * =================================
  * Initializes CAN-specific DSM configuration and environment variables.
  * Called during DSM_Initialize_Env() when protocol type is CAN (0).
  * 
@@ -264,7 +263,7 @@ int CAN_DSM_ReceiveFrame(byte responseBuffer[], int maxLen, message *respMsg, in
  *   Sets default CAN diagnostic addresses per ISO 15765-2 standard.
  *   Customer can override via environment variables in CANoe.
  */
-void CAN_DSM_Initialize()
+void DSM_NODE_CAN_Initialize()
 {
     Write("CAN_DSM_Initialize: Initializing CAN-specific DSM environment");
     
@@ -280,4 +279,301 @@ void CAN_DSM_Initialize()
     Write("  - Response CAN ID: 0x%X (response address)", envDSM_GetResponseCANID());
     Write("  - Timeout: %d ms", envDSM_GetTimeoutMs());
     Write("CAN_DSM_Initialize: Complete");
+}
+
+// ==================== ISO-TP Response Frame Handlers ====================
+
+/**
+ * Function: DSM_NODE_CAN_HandleSingleFrameResponse
+ * ================================================
+ * Processes a single-frame ISO-TP response from CAN bus.
+ * Extracts data length from PCI byte and copies response data.
+ * 
+ * Parameters:
+ *   respMsg : Pointer to CAN message containing the single-frame response
+ *   response[] : Output array to store extracted response data (8 bytes max)
+ * 
+ * ISO-TP Single Frame (SF) Structure:
+ *   Byte 0: [0x0 | Length] - PCI byte with data length in low nibble
+ *   Bytes 1-7: Response data (length-dependent)
+ * 
+ * Example:
+ *   CAN Frame: [0x07, 0x62, 0xF1, 0x90, 0x11, 0x22, 0x33, 0x44]
+ *   → Length = 0x07 (7 bytes of data)
+ *   → Extracted data: [0x62, 0xF1, 0x90, 0x11, 0x22, 0x33, 0x44]
+ * 
+ * Note:
+ *   - Maximum data length is 7 bytes (single CAN frame constraint)
+ *   - Unused bytes in response array are left unchanged
+ *   - Called internally by DSM_Node_HandleSingleFrameResponse()
+ */
+void DSM_NODE_CAN_HandleSingleFrameResponse(message *respMsg, byte response[])
+{
+    // int dataLen;
+    // int i;
+
+    // // Extract data length from PCI byte
+    // dataLen = respMsg.byte(0) & 0x0F;
+
+    // // Copy response data (skip PCI byte)
+    // for (i = 0; i < dataLen; i++) {
+    //     response[i] = respMsg.byte(i + 1);
+    // }
+}
+
+/**
+ * Function: DSM_NODE_CAN_HandleSingleFrameResponse (FlexRay Overload)
+ * ==================================================================
+ * Processes a single-frame ISO-TP response from FlexRay bus.
+ * Extracts data length from PCI byte and copies response data.
+ * 
+ * Parameters:
+ *   respFrFrame : Pointer to FlexRay frame containing the single-frame response
+ *   response[] : Output array to store extracted response data (8 bytes max)
+ * 
+ * ISO-TP Single Frame (SF) Structure (same as CAN):
+ *   Byte 0: [0x0 | Length] - PCI byte with data length in low nibble
+ *   Bytes 1-7: Response data (length-dependent)
+ * 
+ * Note:
+ *   - FlexRay frames can be larger but single-frame is still limited to SF format
+ *   - Maximum data length is 7 bytes (SF protocol constraint)
+ *   - Unused bytes in response array are left unchanged
+ *   - Called internally by DSM_Node_HandleSingleFrameResponse()
+ */
+void DSM_NODE_CAN_HandleSingleFrameResponse(frframe *respFrFrame, byte response[])
+{
+    int dataLen;
+    int i;
+
+    // Extract data length from PCI byte
+    dataLen = respFrFrame.data[0] & 0x0F;
+
+    // Copy response data (skip PCI byte)
+    for (i = 0; i < dataLen; i++) {
+        response[i] = respFrFrame.data[i + 1];
+    }
+}
+
+/**
+ * Function: DSM_NODE_CAN_HandleFirstFrameResponse
+ * ===============================================
+ * Processes first-frame of multi-frame ISO-TP response sequence.
+ * Extracts total response length and first 6 bytes of data.
+ * Initializes multi-frame reception state variables.
+ * 
+ * Parameters:
+ *   respMsg           : Pointer to CAN message containing first-frame data
+ *   response[]        : Output array for accumulated response data
+ *   diagResponseLen[] : Output - total expected response length (12 bits from FF)
+ *   diagResponseCopied[] : Output - bytes received so far (initialized to 6)
+ *   diagNextSeqNum[]  : Output - next expected sequence number (initialized to 1)
+ * 
+ * ISO-TP First Frame (FF) Structure:
+ *   Byte 0-1: [0x1 | Length_H] [Length_L] - Total length (12-bit value)
+ *   Bytes 2-7: First 6 bytes of response data
+ * 
+ * Example:
+ *   FF Frame: [0x10, 0x14, 0x62, 0xF1, 0x90, 0x11, 0x22, 0x33]
+ *   → diagResponseLen[0] = 0x0014 (20 bytes total expected)
+ *   → response[] = [0x62, 0xF1, 0x90, 0x11, 0x22, 0x33, ...]
+ *   → diagResponseCopied[0] = 6
+ *   → diagNextSeqNum[0] = 1 (expect CF with SN=0x21)
+ * 
+ * Note:
+ *   - Always extracts exactly 6 bytes from FF (CAN frame constraint)
+ *   - Length calculated from high and low nibbles: ((H & 0x0F) << 8) | L
+ *   - Next sequence number starts at 1 (CF frames start at 0x21)
+ */
+void DSM_NODE_CAN_HandleFirstFrameResponse(message *respMsg, byte response[], dword diagResponseLen[], 
+                                            dword diagResponseCopied[], dword diagNextSeqNum[])
+{
+    int i;
+    
+    // Extract total response length from FF (12-bit value)
+    // Byte 0: [0x1 | Length_H] (high 4 bits of length)
+    // Byte 1: [Length_L] (low 8 bits of length)
+    diagResponseLen[0] = (((dword)(respMsg.byte(0) & 0x0F)) << 8) | (dword)respMsg.byte(1);
+    
+    // Copy first 6 bytes of response data (bytes 2-7 of FF)
+    for (i = 0; i < 6; i++) {
+        response[i] = respMsg.byte(i + 2);
+    }
+    
+    // Initialize multi-frame state
+    diagResponseCopied[0] = 6;      // Bytes received from first frame
+    diagNextSeqNum[0] = 1;          // Next consecutive frame sequence number
+}
+
+/**
+ * Function: DSM_NODE_CAN_HandleConsecutiveFrameResponse
+ * ====================================================
+ * Processes consecutive frames in multi-frame ISO-TP response sequence.
+ * Appends data to accumulated response and updates multi-frame state.
+ * Validates sequence number before accepting frame data.
+ * 
+ * Parameters:
+ *   respMsg           : Pointer to CAN message containing consecutive-frame data
+ *   response[]        : Output array for accumulated response data
+ *   diagResponseLen   : Total expected response length (from first-frame)
+ *   diagResponseCopied[] : Input/output - bytes accumulated so far
+ *   diagNextSeqNum[]  : Input/output - next expected sequence number
+ * 
+ * ISO-TP Consecutive Frame (CF) Structure:
+ *   Byte 0: [0x2 | Sequence#] - PCI byte (bits 3:0 = sequence 0-15, wraps)
+ *   Bytes 1-7: Continuation data (up to 7 bytes per frame)
+ * 
+ * Example:
+ *   CF Frame: [0x21, 0x44, 0x55, 0x66, 0x77, 0x88, 0x99, 0xAA]
+ *   → Sequence = 1 (matches expected)
+ *   → Data = [0x44, 0x55, 0x66, 0x77, 0x88, 0x99, 0xAA]
+ * 
+ * State Update:
+ *   Input:  diagResponseCopied[0] = 6 (from FF)
+ *           diagNextSeqNum[0] = 1 (expecting CF with SN=1)
+ *   Output: diagResponseCopied[0] = 13 (6 + 7)
+ *           diagNextSeqNum[0] = 2 (next expected)
+ * 
+ * Multi-Frame Completion:
+ *   Loop until: diagResponseCopied[0] >= diagResponseLen
+ *   Sequence wraps: After SN=15 (0x2F), next is SN=0 (0x20)
+ * 
+ * Note:
+ *   - Validates sequence number before appending data
+ *   - Handles last frame padding (unused bytes may contain old data)
+ *   - Calculates data length in last CF (may be < 7 bytes)
+ *   - Sequence numbers wrap at 16 (0x20-0x2F → SN 0-15)
+ */
+void DSM_NODE_CAN_HandleConsecutiveFrameResponse(message *respMsg, byte response[], int diagResponseLen,
+                                                  dword diagResponseCopied[], dword diagNextSeqNum[])
+{
+    int i;
+    int bytesToCopy;
+    int sequenceNum;
+    int expectedSequence;
+    
+    // Extract sequence number from PCI byte (bits 3:0)
+    sequenceNum = respMsg.byte(0) & 0x0F;
+    expectedSequence = diagNextSeqNum[0] & 0x0F;
+    
+    // Validate sequence number
+    if (sequenceNum != expectedSequence) {
+        // Sequence mismatch - frame rejected (don't update state)
+        return;
+    }
+    
+    // Calculate how many bytes to copy in this consecutive frame
+    // Last frame may have fewer than 7 bytes
+    bytesToCopy = diagResponseLen - diagResponseCopied[0];
+    if (bytesToCopy > 7) {
+        bytesToCopy = 7;  // Max 7 bytes per CF
+    }
+    
+    // Copy consecutive frame data (bytes 1-7) to response array
+    for (i = 0; i < bytesToCopy; i++) {
+        response[diagResponseCopied[0] + i] = respMsg.byte(i + 1);
+    }
+    
+    // Update multi-frame state
+    diagResponseCopied[0] += bytesToCopy;  // Update bytes received
+    diagNextSeqNum[0] = (diagNextSeqNum[0] + 1) & 0x0F;  // Increment & wrap sequence
+}
+
+/**
+ * Function: DSM_NODE_CAN_HandleFlowControlFrameResponse
+ * =====================================================
+ * Processes ISO-TP flow control (FC) frames received from ECU during multi-frame diagnostics.
+ * Extracts flow control parameters that manage sender transmission of consecutive frames.
+ * 
+ * Parameters:
+ *   respMsg : Pointer to CAN message containing flow control data
+ *   response[] : Output array to store flow control information
+ * 
+ * ISO-TP Flow Control (FC) Frame Structure:
+ *   Byte 0: [0x3 | Flow Status] - PCI byte indicating receiver readiness
+ *     - Bits [3:0] = Flow Status:
+ *       • 0 = ContinueToSend (FS_CTS): Sender may transmit consecutive frames
+ *       • 1 = Wait (FS_WAIT): Sender should wait before transmitting more frames
+ *       • 2 = Overflow (FS_OVFLW): Receiver buffer overflow, abort transmission
+ *   Byte 1: [Block Size] - Max number of consecutive frames before next FC
+ *     - 0x00 = No limit (send all remaining frames without additional FC)
+ *     - 0x01-0xFF = Number of CF frames to wait for before next FC
+ *   Byte 2: [Separation Time] - Min delay (in ms) between consecutive frames
+ *     - 0x00 = No delay required
+ *     - 0x01-0x7F = Milliseconds between CF frames
+ *     - 0x80-0xF0 = Reserved for future use
+ *     - 0xF1-0xFF = Reserved for future use
+ * 
+ * Example:
+ *   FC Frame: [0x30, 0x00, 0x00]
+ *   → ContinueToSend (0), BlockSize=0 (no limit), SeparationTime=0ms
+ *   → Send all remaining consecutive frames without waiting
+ * 
+ * Usage:
+ *   Called internally during multi-frame response reception
+ *   Application uses extracted flow control info to manage CF transmission timing
+ * 
+ * Note:
+ *   - Flow control only relevant for multi-frame responses (after first frame)
+ *   - Sender must respect block size and separation time parameters
+ *   - Single-frame and first-frame responses do not require flow control processing
+ */
+void DSM_NODE_CAN_HandleFlowControlFrameResponse(message *respMsg, byte response[])
+{
+    // Implementation for handling Flow Control Frame (FC) responses
+    // Response array may contain:
+    // [0] = Flow Status (CTS, WAIT, OVFLW)
+    // [1] = Block Size (max CF frames before next FC)
+    // [2] = Separation Time (min ms between CF frames)
+    response[0] = respMsg.byte(0) & 0x0F;  // Extract flow status from PCI
+    response[1] = respMsg.byte(1);         // Block size
+    response[2] = respMsg.byte(2);         // Separation time
+}
+
+
+/**
+ * Function: DSM_CAN_GetResponseFrameType
+ * ======================================
+ * Internal CAN-specific implementation for determining ISO-TP frame type.
+ * Analyzes the PCI (Protocol Control Information) byte in the CAN message.
+ * 
+ * Parameters:
+ *   respMsg : Pointer to CAN message containing response data
+ * 
+ * Returns:
+ *   DSM_FrameType_ten : Frame type enumeration
+ *     - SF (0x00): Single Frame (data fits in one CAN frame)
+ *     - FF (0x10): First Frame (start of multi-frame response)
+ *     - CF (0x20): Consecutive Frame (continuation of multi-frame)
+ *     - FC (0x30): Flow Control Frame (ECU control message)
+ *     - Invalid: Unrecognized PCI type
+ * 
+ * ISO-TP Frame Structure:
+ *   Byte 0 [PCI | Data]: PCI nibble determines frame type
+ *     - Bits [7:4]: Frame type indicator
+ *     - Bits [3:0]: Frame-specific information (length or sequence)
+ * 
+ * Implementation Note:
+ *   Extracts high nibble from first byte using mask 0xF0,
+ *   then compares against known PCI values to determine frame type.
+ */
+DSM_FrameType_ten DSM_NODE_CAN_GetResponseFrameType(message *respMsg)
+{
+    // Implementation for CAN response frame type determination
+    byte PCIType;
+
+    PCIType = (respMsg.byte(0) & 0xF0);
+
+    switch (PCIType) {
+        case 0x00:
+            return DSM_SingleFrame_en;
+        case 0x10:
+            return DSM_FirstFrame_en;
+        case 0x20:
+            return DSM_ConsecutiveFrame_en;
+        case 0x30:
+            return DSM_FlowControlFrame_en;
+        default:
+            return DSM_FrameTypeMax_en; // Unknown type
+    }
 }

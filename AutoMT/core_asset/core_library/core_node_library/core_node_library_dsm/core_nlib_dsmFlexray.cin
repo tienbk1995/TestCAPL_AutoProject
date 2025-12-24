@@ -24,7 +24,7 @@
  * ARCHITECTURE:
  *   Node Code
  *       ↓
- *   DSM_SendRequest() [core_nlib_dsmGeneral.cin - PUBLIC API]
+ *   DSM_Node_SendRequest() [core_nlib_dsmGeneral.cin - PUBLIC API]
  *       ↓
  *   FLEX_DSM_TransmitFrame() [core_nlib_dsmFlexray.cin - Protocol implementation]
  *       ↓
@@ -38,8 +38,8 @@
 // ==================== FlexRay-Specific Transmission Implementation ====================
 
 /**
- * Function: FLEX_DSM_TransmitFrame
- * ================================
+ * Function: DSM_NODE_FLEX_TransmitFrame
+ * =====================================
  * FlexRay-specific implementation for transmitting diagnostic frames.
  * Handles ISO-TP frame formatting: determines if single-frame or multi-frame
  * based on frame DLC, adds PCI byte, and transmits.
@@ -63,7 +63,7 @@
  *   Currently only single-frame is implemented.
  *   Multi-frame support requires flow control handling.
  */
-int FLEX_DSM_TransmitFrame(frframe *reqMsg)
+int DSM_NODE_FLEX_TransmitFrame(frframe *reqMsg)
 {
     byte frame[254];
     int dataLen;
@@ -106,8 +106,8 @@ int FLEX_DSM_TransmitFrame(frframe *reqMsg)
 // ==================== FlexRay-Specific Reception Implementation ====================
 
 /**
- * Function: FLEX_DSM_ReceiveFrame
- * ===============================
+ * Function: DSM_NODE_FLEX_ReceiveFrame
+ * ====================================
  * FlexRay-specific implementation for receiving diagnostic response frames.
  * Waits for frame on the specified FlexRay frframe object.
  * 
@@ -122,7 +122,7 @@ int FLEX_DSM_TransmitFrame(frframe *reqMsg)
  *   0   = Timeout
  *   -1  = Error
  */
-int FLEX_DSM_ReceiveFrame(byte responseBuffer[], int maxLen, frframe *respMsg, int timeoutMs)
+int DSM_NODE_FLEX_ReceiveFrame(byte responseBuffer[], int maxLen, frframe *respMsg, int timeoutMs)
 {
     int i;
     int dataLen;
@@ -151,8 +151,8 @@ int FLEX_DSM_ReceiveFrame(byte responseBuffer[], int maxLen, frframe *respMsg, i
 // ==================== FlexRay Protocol Initialization ====================
 
 /**
- * Function: FLEX_DSM_Initialize
- * ============================
+ * Function: DSM_NODE_FLEX_Initialize
+ * ==================================
  * Initializes FlexRay-specific DSM configuration and environment variables.
  * Called during DSM_Initialize_Env() when protocol type is FlexRay (1).
  * 
@@ -171,7 +171,7 @@ int FLEX_DSM_ReceiveFrame(byte responseBuffer[], int maxLen, frframe *respMsg, i
  *   Env_DSMResponseCANID_u32 represent FlexRay slot numbers.
  *   Customer can configure specific slots via environment variables in CANoe.
  */
-void FLEX_DSM_Initialize()
+void DSM_NODE_FLEX_Initialize()
 {
     Write("FLEX_DSM_Initialize: Initializing FlexRay-specific DSM environment");
     

@@ -13,7 +13,7 @@
  * Included Libraries:
  * ------------------
  * 1. DSM Interface (Public API)
- *    - DSM_SendRequest() - Main diagnostic communication function
+ *    - DSM_Node_SendRequest() - Main diagnostic communication function
  * 
  * 2. DSM Core Configuration
  *    - Base DSM defines and constants

@@ -282,3 +282,71 @@ word DSM_EnvGetResponseSlot(void)
 {
     return envDSM_GetResponseSlot();
 }
+
+// ==================== BUFFER MANAGEMENT APIs ====================
+
+/**
+ * Function: DSM_ClearBuffer
+ * =========================
+ * Clears (zeros out) a byte buffer.
+ * Useful for preparing buffers before use or resetting after processing.
+ * 
+ * Parameters:
+ *   buffer[] : Buffer to clear (any size byte array)
+ *   size     : Number of bytes to clear
+ * 
+ * Returns:
+ *   void
+ * 
+ * Behavior:
+ *   - Sets all bytes in buffer to 0x00
+ *   - Useful for diagnostic buffer management
+ *   - More efficient than manual loops
+ * 
+ * Usage:
+ *   byte requestBuf[512];
+ *   byte responseBuf[5000];
+ *   
+ *   DSM_ClearBuffer(requestBuf, elCount(requestBuf));
+ *   DSM_ClearBuffer(responseBuf, elCount(responseBuf));
+ */
+void DSM_ClearBuffer(byte buffer[], int size)
+{
+    DSM_Internal_ClearBuffer(buffer, size);
+}
+
+/**
+ * Function: DSM_SetBuffer
+ * =======================
+ * Fills a byte buffer with a specific value.
+ * Useful for initializing buffers with padding values or markers.
+ * 
+ * Parameters:
+ *   buffer[] : Buffer to fill
+ *   size     : Number of bytes to fill
+ *   value    : Value to fill with (typically 0xFF for ISO-TP padding)
+ * 
+ * Returns:
+ *   void
+ * 
+ * Behavior:
+ *   - Sets all bytes in buffer to the specified value
+ *   - Common use: padding with 0xFF for ISO-TP frames
+ *   - More efficient than manual loops
+ * 
+ * Usage:
+ *   byte frame[8];
+ *   
+ *   // Pad ISO-TP frame with 0xFF
+ *   DSM_SetBuffer(frame, 8, 0xFF);
+ *   
+ *   // Then populate with actual data
+ *   frame[0] = 0x02;  // PCI byte (SF, 2 bytes data)
+ *   frame[1] = 0x22;  // UDS service
+ *   frame[2] = 0xF1;  // DID
+ */
+void DSM_SetBuffer(byte buffer[], int size, int value)
+{
+    DSM_Internal_SetBuffer(buffer, size, value);
+}
+

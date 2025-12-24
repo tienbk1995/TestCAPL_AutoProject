@@ -77,10 +77,10 @@ variables
 on preStart
 {
 	// Initialize DSM protocol dependent environment
-	CustDSM_EnvSetProtocolInfo(DSM_PROTOCOL_TYPE);
-	CustDSM_SetMessageObjectsInfo(msgDiagReqst, msgDiagResp);
+	DSM_Node_EnvSetProtocolInfo(DSM_PROTOCOL_TYPE);
+	DSM_Node_SetMessageObjectsInfo(msgDiagReqst, msgDiagResp);
 	// Initialize DSM buffers
-	CustDSM_InitialBufferSetup(dsmReqBuffer, dsmRspBuffer);
+	DSM_Node_InitialBufferSetup(dsmReqBuffer, dsmRspBuffer);
 }
 
 on start
@@ -92,24 +92,53 @@ on start
 
 on timer InitTimer
 {
-	setTimer(CyclicTimer, 1000); // 1 second cyclic timer
+	// setTimer(CyclicTimer, 1000); // 1 second cyclic timer
 	// Re-initialize DSM buffers
-	CustDSM_InitialBufferSetup(dsmReqBuffer, dsmRspBuffer);
+	DSM_Node_InitialBufferSetup(dsmReqBuffer, dsmRspBuffer);
 }
 
 on timer CyclicTimer
 {
-	setTimer(CyclicTimer, 10); // 10 millisecond cyclic timer
+	// Get DSM request buffer and check if a request is pending
+	if (DSM_Node_GetSendFlag() == 1)
+	{
+		// Send DSM request using CAN transport
+		if (DSM_Node_SendRequest(dsmReqBuffer) == 1)
+		{
+			// Start DSM response timeout timer
+			setTimer(DsmTimeoutTimer, envDSM_GetTimeoutMs());
+		}
+	}
+	else
+	{
+		// No DSM request pending
+		setTimer(CyclicTimer, 10); // 10 millisecond cyclic timer
+	}
 }
 
 on timer DsmTimeoutTimer
 {
-	Write("DSM Response Timeout occurred");
+	if (DSM_Node_GetSendFlag() == 1)
+	{
+		// Timeout occurred waiting for DSM response
+		DSM_Node_ClearSendFlag(); // Clear send flag
+		Write("DSM Response Timeout occurred");
+	}
 }
 
 on message msgDiagResp
 {
-	Write("Diagnostic response received");
+	byte responseData[5000];
+	int respLen;
+
+	Write("Diagnostic reception on Diagnostic Response message");
+	// Receive DSM response using CAN transport
+	DSM_Node_ProcessResponseFrame(this, responseData);
+	// If send flag is cleared, retrieve response buffer
+	if (DSM_Node_GetSendFlag() == 0)
+	{
+		DSM_Node_GetEnvRespBuffer(responseData, elCount(responseData));
+	}
 }
 
 // ==================== USAGE EXAMPLE ====================
@@ -125,7 +154,7 @@ on message msgDiagResp
 //   msgRequest.data[2] = 0x90;    // Identifier LSB
 //
 // Step 3: Send using simplified API
-//   DSM_SendRequest(&msgRequest);
+//   DSM_Node_SendRequest(&msgRequest);
 //   
 // The DSM library will automatically:
 //   - Add ISO-TP PCI byte (0x03 for 3 bytes of data)
