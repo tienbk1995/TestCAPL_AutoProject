@@ -309,16 +309,16 @@ void DSM_NODE_CAN_Initialize()
  */
 void DSM_NODE_CAN_HandleSingleFrameResponse(message *respMsg, byte response[])
 {
-    // int dataLen;
-    // int i;
+    int dataLen;
+    int i;
 
-    // // Extract data length from PCI byte
-    // dataLen = respMsg.byte(0) & 0x0F;
+    // Extract data length from PCI byte
+    dataLen = respMsg.byte(0) & 0x0F;
 
-    // // Copy response data (skip PCI byte)
-    // for (i = 0; i < dataLen; i++) {
-    //     response[i] = respMsg.byte(i + 1);
-    // }
+    // Copy response data (skip PCI byte)
+    for (i = 0; i < dataLen; i++) {
+        response[i] = respMsg.byte(i + 1);
+    }
 }
 
 /**
@@ -393,6 +393,9 @@ void DSM_NODE_CAN_HandleFirstFrameResponse(message *respMsg, byte response[], dw
     // Extract total response length from FF (12-bit value)
     // Byte 0: [0x1 | Length_H] (high 4 bits of length)
     // Byte 1: [Length_L] (low 8 bits of length)
+    // This includes the 6 bytes already received in the first frame
+    // This will be later on added to the response array in subsequent CF frames
+    // This also define the how many bytes we need to receive in total
     diagResponseLen[0] = (((dword)(respMsg.byte(0) & 0x0F)) << 8) | (dword)respMsg.byte(1);
     
     // Copy first 6 bytes of response data (bytes 2-7 of FF)

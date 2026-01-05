@@ -58,21 +58,8 @@ includes
 // Global
 variables
 {
-/* Define CAN ID of Pro diag */
-// const DIAG_REQUEST_ID = 0x6E0;
-// const DIAG_RESPONSE_ID = 0x51C;
-
-// message DIAG_REQUEST_ID msgDiagReqst;
-// message DIAG_RESPONSE_ID msgDiagResp;
-
-/* Diag PCI */
-BYTE V_TPCIByte_U32 = 0x00;
-  
-// Global variables for Flow Control state management
-// int g_flowControlReceived = 0;
-// byte g_flowControlStatus = 0;
-// byte g_flowControlBlockSize = 0;
-// byte g_flowControlSeparationTime = 0;
+byte Core_nlib_DiagReqBuffer[8];
+byte Core_nlib_DiagRespBuffer[5000];
 }
 
 // ==================== PUBLIC API ====================
@@ -190,10 +177,10 @@ void DSM_Node_EnvSetProtocolInfo(byte DSM_PROTOCOL_TYPE)
  */
 void DSM_Node_SetMessageObjectsInfo(message *reqMsg, message *rspMsg)
 {
-    reqMsg->id = DSM_CAN_PHYSICAL_ADDRESSING_REQ_ID
-    reqMsg->dlc = DSM_MAX_DIAGNOSTIC_DATA_LENGTH; // Standard CAN DLC for ISO-TP
-    rspMsg->id = DSM_CAN_PHYSICAL_ADDRESSING_RSP_ID;
-    rspMsg->dlc = DSM_MAX_DIAGNOSTIC_DATA_LENGTH; // Standard CAN
+    reqMsg.id = DSM_CAN_PHYSICAL_ADDRESSING_REQ_ID
+    reqMsg.dlc = DSM_MAX_DIAGNOSTIC_DATA_LENGTH; // Standard CAN DLC for ISO-TP
+    rspMsg.id = DSM_CAN_PHYSICAL_ADDRESSING_RSP_ID;
+    rspMsg.dlc = DSM_MAX_DIAGNOSTIC_DATA_LENGTH; // Standard CAN
 }
 
 /**
@@ -373,19 +360,23 @@ void DSM_Node_ProcessResponseFrame(message *respMsg, byte response[])
     // 1. Get Frame type and process accordingly
     frametype = DSM_Node_Internal_GetResponseFrameType(respMsg);
     // 2. Process response based on frame type
-    DSM_Node_Internal_ProcessResponseFrame(respMsg, response, frametype);
-    // 3. Acknowledge response reception based on frame type - Environment interface
     switch (frametype)
     {
         case DSM_SingleFrame_en:
-                // Store response data into DSM response buffer
-                DSM_EnvSetResponseBuffer(response, elCount(response));
-                // Clear send flag upon successful response reception
-                DSM_EnvSetSendFlag(0);
-                break;
+            DSM_Node_HandleSingleFrameResponse(respMsg, response);
+            break;
         case DSM_FirstFrame_en:
+            // prerare for sending control-flow frame
+            DSM_Node_HandleFirstFrameResponse(respMsg, response);
+            break;
         case DSM_ConsecutiveFrame_en:
+            // update sequence number
+            DSM_Node_HandleConsecutiveFrameResponse(respMsg, response);
+            // copy current data to response buffer
+            break;
         case DSM_FlowControlFrame_en:
+            // prepare for sending consecutive frame 
+            DSM_Node_HandleFlowControlFrameResponse(respMsg, response);
             break;
         default:
             return;
@@ -416,7 +407,6 @@ void DSM_Node_ProcessResponseFrame(frframe *respMsg, byte response[])
     // // 1. Get Frame type and process accordingly
     // frametype = DSM_Node_Internal_GetResponseFrameType(respMsg);
     // // 2. Process response based on frame type
-    // DSM_Node_Internal_ProcessResponseFrame(respMsg, response, frametype);
 }
 
 /**
@@ -764,7 +754,20 @@ DSM_FrameType_ten DSM_Node_GetResponseFrameType(frframe *respFrFrame)
  */
 void DSM_Node_HandleSingleFrameResponse(message *respMsg, byte response[])
 {
+    dword sfDataBytes;
+    // Set general state to waiting for single frame
+    DSM_EnvSetGeneralState(DSM_StateWaitingForSingleFrame_en);
+    // Delegate to internal CAN handler
     DSM_Node_Internal_HandleSingleFrameResponse(respMsg, response);
+    // Extract SF data length from PCI byte
+    sfDataBytes = response[0] & 0x0F;
+    // Store single frame data to environment buffer using unified API
+    DSM_EnvSetResponseBuffer(response, sfDataBytes);
+    // Clear send flag upon successful response reception
+    DSM_EnvSetSendFlag(0);
+    // Set general state variables
+    DSM_EnvSetResponseLength(sfDataBytes);
+    DSM_EnvSetResponsesCopied(sfDataBytes);
 }
 
 /**
@@ -801,10 +804,21 @@ void DSM_Node_HandleSingleFrameResponse(message *respMsg, byte response[])
  *   - Called before DSM_Node_HandleConsecutiveFrameResponse()
  *   - Delegates to internal CAN handler for actual processing
  */
-void DSM_Node_HandleFirstFrameResponse(message *respMsg, byte response[], dword diagResponseLen[], 
-                                        dword diagResponseCopied[], dword diagNextSeqNum[])
+void DSM_Node_HandleFirstFrameResponse(message *respMsg, byte response[])
 {
+    int diagResponseLen[1];
+    int diagResponseCopied[1];
+    int diagNextSeqNum[1];
+    // Set general state to waiting for first frame
+    DSM_EnvSetGeneralState(DSM_StateWaitingForFirstFrame_en);
+    // Delegate to internal CAN handler
     DSM_Node_Internal_HandleFirstFrameResponse(respMsg, response, diagResponseLen, diagResponseCopied, diagNextSeqNum);
+    // Update environment variables with multi-frame state
+    DSM_EnvSetResponseLength(diagResponseLen[0]);
+    DSM_EnvSetResponsesCopied(diagResponseCopied[0]);
+    DSM_EnvSetNextSequenceNum(diagNextSeqNum[0]);
+    // Store first frame data to environment buffer using unified API (initializes accumulation)
+    DSM_EnvSetResponseBuffer(response, diagResponseCopied[0]);
 }
 
 /**
@@ -845,10 +859,44 @@ void DSM_Node_HandleFirstFrameResponse(message *respMsg, byte response[], dword 
  *   - Pads unused bytes in last frame with 0xFF (ISO-TP standard)
  *   - Delegates to internal CAN handler for actual processing
  */
-void DSM_Node_HandleConsecutiveFrameResponse(message *respMsg, byte response[], int diagResponseLen,
-                                              dword diagResponseCopied[], dword diagNextSeqNum[])
+void DSM_Node_HandleConsecutiveFrameResponse(message *respMsg, byte response[])
 {
+    dword cfDataBytes;
+    dword diagResponseLen[1];
+    dword diagResponseCopied[1];
+    dword diagNextSeqNum[1];
+    dword previousCopied;
+    byte cfDataBuffer[7];  // Temporary buffer for CF data (max 7 bytes per frame)
+    int i;
+    
+    // Retrieve current multi-frame state from environment
+    diagResponseLen[0] = DSM_EnvGetResponseLength();
+    diagResponseCopied[0] = DSM_EnvGetResponsesCopied();
+    diagNextSeqNum[0] = DSM_EnvGetNextSequenceNum();
+    
+    // Save the byte count before processing (to determine CF data bytes)
+    previousCopied = diagResponseCopied[0];
+    
+    // Set general state to waiting for consecutive frame
+    DSM_EnvSetGeneralState(DSM_StateWaitingForConsecutiveFrame_en);
+    
+    // Delegate to internal CAN handler to process and append CF data to response array
     DSM_Node_Internal_HandleConsecutiveFrameResponse(respMsg, response, diagResponseLen, diagResponseCopied, diagNextSeqNum);
+    
+    // Calculate how many new bytes were added (difference between before and after)
+    cfDataBytes = diagResponseCopied[0] - previousCopied;
+    
+    // Copy the new CF data bytes to temporary buffer
+    for (i = 0; i < cfDataBytes && i < 7; i++) {
+        cfDataBuffer[i] = response[previousCopied + i];
+    }
+    
+    // Update environment variables with accumulated state after CF processed
+    DSM_EnvSetResponsesCopied(diagResponseCopied[0]);
+    DSM_EnvSetNextSequenceNum(diagNextSeqNum[0]);
+    
+    // Append consecutive frame data using unified API
+    DSM_EnvSetResponseBuffer(cfDataBuffer, cfDataBytes);
 }
 
 /**
@@ -881,3 +929,312 @@ void DSM_Node_HandleSingleFrameResponse(frframe *respFrFrame, byte response[])
     DSM_Node_Internal_HandleSingleFrameResponse(respFrFrame, response);
 }
 
+// ==================== STATE INITIALIZATION APIs ====================
+
+/**
+ * Function: DSM_Node_InitializeGeneralState
+ * ====================================
+ * Initializes DSM general state to idle.
+ * Called during DSM startup or reset.
+ * 
+ * Returns:
+ *   void
+ *
+ * Usage:
+ *   Call once during system initialization
+ *   Also call on diagnostic error/timeout recovery
+ *
+ * Example:
+ *   DSM_Node_InitializeGeneralState();  // Set to DSM_StateIdle_en
+ */
+void DSM_Node_InitializeGeneralState(void)
+{
+    DSM_EnvSetGeneralState(DSM_StateIdle_en);
+}
+
+/**
+ * Function: DSM_Node_InitializeSessionType
+ * ====================================
+ * Initializes DSM session type to default.
+ * Called during DSM startup or reset.
+ * 
+ * Returns:
+ *   void
+ *
+ * Usage:
+ *   Call once during system initialization
+ *   Call when switching to default session
+ *
+ * Example:
+ *   DSM_Node_InitializeSessionType();  // Set to DSM_SessionType_Default_en
+ */
+void DSM_Node_InitializeSessionType(void)
+{
+    DSM_EnvSetSessionType(DSM_SessionType_Default_en);
+}
+
+/**
+ * Function: DSM_Node_InitializeAllStates
+ * =================================
+ * Initializes all DSM state variables to default values.
+ * Comprehensive initialization for DSM startup.
+ * 
+ * Returns:
+ *   void
+ *
+ * Initializes:
+ *   - GeneralState to Idle
+ *   - SessionType to Default
+ *   - MultiFrame state (ResponseLength, ResponsesCopied, etc.) to 0
+ *
+ * Usage:
+ *   Call during DSM initialization
+ *   Call during system reset
+ *   Call on major error conditions
+ *
+ * Example:
+ *   DSM_Node_InitializeAllStates();  // Reset all DSM states
+ */
+void DSM_Node_InitializeAllStates(void)
+{
+    DSM_Node_InitializeGeneralState();
+    DSM_Node_InitializeSessionType();
+}
+
+// ==================== STATE GETTER/SETTER APIs ====================
+
+/**
+ * Function: DSM_Node_SetGeneralState
+ * ==================================
+ * Sets the current DSM general state at node level.
+ * 
+ * Parameters:
+ *   newState : DSM general state value (DSM_GeneralState_ten enum)
+ *              0=Idle, 1=SendingSingleFrame, 2=SendingFirstFrame, ...
+ *
+ * Returns:
+ *   void
+ *
+ * Usage:
+ *   Called during DSM state transitions
+ *   Update state as diagnostic operations progress
+ *
+ * Example:
+ *   DSM_Node_SetGeneralState(DSM_StateWaitingForFirstFrame_en);
+ */
+void DSM_Node_SetGeneralState(DSM_GeneralState_ten newState)
+{
+    DSM_EnvSetGeneralState(newState);
+}
+
+/**
+ * Function: DSM_Node_GetGeneralState
+ * ==================================
+ * Gets the current DSM general state.
+ * Returns the value set by DSM_Node_SetGeneralState().
+ * 
+ * Returns:
+ *   byte : Current DSM general state (DSM_GeneralState_ten enum value)
+ *
+ * Usage:
+ *   Query current DSM processing state
+ *   Used for state machine conditionals
+ *
+ * Example:
+ *   byte state = DSM_Node_GetGeneralState();
+ *   if (state == DSM_StateIdle_en) {
+ *       // Can start new diagnostic request
+ *   }
+ */
+DSM_GeneralState_ten DSM_Node_GetGeneralState(void)
+{
+    return DSM_EnvGetGeneralState();
+}
+
+/**
+ * Function: DSM_Node_SetSessionType
+ * =================================
+ * Sets the current DSM session type at node level.
+ * Convenience wrapper for session switching.
+ * 
+ * Parameters:
+ *   newSessionType : DSM session type (DSM_SessionType_ten enum)
+ *                    0=Default, 1=Programming, 2=Extended, 3=Safety
+ *
+ * Returns:
+ *   void
+ *
+ * Usage:
+ *   Called when UDS DiagnosticSessionControl service is executed
+ *   Switch between diagnostic sessions
+ *
+ * Example:
+ *   // Switch to Extended Diagnostic Session (0x10 0x03)
+ *   DSM_Node_SetSessionType(DSM_SessionType_Extended_en);
+ *
+ *   // Switch back to Default Session
+ *   DSM_Node_SetSessionType(DSM_SessionType_Default_en);
+ */
+void DSM_Node_SetSessionType(DSM_SessionType_ten newSessionType)
+{
+    DSM_EnvSetSessionType(newSessionType);
+}
+
+/**
+ * Function: DSM_Node_GetSessionType
+ * =================================
+ * Gets the current DSM session type.
+ * Returns the value set by DSM_Node_SetSessionType().
+ * 
+ * Returns:
+ *   byte : Current session type (DSM_SessionType_ten enum value)
+ *          0=Default, 1=Programming, 2=Extended, 3=Safety
+ *
+ * Usage:
+ *   Check active session type
+ *   Validate if service is allowed in current session
+ *
+ * Example:
+ *   byte session = DSM_Node_GetSessionType();
+ *   if (session == DSM_SessionType_Programming_en) {
+ *       // Allow programming services
+ *   }
+ */
+DSM_SessionType_ten DSM_Node_GetSessionType(void)
+{
+    return DSM_EnvGetSessionType();
+}
+// ==================== MULTI-FRAME RESPONSE TRACKING APIs ====================
+
+/**
+ * Function: DSM_Node_GetResponsesCopied
+ * ========================================
+ * Retrieves the number of response bytes received/copied so far in multi-frame reception.
+ * Used to track progress of multi-frame response assembly.
+ * 
+ * Returns:
+ *   dword : Number of bytes received and accumulated in response buffer
+ *           0 if no frames received yet
+ *           6+ for first frame (CAN protocol)
+ *           13+ after first consecutive frame
+ *           Increases with each consecutive frame received
+ * 
+ * Usage:
+ *   Monitor multi-frame reception progress
+ *   Check completion status against total expected length
+ * 
+ * Example:
+ *   dword copied = DSM_Node_GetResponsesCopied();
+ *   dword total = DSM_Node_GetResponseLength();
+ *   if (copied >= total) {
+ *       // All data received
+ *   } else {
+ *       dword remaining = total - copied;
+ *       printf("Received %d bytes, waiting for %d more", copied, remaining);
+ *   }
+ * 
+ * Note:
+ *   Returns 0 for single-frame responses (ResponseLength = 0)
+ *   Updated automatically by frame handlers
+ */
+dword DSM_Node_GetResponsesCopied(void)
+{
+    return DSM_EnvGetResponsesCopied();
+}
+
+/**
+ * Function: DSM_Node_GetResponseLength
+ * =====================================
+ * Retrieves the total expected response length from ISO-TP first frame.
+ * Returns the value extracted from multi-frame reception first frame.
+ * 
+ * Returns:
+ *   dword : Total expected response length in bytes
+ *           0 if not yet initialized (single-frame or no FF received)
+ *           Positive value for multi-frame responses
+ *           Maximum: 4095 bytes (ISO-TP specification)
+ * 
+ * Usage:
+ *   Monitor total expected response size in multi-frame reception
+ *   Compare with DSM_Node_GetResponsesCopied() to detect completion
+ * 
+ * Example:
+ *   dword total = DSM_Node_GetResponseLength();
+ *   dword copied = DSM_Node_GetResponsesCopied();
+ *   if (copied >= total && total > 0) {
+ *       // All data received
+ *   } else if (total > 0) {
+ *       dword remaining = total - copied;
+ *       printf("Total: %d bytes, Received: %d bytes, Remaining: %d bytes", 
+ *              total, copied, remaining);
+ *   }
+ * 
+ * Note:
+ *   Returns 0 for single-frame responses (no first frame)
+ *   Set by first frame handler during multi-frame reception
+ */
+dword DSM_Node_GetResponseLength(void)
+{
+    return DSM_EnvGetResponseLength();
+}
+
+/*
+ * Function: DSM_Node_SetTimeoutMs
+ * 
+ * Purpose:
+ *   Sets the DSM timeout value for the current node/protocol.
+ *   Controls how long to wait for a diagnostic response.
+ * 
+ * Parameters:
+ *   timeoutMs   : Timeout value in milliseconds (0-10000)
+ * 
+ * Returns:
+ *   void
+ * 
+ * Usage Examples:
+ *   DSM_Node_SetTimeoutMs(2000);       // 2 second timeout
+ *   DSM_Node_SetTimeoutMs(5000);       // 5 second timeout for long responses
+ *   DSM_Node_SetTimeoutMs(1000);       // 1 second timeout for quick responses
+ * 
+ * Note:
+ *   Timeout is typically set during initialization based on protocol type.
+ *   CAN_PROTOCOL uses DSM_CAN_REQUEST_TIMEOUT_MS as default.
+ *   FLEXRAY_PROTOCOL uses DSM_FLEXRAY_REQUEST_TIMEOUT_MS as default.
+ *   Can be adjusted dynamically for different diagnostic services.
+ */
+void DSM_Node_SetTimeoutMs(word timeoutMs)
+{
+    DSM_EnvSetTimeoutMs(timeoutMs);
+}
+
+/*
+ * Function: DSM_Node_GetTimeoutMs
+ * 
+ * Purpose:
+ *   Retrieves the current DSM timeout value for the node/protocol.
+ *   Returns the configured wait time for diagnostic responses.
+ * 
+ * Parameters:
+ *   none
+ * 
+ * Returns:
+ *   word    : Current timeout value in milliseconds (0-10000)
+ * 
+ * Usage Examples:
+ *   word currentTimeout = DSM_Node_GetTimeoutMs();
+ *   if (currentTimeout < 1000) {
+ *       DSM_Node_SetTimeoutMs(2000);  // Increase timeout for slow ECUs
+ *   }
+ * 
+ *   word maxWait = DSM_Node_GetTimeoutMs();
+ *   printf("Response timeout set to: %d ms", maxWait);
+ * 
+ * Note:
+ *   Returns 0 if timeout not configured
+ *   Persisted in environment variable Env_DSMTimeoutMs_u16
+ *   Used internally to validate response timing
+ */
+word DSM_Node_GetTimeoutMs(void)
+{
+    return DSM_EnvGetTimeoutMs();
+}

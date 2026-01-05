@@ -24,6 +24,18 @@
  *   - envDSM_GetFrameLength(): Get length of current frame
  *   - envDSM_SetSendFlag(): Set DSM send state flag
  *   - envDSM_GetSendFlag(): Get DSM send state flag
+ *   - envDSM_SetResponseLength(): Set total expected response length (multi-frame)
+ *   - envDSM_GetResponseLength(): Get total expected response length
+ *   - envDSM_SetResponsesCopied(): Set bytes received/copied so far
+ *   - envDSM_GetResponsesCopied(): Get bytes received/copied so far
+ *   - envDSM_SetNextSequenceNum(): Set next expected CF sequence number
+ *   - envDSM_GetNextSequenceNum(): Get next expected CF sequence number
+ *   - envDSM_SetFirstFrameDataBytes(): Set number of data bytes from FF
+ *   - envDSM_GetFirstFrameDataBytes(): Get number of data bytes from FF
+ *   - envDSM_SetGeneralState(): Set current DSM general state
+ *   - envDSM_GetGeneralState(): Get current DSM general state
+ *   - envDSM_SetSessionType(): Set current DSM session type
+ *   - envDSM_GetSessionType(): Get current DSM session type
  *
  * USAGE:
  *   Called by DSM layer (core_nlib_dsmGeneral.cin, core_nlib_dsmCAN.cin, etc.)
@@ -45,7 +57,10 @@
  *
  * ============================================================================
  */
-
+includes
+{
+    #include "../core_configure/core_configure_dsm/core_configure_dsm.cin"
+}
 // ==================== Request Buffer Management ====================
 
 /**
@@ -120,35 +135,86 @@ void envDSM_GetRequestBuffer(byte RequestBuffer_au8[])
 /**
  * Function: envDSM_SetResponseBuffer
  * ==================================
- * Stores DSM response data into the environment variable buffer.
+ * Stores or accumulates DSM response data into the environment variable buffer.
+ * Universal API for all frame types (single-frame, first-frame, consecutive-frame).
  * 
- * This function copies response data from a local buffer (typically from CAN/FlexRay)
- * to persistent environment storage (Env_ResponseDiagBuffer_au8).
+ * This function intelligently handles all response frame types:
+ * - First call: Initializes buffer with specified bytes (SF or FF data)
+ * - Subsequent calls: Appends additional bytes (CF data) to accumulated buffer
  *
  * Parameters:
- *   ResponseBuffer_au8[] : Local byte array containing the response data to store.
- *                          Typically contains ISO-TP formatted response frame.
+ *   responseBuffer[] : Local byte array containing response data to store/append
+ *   byteCount        : Number of bytes to copy from responseBuffer
+ *                      Single frame: 1-7 bytes (CAN) / 1-62 bytes (CAN-FD)
+ *                      First frame: 6 bytes (CAN) / 62 bytes (CAN-FD)
+ *                      Consecutive frame: 7 bytes (CAN) / 63 bytes (CAN-FD)
  *
  * Returns:
  *   void
  *
  * Side Effects:
  *   Updates environment variable Env_ResponseDiagBuffer_au8
- *   Updates environment variable Env_SizeOfDiagBufferResponse_u16 with buffer length
+ *   Updates environment variable Env_SizeOfDiagBufferResponse_u16 with accumulated size
+ *
+ * Frame Type Handling:
+ *   Single Frame:
+ *     - First call initializes buffer with SF data
+ *     - byteCount = actual SF data length (from PCI byte)
+ *     Example: envDSM_SetResponseBuffer(sfData, 5);  // 5 bytes SF
+ *
+ *   First Frame (Multi-frame):
+ *     - First call initializes buffer with FF data
+ *     - byteCount = 6 (CAN standard, 62 for CAN-FD)
+ *     Example: envDSM_SetResponseBuffer(ffData, 6);  // Initialize with 6 FF bytes
+ *
+ *   Consecutive Frame (Multi-frame):
+ *     - Appends CF data to existing FF data
+ *     - byteCount = 7 (CAN standard, 63 for CAN-FD)
+ *     Example: envDSM_SetResponseBuffer(cfData, 7);  // Append 7 CF bytes
+ *
+ * Multi-Frame Accumulation Example:
+ *   // Receive first frame with 6 data bytes
+ *   envDSM_SetResponseBuffer(ff_data, 6);
+ *   // Buffer size = 6
+ *
+ *   // Receive consecutive frame with 7 data bytes
+ *   envDSM_SetResponseBuffer(cf_data, 7);
+ *   // Buffer size = 13 (6 + 7)
+ *
+ *   // Receive another consecutive frame with 7 data bytes
+ *   envDSM_SetResponseBuffer(cf_data2, 7);
+ *   // Buffer size = 20 (6 + 7 + 7)
  *
  * Note:
  *   Uses existing environment variables from AutoMTDiag.dbc
  *   Buffer size: 5000 bytes (Env_ResponseDiagBuffer_au8)
+ *   Automatically detects first call (empty buffer) vs. subsequent calls (append)
  *
  * CAUTION: Internal function - DO NOT CALL DIRECTLY!
  *   This is a low-level environment variable wrapper.
- *   See: CAN_DSM_ReceiveFrame() in core_nlib_dsmCAN.cin
+ *   Use through frame handler functions instead.
  */
-void envDSM_SetResponseBuffer(byte ResponseBuffer_au8[])
+void envDSM_SetResponseBuffer(byte responseBuffer[], dword byteCount)
 {
-    putValue(Env_ResponseDiagBuffer_au8, ResponseBuffer_au8);
-    /* Update response buffer size */
-    putValue(Env_SizeOfDiagBufferResponse_u16, elCount(ResponseBuffer_au8));
+    byte currentBuffer[5000];
+    dword currentSize;
+    int i;
+    
+    // Get current buffer content and size
+    getValue(Env_ResponseDiagBuffer_au8, currentBuffer);
+    currentSize = getValue(Env_SizeOfDiagBufferResponse_u16);
+    
+    // Append new bytes to the current buffer (handles both init and accumulation)
+    for (i = 0; i < byteCount && (currentSize + i) < 5000; i++) {
+        currentBuffer[currentSize + i] = responseBuffer[i];
+    }
+    
+    // Update buffer size
+    currentSize = currentSize + byteCount;
+    
+    // Store updated buffer back to environment
+    putValue(Env_ResponseDiagBuffer_au8, currentBuffer);
+    putValue(Env_SizeOfDiagBufferResponse_u16, currentSize);
 }
 
 /**
@@ -622,4 +688,405 @@ void envDSM_SetResponseSlot(word slotNumber)
 word envDSM_GetResponseSlot()
 {
     return (word)getValue(Env_DSMResponseCANID_u32);
+}
+
+// ==================== Multi-Frame Processing State Management ====================
+
+/**
+ * Function: envDSM_SetResponseLength
+ * ==================================
+ * Sets the total expected response length for both single-frame and multi-frame responses.
+ * For single frames: set to the length of the single response frame
+ * For multi-frame: set from the length field in ISO-TP first frame
+ * 
+ * Parameters:
+ *   responseLength : Total number of bytes expected
+ *                    Single frame: 1-7 bytes (CAN) / 1-62 bytes (CAN-FD)
+ *                    Multi-frame: 8-4095 bytes (ISO-TP 12-bit length field)
+ *
+ * Returns:
+ *   void
+ * 
+ * Usage:
+ *   Single frame: Called by DSM_NODE_CAN_HandleSingleFrameResponse()
+ *   Multi-frame: Called by DSM_NODE_CAN_HandleFirstFrameResponse()
+ *   Stores total response length for reception completion tracking
+ * 
+ * Example:
+ *   // Single frame with 5 bytes
+ *   envDSM_SetResponseLength(5);
+ *   // First frame indicating 20 bytes total
+ *   envDSM_SetResponseLength(20);
+ * 
+ * Note:
+ *   Environment variable allows state persistence across function calls
+ *   Paired with envDSM_GetResponsesCopied() for completion tracking
+ *   Used for both single and multi-frame response validation
+ * 
+ * CAUTION: Internal function - DO NOT CALL DIRECTLY FROM NODE!
+ *   Use DSM_Node_HandleSingleFrameResponse() or DSM_Node_HandleFirstFrameResponse() instead.
+ */
+void envDSM_SetResponseLength(dword responseLength)
+{
+    putValue(Env_DSMResponseLength_u32, responseLength);
+}
+
+/**
+ * Function: envDSM_GetResponseLength
+ * ==================================
+ * Retrieves the total expected response length from environment variable.
+ * Returns the value set by envDSM_SetResponseLength() for both single and multi-frame.
+ * 
+ * Returns:
+ *   dword : Total expected response length in bytes
+ *           Single frame: 1-7 (CAN) or 1-62 (CAN-FD) bytes
+ *           Multi-frame: 8-4095 bytes
+ *           0 if not yet initialized or no response received
+ * 
+ * Usage:
+ *   Used in single and multi-frame response processing to determine completion
+ *   Compared with envDSM_GetResponsesCopied() to detect when all data received
+ *   Check if > 0 to determine if response has been initiated
+ * 
+ * Note:
+ *   Returns 0 before any response frame is received
+ *   Maximum value: 4095 bytes (ISO-TP specification for multi-frame)
+ *   For single frames, value matches actual frame length
+ */
+dword envDSM_GetResponseLength()
+{
+    return getValue(Env_DSMResponseLength_u32);
+}
+
+/**
+ * Function: envDSM_SetResponsesCopied
+ * ===================================
+ * Sets the number of response bytes received/copied so far.
+ * Tracks progress through both single-frame and multi-frame response assembly.
+ * 
+ * Parameters:
+ *   bytesCopied : Number of bytes received and stored to response buffer so far
+ *                 Single frame: equals total frame length immediately
+ *                 For multi-frame first frame: typically 6 bytes (CAN) or 62 bytes (CAN-FD)
+ *                 For consecutive frames: incremented by 7 bytes per CF (CAN) or 63 (CAN-FD)
+ *
+ * Returns:
+ *   void
+ * 
+ * Usage:
+ *   Single frame: Called by DSM_NODE_CAN_HandleSingleFrameResponse() to set final count
+ *   Multi-frame: Called by DSM_NODE_CAN_HandleFirstFrameResponse() to initialize
+ *                Updated by DSM_NODE_CAN_HandleConsecutiveFrameResponse() to track progress
+ * 
+ * Example:
+ *   // Single frame with 5 bytes received
+ *   envDSM_SetResponsesCopied(5);
+ *   // After first frame with 6 bytes of data
+ *   envDSM_SetResponsesCopied(6);
+ *   // After first consecutive frame with 7 more bytes
+ *   envDSM_SetResponsesCopied(13);
+ * 
+ * Note:
+ *   Compared with envDSM_GetResponseLength() to detect completion
+ *   When: ResponsesCopied >= ResponseLength, all data has been received
+ *   Applies to both single-frame and multi-frame response tracking
+ * 
+ * CAUTION: Internal function - DO NOT CALL DIRECTLY FROM NODE!
+ */
+void envDSM_SetResponsesCopied(dword bytesCopied)
+{
+    putValue(Env_DSMResponsesCopied_u32, bytesCopied);
+}
+
+/**
+ * Function: envDSM_GetResponsesCopied
+ * ===================================
+ * Retrieves the number of response bytes received/copied so far.
+ * Returns the value set by envDSM_SetResponsesCopied() for both single and multi-frame.
+ * 
+ * Returns:
+ *   dword : Number of bytes received and accumulated in response buffer
+ *           Single frame: equals ResponseLength immediately (both set to same value)
+ *           Multi-frame: 0 if no frames received yet
+ *           Multi-frame: 6+ for first frame (CAN protocol)
+ *           Multi-frame: 13+ after first consecutive frame
+ * 
+ * Usage:
+ *   Single frame: Verify single response was received (equals ResponseLength)
+ *   Multi-frame: Track progress through consecutive frame reception
+ *   Compared with envDSM_GetResponseLength() to determine completion
+ * 
+ * Example:
+ *   // Single frame check
+ *   if (envDSM_GetResponsesCopied() == envDSM_GetResponseLength()) {
+ *       // Single frame received completely
+ *   }
+ *   // Multi-frame check
+ *   while (envDSM_GetResponsesCopied() < envDSM_GetResponseLength()) {
+ *       // Wait for more consecutive frames
+ *   }
+ * 
+ * Note:
+ *   Used for both single-frame and multi-frame response validation
+ *   Updated by frame handlers (single, first, and consecutive)
+ */
+dword envDSM_GetResponsesCopied()
+{
+    return getValue(Env_DSMResponsesCopied_u32);
+}
+
+/**
+ * Function: envDSM_SetNextSequenceNum
+ * ===================================
+ * Sets the next expected ISO-TP consecutive frame sequence number.
+ * Used to validate consecutive frames in multi-frame reception.
+ * 
+ * Parameters:
+ *   sequenceNum : Next expected sequence number (0-15)
+ *                 First CF after FF: 1 (0x21)
+ *                 After CF with SN=1: 2 (0x22)
+ *                 Wraps from 15 back to 0
+ *
+ * Returns:
+ *   void
+ * 
+ * Usage:
+ *   Called by DSM_NODE_CAN_HandleFirstFrameResponse() to initialize to 1
+ *   Updated by DSM_NODE_CAN_HandleConsecutiveFrameResponse() after each CF
+ * 
+ * Example:
+ *   // After first frame
+ *   envDSM_SetNextSequenceNum(1);  // Expect CF with SN=1
+ *   // After receiving CF with SN=1
+ *   envDSM_SetNextSequenceNum(2);  // Expect CF with SN=2
+ * 
+ * ISO-TP Sequence Numbering:
+ *   Sequence numbers 0-15 wrap around (after 0x2F, next is 0x20)
+ *   Used to detect missing frames and duplicate frames
+ * 
+ * Note:
+ *   Environment variable allows validation across function calls
+ *   Enables automatic frame sequence validation
+ * 
+ * CAUTION: Internal function - DO NOT CALL DIRECTLY FROM NODE!
+ */
+void envDSM_SetNextSequenceNum(dword sequenceNum)
+{
+    putValue(Env_DSMNextSequenceNum_u32, sequenceNum);
+}
+
+/**
+ * Function: envDSM_GetNextSequenceNum
+ * ===================================
+ * Retrieves the next expected ISO-TP consecutive frame sequence number.
+ * Returns the value set by envDSM_SetNextSequenceNum().
+ * 
+ * Returns:
+ *   dword : Next expected sequence number (0-15)
+ *           0 if no multi-frame reception in progress
+ *           1-15 for active multi-frame reception
+ * 
+ * Usage:
+ *   Used in consecutive frame handler to validate incoming frames
+ *   Must match low 4 bits of consecutive frame PCI byte
+ * 
+ * Example:
+ *   byte incomingSN = CFframe.byte(0) & 0x0F;
+ *   if (incomingSN != envDSM_GetNextSequenceNum()) {
+ *       // Sequence mismatch - frame rejected or logged
+ *   }
+ * 
+ * Note:
+ *   Returns 0 when not in multi-frame reception mode
+ *   Not checked for single-frame responses
+ */
+dword envDSM_GetNextSequenceNum()
+{
+    return getValue(Env_DSMNextSequenceNum_u32);
+}
+
+/**
+ * Function: envDSM_SetFirstFrameDataBytes
+ * =======================================
+ * Sets the number of data bytes extracted from the ISO-TP first frame.
+ * Typically 6 bytes for CAN, 62 bytes for CAN-FD.
+ * 
+ * Parameters:
+ *   dataBytes : Number of data bytes in first frame
+ *               Standard CAN: 6 bytes (FF uses 2 bytes for length, 6 for data)
+ *               CAN-FD: 62 bytes (FF uses 2 bytes for length, 62 for data)
+ *               FlexRay: Varies by configuration
+ *
+ * Returns:
+ *   void
+ * 
+ * Usage:
+ *   Called by DSM_NODE_CAN_HandleFirstFrameResponse() to record FF data bytes
+ *   Used for diagnostic logging and multi-frame reception state
+ * 
+ * Example:
+ *   // Standard CAN first frame
+ *   envDSM_SetFirstFrameDataBytes(6);
+ * 
+ * Note:
+ *   Useful for understanding frame-by-frame breakdown of response
+ *   Helps with debugging multi-frame assembly issues
+ *   Fixed per protocol (not variable per message)
+ * 
+ * CAUTION: Internal function - DO NOT CALL DIRECTLY FROM NODE!
+ */
+void envDSM_SetFirstFrameDataBytes(dword dataBytes)
+{
+    putValue(Env_DSMFirstFrameDataBytes_u32, dataBytes);
+}
+
+/**
+ * Function: envDSM_GetFirstFrameDataBytes
+ * =======================================
+ * Retrieves the number of data bytes extracted from the ISO-TP first frame.
+ * Returns the value set by envDSM_SetFirstFrameDataBytes().
+ * 
+ * Returns:
+ *   dword : Number of data bytes in first frame
+ *           6 for standard CAN
+ *           62 for CAN-FD
+ *           0 if first frame not yet processed
+ * 
+ * Usage:
+ *   Used in multi-frame reception diagnostics
+ *   Helps calculate frame-by-frame response breakdown
+ * 
+ * Example:
+ *   totalLen = envDSM_GetResponseLength();
+ *   ffDataBytes = envDSM_GetFirstFrameDataBytes();
+ *   remainingDataBytes = totalLen - ffDataBytes;
+ *   estimatedCFCount = (remainingDataBytes + 6) / 7;  // CF carries 7 bytes each
+ * 
+ * Note:
+ *   Returns 0 when no multi-frame in progress
+ *   Same value for all frames in a multi-frame response sequence
+ */
+dword envDSM_GetFirstFrameDataBytes()
+{
+    return getValue(Env_DSMFirstFrameDataBytes_u32);
+}
+
+// ==================== DSM State Management ====================
+
+/**
+ * Function: envDSM_SetGeneralState
+ * ================================
+ * Sets the current DSM general state.
+ * Tracks overall DSM processing state (Idle, Sending, Waiting, etc.).
+ * 
+ * Parameters:
+ *   state : DSM general state value (DSM_GeneralState_ten enum)
+ *           0 = Idle
+ *           1 = Sending Single Frame
+ *           2 = Sending First Frame
+ *           3 = Sending Consecutive Frame
+ *           4 = Sending Flow Control Frame
+ *           5 = Waiting for Single Frame
+ *           6 = Waiting for First Frame
+ *           7 = Waiting for Flow Control
+ *           8 = Waiting for Consecutive Frame
+ *           9 = Receiving Complete
+ *
+ * Returns:
+ *   void
+ *
+ * Usage:
+ *   Called by DSM state machine to track current processing state
+ *   Stored in environment for diagnostics and state queries
+ *
+ * Example:
+ *   envDSM_SetGeneralState(DSM_StateWaitingForFirstFrame_en);
+ */
+void envDSM_SetGeneralState(DSM_GeneralState_ten state)
+{
+    putValue(Env_DSMGeneralState_u8, state);
+}
+
+/**
+ * Function: envDSM_GetGeneralState
+ * ================================
+ * Gets the current DSM general state.
+ * Returns the value set by envDSM_SetGeneralState().
+ * 
+ * Returns:
+ *   byte : Current DSM general state (DSM_GeneralState_ten enum value)
+ *
+ * Usage:
+ *   Query current DSM processing state
+ *   Used for state machine transitions and diagnostics
+ *
+ * Note:
+ *   Reflects most recent state change
+ *   Useful for debugging state transitions
+ */
+byte envDSM_GetGeneralState()
+{
+    return (byte)getValue(Env_DSMGeneralState_u8);
+}
+
+/**
+ * Function: envDSM_SetSessionType
+ * ===============================
+ * Sets the current DSM session type.
+ * Tracks which UDS session is active (Default, Programming, Extended, Safety).
+ * 
+ * Parameters:
+ *   sessionType : DSM session type value (DSM_SessionType_ten enum)
+ *                 0 = Default Session
+ *                 1 = Programming Session
+ *                 2 = Extended Session
+ *                 3 = Safety Session
+ *
+ * Returns:
+ *   void
+ *
+ * Usage:
+ *   Called by session management to track active session type
+ *   Stored in environment for session-specific diagnostics
+ *
+ * Example:
+ *   envDSM_SetSessionType(DSM_SessionType_Extended_en);
+ *
+ * Note:
+ *   Session type affects which services are available
+ *   Used to validate diagnostic service eligibility
+ */
+void envDSM_SetSessionType(DSM_SessionType_ten sessionType)
+{
+    putValue(Env_DSMSessionType_u8, sessionType);
+}
+
+/**
+ * Function: envDSM_GetSessionType
+ * ===============================
+ * Gets the current DSM session type.
+ * Returns the value set by envDSM_SetSessionType().
+ * 
+ * Returns:
+ *   byte : Current session type (DSM_SessionType_ten enum value)
+ *          0 = Default
+ *          1 = Programming
+ *          2 = Extended
+ *          3 = Safety
+ *
+ * Usage:
+ *   Query active session type
+ *   Check if session-specific service is allowed
+ *
+ * Example:
+ *   if (envDSM_GetSessionType() == DSM_SessionType_Programming_en) {
+ *       // Programming services are available
+ *   }
+ *
+ * Note:
+ *   Returns 0 if no session change has been made
+ */
+DSM_SessionType_ten envDSM_GetSessionType()
+{
+    return (DSM_SessionType_ten)getValue(Env_DSMSessionType_u8);
 }

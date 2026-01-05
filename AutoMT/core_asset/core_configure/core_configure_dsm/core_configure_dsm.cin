@@ -36,27 +36,6 @@
 // ==================== Protocol Constants ====================
 variables
 {
-/* Definition of DSM Send Request State Machine States */
-enum DSM_Node_SendRequestState_ten
-{
-    DSM_Node_SendRequestOff_en,
-    DSM_Node_SendRequestInit_en,
-    DSM_Node_SendRequestPending_en,
-    DSM_Node_SendRequestDone_en,
-    DSM_Node_SendRequestStateMax_en
-};
-
-enum DSM_HandleRespState_ten
-{
-    DSM_HandleRespOff_en,
-    DSM_HandleRespInit_en,
-    DSM_HandleRespProcessing_en,
-    DSM_HandleRespDoneFrame_en,
-    DSM_HandleRespStateMax_en
-};
-
-/* End of DSM Handle Response State Machine States */
-
 /* Definition of DSM Frame Type Definitions */
 enum DSM_FrameType_ten
 {
@@ -68,6 +47,35 @@ enum DSM_FrameType_ten
     DSM_FrameTypeMax_en
 };
 /* End of DSM Frame Type Definitions */
+
+
+/* Definition of DSM Send Request State Machine States */
+
+enum DSM_GeneralState_ten
+{
+    DSM_StateIdle_en,
+    DSM_StateSendingSingleFrame_en,
+    DSM_StateSendingFirstFrame_en,
+    DSM_StateSendingConsecutiveFrame_en,
+    DSM_StateSendingFlowControlFrame_en,
+    DSM_StateWaitingForSingleFrame_en,
+    DSM_StateWaitingForFirstFrame_en,
+    DSM_StateWaitingForFlowControl_en,
+    DSM_StateWaitingForConsecutiveFrame_en,
+    DSM_StateReceivingComplete_en,
+    DSM_StateTimeoutError_en,
+    DSM_StateMax_en
+};
+
+enum DSM_SessionType_ten
+{
+    DSM_SessionType_Default_en,
+    DSM_SessionType_Programming_en,
+    DSM_SessionType_Extended_en,
+    DSM_SessionType_Safety_en,
+    DSM_SessionType_Max_en
+};
+
 
 
 /**

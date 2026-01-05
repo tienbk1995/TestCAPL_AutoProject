@@ -62,6 +62,18 @@ EV_ Env_DSMResponseCANID_u32: 0 [0|0x1FFFFFFF] "" 0 11 DUMMY_NODE_VECTOR0 Vector
 
 EV_ Env_DSMTimeoutMs_u16: 0 [0|10000] "" 0 12 DUMMY_NODE_VECTOR0 Vector__XXX;
 
+EV_ Env_DSMResponseLength_u32: 0 [0|4095] "" 0 13 DUMMY_NODE_VECTOR0 Vector__XXX;
+
+EV_ Env_DSMResponsesCopied_u32: 0 [0|4095] "" 0 14 DUMMY_NODE_VECTOR0 Vector__XXX;
+
+EV_ Env_DSMNextSequenceNum_u32: 0 [0|15] "" 0 15 DUMMY_NODE_VECTOR0 Vector__XXX;
+
+EV_ Env_DSMFirstFrameDataBytes_u32: 0 [0|62] "" 0 16 DUMMY_NODE_VECTOR0 Vector__XXX;
+
+EV_ Env_DSMGeneralState_u8: 0 [0|10] "" 0 17 DUMMY_NODE_VECTOR0 Vector__XXX;
+
+EV_ Env_DSMSessionType_u8: 0 [0|4] "" 0 18 DUMMY_NODE_VECTOR0 Vector__XXX;
+
 ENVVAR_DATA_ Env_RequestDiagBuffer_au8: 512;
 ENVVAR_DATA_ Env_ResponseDiagBuffer_au8: 5000;
 
@@ -77,4 +89,14 @@ CM_ EV_ Env_DSMResponseCANID_u32 "CAN ID for diagnostic response (0x51C typical)
 
 CM_ EV_ Env_DSMTimeoutMs_u16 "Response timeout in milliseconds";
 
+CM_ EV_ Env_DSMResponseLength_u32 "Total expected response length from ISO-TP first frame (0-4095 bytes)";
 
+CM_ EV_ Env_DSMResponsesCopied_u32 "Number of response bytes received/copied so far in multi-frame reception";
+
+CM_ EV_ Env_DSMNextSequenceNum_u32 "Next expected ISO-TP consecutive frame sequence number (0-15)";
+
+CM_ EV_ Env_DSMFirstFrameDataBytes_u32 "Number of data bytes extracted from ISO-TP first frame (6 for CAN, 62 for CAN-FD)";
+
+CM_ EV_ Env_DSMGeneralState_u8 "Current DSM general state (DSM_GeneralState_ten enum: 0=Idle, 1=SendingSingleFrame, ..., 9=ReceivingComplete)";
+
+CM_ EV_ Env_DSMSessionType_u8 "Current DSM session type (DSM_SessionType_ten enum: 0=Default, 1=Programming, 2=Extended, 3=Safety, 4=Max)";

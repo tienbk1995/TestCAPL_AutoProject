@@ -173,7 +173,7 @@ int DSM_Node_Internal_SendRequest(byte requestData[])
  * Function: DSM_Node_Internal_HandleSingleFrameResponse (CAN Overload)
  * ==================================================================
  * Internal routing function for single-frame response processing.
- * Delegates to protocol-specific handler (CAN/FlexRay).
+ * Delegates to protocol-specific handler (CAN).
  * 
  * Parameters:
  *   respMsg : Pointer to CAN message containing single-frame response
@@ -190,7 +190,7 @@ void DSM_Node_Internal_HandleSingleFrameResponse(message *respMsg, byte response
  * Function: DSM_Node_Internal_HandleFirstFrameResponse
  * ===================================================
  * Internal routing function for first-frame response processing.
- * Delegates to protocol-specific handler (CAN/FlexRay).
+ * Delegates to protocol-specific handler (CAN).
  * 
  * Parameters:
  *   respMsg : Pointer to message containing first-frame response
@@ -211,7 +211,7 @@ void DSM_Node_Internal_HandleFirstFrameResponse(message *respMsg, byte response[
  * Function: DSM_Node_Internal_HandleConsecutiveFrameResponse
  * ==========================================================
  * Internal routing function for consecutive-frame response processing.
- * Delegates to protocol-specific handler (CAN/FlexRay).
+ * Delegates to protocol-specific handler (CAN).
  * 
  * Parameters:
  *   respMsg : Pointer to message containing consecutive-frame response
@@ -249,7 +249,7 @@ void DSM_Node_Internal_HandleSingleFrameResponse(frframe *respFrFrame, byte resp
  * Function: DSM_Node_Internal_HandleSingleFrameResponse (FlexRay Overload)
  * ==========================================================
  * Internal routing function for flow control frame response processing.
- * Delegates to protocol-specific handler (CAN or FlexRay).
+ * Delegates to protocol-specific handler  (FlexRay).
  * Flow control frames are sent by the receiver to manage sender transmission rates.
  * 
  * Parameters:
@@ -277,7 +277,7 @@ void DSM_Node_Internal_HandleFlowControlFrameResponse(frframe *respFrFrame, byte
  * Function: DSM_Node_Internal_HandleSingleFrameResponse (CAN Overload)
  * ==========================================================
  * Internal routing function for flow control frame response processing.
- * Delegates to protocol-specific handler (CAN or FlexRay).
+ * Delegates to protocol-specific handler (CAN).
  * Flow control frames are sent by the receiver to manage sender transmission rates.
  * 
  * Parameters:
@@ -326,81 +326,4 @@ int DSM_Node_Internal_ProcessSendRequest(byte dsmReqBuffer[])
     DSM_EnvGetRequestBuffer(dsmReqBuffer);
     DSM_Node_Internal_SendRequest(dsmReqBuffer);
     return 1;
-}
-
-/**
- * Function: DSM_Node_Internal_ProcessResponseFrame (CAN Overload)
- * ===============================================================
- * Internal utility function that routes received response frames to appropriate handlers
- * based on ISO-TP frame type. Manages single-frame, multi-frame, and flow control responses.
- * 
- * Parameters:
- *   respMsg : Pointer to CAN message containing response frame
- *   response[] : Output buffer for accumulated response data
- *   frametype : ISO-TP frame type (SF, FF, CF, FC) determined by DSM_Node_GetResponseFrameType()
- * 
- * Frame Type Routing:
- *   - DSM_SingleFrame_en: Calls DSM_Node_Internal_HandleSingleFrameResponse()
- *                         Stores response to environment buffer immediately
- *   - DSM_FirstFrame_en: Calls DSM_Node_Internal_HandleFirstFrameResponse()
- *                        Initializes multi-frame reception state
- *   - DSM_ConsecutiveFrame_en: Calls DSM_Node_Internal_HandleConsecutiveFrameResponse()
- *                             Appends data and continues multi-frame assembly
- *   - DSM_FlowControlFrame_en: Calls DSM_Node_Internal_HandleFlowControlFrameResponse()
- *                             Processes flow control information from ECU
- * 
- * Multi-Frame Response Handling:
- *   Single-frame: Complete response received immediately, send flag cleared
- *   Multi-frame: Application must loop receiving CF frames until all data received
- * 
- * Note:
- *   - Internal utility function - not called directly by application code
- *   - Automatically clears send flag for single-frame responses
- */
-void DSM_Node_Internal_ProcessResponseFrame(message *respMsg, byte response[], DSM_FrameType_ten frametype)
-{
-    switch (frametype)
-    {
-        case DSM_SingleFrame_en:
-            // Handle single frame response
-            DSM_Node_Internal_HandleSingleFrameResponse(respMsg, response);
-            break;
-        case DSM_FirstFrame_en:
-            // Handle first frame response
-            DSM_Node_Internal_HandleFirstFrameResponse(respMsg, response);
-            break;
-        case DSM_ConsecutiveFrame_en:
-            // Handle consecutive frame response
-            DSM_Node_Internal_HandleConsecutiveFrameResponse(respMsg, response);
-            break;
-        case DSM_FlowControlFrame_en:
-            // Handle flow control frame
-            DSM_Node_Internal_HandleFlowControlFrameResponse(respMsg, response);
-            break;
-        default:
-            // Invalid frame type
-            break;
-    }
-}
-
-/**
- * Function: DSM_Node_Internal_ProcessResponseFrame (FlexRay Overload)
- * ==================================================================
- * Internal utility function for FlexRay protocol response frame processing.
- * Routes received response frames to appropriate handlers based on ISO-TP frame type.
- * Identical functionality to CAN overload - protocol handling transparent.
- * 
- * Parameters:
- *   respMsg : Pointer to FlexRay frame containing response
- *   response[] : Output buffer for accumulated response data
- *   frametype : ISO-TP frame type (SF, FF, CF, FC) determined by DSM_Node_GetResponseFrameType()
- * 
- * Note:
- *   - FlexRay protocol variant with identical ISO-TP frame type handling
- *   - Frame routing identical to CAN version
- *   - To be fully implemented in future FlexRay support enhancement
- */
-void DSM_Node_Internal_ProcessResponseFrame(frframe *respMsg, byte response[], DSM_FrameType_ten frametype)
-{
-    // To be implemented for FlexRay frames later
 }

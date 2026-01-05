@@ -16,13 +16,13 @@ Maintest()
 	// Initialize DSM (once in setup)
 
 	// Send command (simple, UI-friendly)
-	bytesSent = CoreTest_DSM_SendCmd("22 d0 f1", cmdBuffer);  // ReadDID (D0F1)
+	bytesSent = CoreTest_DSM_SendCmd("22 d0 f1");  // ReadDID (D0F1)
 	write("Sent %d bytes for ReadDID D0F1", bytesSent);
 
-	bytesSent = CoreTest_DSM_SendCmd("10 01", cmdBuffer);      // DiagnosticSessionControl
+	bytesSent = CoreTest_DSM_SendCmd("10 01");      // DiagnosticSessionControl
 	write("Sent %d bytes for DiagnosticSessionControl", bytesSent);
 
-	bytesSent = CoreTest_DSM_SendCmd("3e", cmdBuffer);         // TesterPresent
+	bytesSent = CoreTest_DSM_SendCmd("3e");         // TesterPresent
 	write("Sent %d bytes for TesterPresent", bytesSent);
 
 	setTimer(responseTimer, 2000);  // Wait for response
