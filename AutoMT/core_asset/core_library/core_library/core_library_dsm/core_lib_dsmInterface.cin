@@ -616,3 +616,116 @@ DSM_SessionType_ten DSM_EnvGetSessionType(void)
 {
     return envDSM_GetSessionType();
 }
+
+// ==================== FLOW CONTROL FRAME STATE APIs ====================
+
+/**
+ * Function: DSM_EnvSetFlowControlStatus
+ * ====================================
+ * Sets the ISO-TP Flow Control Status from received FC frame.
+ * 
+ * Parameters:
+ *   status : Flow Control Status (0=CTS, 1=Wait, 2=Overflow)
+ *
+ * Returns:
+ *   void
+ *
+ * Usage:
+ *   Called by DSM_NODE_CAN_HandleFlowControlFrameResponse()
+ *   Stored for access by multi-frame transmission state machine
+ */
+void DSM_EnvSetFlowControlStatus(byte status)
+{
+    envDSM_SetFlowControlStatus(status);
+}
+
+/**
+ * Function: DSM_EnvGetFlowControlStatus
+ * ====================================
+ * Retrieves the ISO-TP Flow Control Status from environment variable.
+ * 
+ * Returns:
+ *   byte : Current Flow Control Status (0=CTS, 1=Wait, 2=Overflow)
+ *
+ * Usage:
+ *   Query current flow control status during transmission
+ *   Used by state machine to decide next action
+ */
+byte DSM_EnvGetFlowControlStatus(void)
+{
+    return envDSM_GetFlowControlStatus();
+}
+
+/**
+ * Function: DSM_EnvSetBlockSize
+ * =============================
+ * Sets the ISO-TP Block Size from received FC frame.
+ * 
+ * Parameters:
+ *   blockSize : Block Size (0=no limit, 1-255=max CF per block)
+ *
+ * Returns:
+ *   void
+ *
+ * Usage:
+ *   Called by DSM_NODE_CAN_HandleFlowControlFrameResponse()
+ *   Stored for multi-frame transmission throttling control
+ */
+void DSM_EnvSetBlockSize(byte blockSize)
+{
+    envDSM_SetBlockSize(blockSize);
+}
+
+/**
+ * Function: DSM_EnvGetBlockSize
+ * =============================
+ * Retrieves the ISO-TP Block Size from environment variable.
+ * 
+ * Returns:
+ *   byte : Current Block Size (0=no limit, 1-255=max CF per block)
+ *
+ * Usage:
+ *   Query block size to determine CF pacing
+ *   Used to know when to pause and request next FC
+ */
+byte DSM_EnvGetBlockSize(void)
+{
+    return envDSM_GetBlockSize();
+}
+
+/**
+ * Function: DSM_EnvSetSeparationTime
+ * ==================================
+ * Sets the ISO-TP Separation Time from received FC frame.
+ * 
+ * Parameters:
+ *   separationTime : Separation Time (0=no delay, 1-127=milliseconds)
+ *
+ * Returns:
+ *   void
+ *
+ * Usage:
+ *   Called by DSM_NODE_CAN_HandleFlowControlFrameResponse()
+ *   Stored for inter-frame timing control during transmission
+ */
+void DSM_EnvSetSeparationTime(byte separationTime)
+{
+    envDSM_SetSeparationTime(separationTime);
+}
+
+/**
+ * Function: DSM_EnvGetSeparationTime
+ * ==================================
+ * Retrieves the ISO-TP Separation Time from environment variable.
+ * 
+ * Returns:
+ *   byte : Current Separation Time (0=no delay, 1-127=milliseconds)
+ *
+ * Usage:
+ *   Query separation time for inter-frame delay implementation
+ *   Used to delay CF transmission if receiver needs processing time
+ */
+byte DSM_EnvGetSeparationTime(void)
+{
+    return envDSM_GetSeparationTime();
+}

@@ -1090,3 +1090,206 @@ DSM_SessionType_ten envDSM_GetSessionType()
 {
     return (DSM_SessionType_ten)getValue(Env_DSMSessionType_u8);
 }
+
+// ==================== Flow Control Frame State Management ====================
+
+/**
+ * Function: envDSM_SetFlowControlStatus
+ * ====================================
+ * Sets the ISO-TP Flow Control Status from received FC frame.
+ * Persists the flow control status byte for multi-frame transmission control.
+ * 
+ * Parameters:
+ *   status : Flow Control Status (from FC frame byte 0, lower 4 bits)
+ *            0 = ContinueToSend (CTS): Receiver ready to accept more CF
+ *            1 = Wait: Receiver busy, sender must wait and retry
+ *            2 = Overflow (FS_OVFLW): Receiver buffer overflow, abort transmission
+ *
+ * Returns:
+ *   void
+ * 
+ * Usage:
+ *   Called by DSM_NODE_CAN_HandleFlowControlFrameResponse() after receiving FC
+ *   Stored in environment for access by multi-frame transmission state machine
+ * 
+ * Example:
+ *   // FC frame received: [0x30, 0x00, 0x00]
+ *   envDSM_SetFlowControlStatus(0);  // ContinueToSend
+ *
+ * Note:
+ *   Only the lower 4 bits of FC frame byte 0 contain the status
+ *   Extracted with: status = FCframe.byte(0) & 0x0F
+ *   Enables sender to wait or abort based on receiver status
+ */
+void envDSM_SetFlowControlStatus(byte status)
+{
+    putValue(Env_DSMFlowControlStatus_u8, status);
+}
+
+/**
+ * Function: envDSM_GetFlowControlStatus
+ * ====================================
+ * Retrieves the ISO-TP Flow Control Status from environment variable.
+ * Returns the value set by envDSM_SetFlowControlStatus().
+ * 
+ * Returns:
+ *   byte : Flow Control Status (0=CTS, 1=Wait, 2=Overflow)
+ *          0 if no FC frame has been received
+ * 
+ * Usage:
+ *   Query current flow control status during multi-frame transmission
+ *   Used by transmission state machine to decide next action:
+ *   - 0 (CTS): Continue sending consecutive frames
+ *   - 1 (Wait): Hold and retry transmission later
+ *   - 2 (Overflow): Abort current transmission
+ * 
+ * Example:
+ *   byte fcStatus = envDSM_GetFlowControlStatus();
+ *   if (fcStatus == 0) {
+ *       // Receiver ready - send next CF
+ *   } else if (fcStatus == 1) {
+ *       // Receiver busy - wait and retry
+ *   }
+ *
+ * Note:
+ *   Returns 0 by default (ContinueToSend is most permissive)
+ *   Only relevant during multi-frame transmission (not reception)
+ */
+byte envDSM_GetFlowControlStatus()
+{
+    return (byte)getValue(Env_DSMFlowControlStatus_u8);
+}
+
+/**
+ * Function: envDSM_SetBlockSize
+ * =============================
+ * Sets the ISO-TP Block Size from received FC frame.
+ * Persists the block size value for multi-frame transmission throttling.
+ * 
+ * Parameters:
+ *   blockSize : Block Size (from FC frame byte 1)
+ *               0 = No limit (send all remaining CF without pausing)
+ *               1-255 = Maximum number of CF frames before next FC required
+ *
+ * Returns:
+ *   void
+ * 
+ * Usage:
+ *   Called by DSM_NODE_CAN_HandleFlowControlFrameResponse() after receiving FC
+ *   Stored in environment for multi-frame transmission pacing control
+ * 
+ * Example:
+ *   // FC frame received: [0x30, 0x05, 0x00]
+ *   envDSM_SetBlockSize(5);  // Send maximum 5 CF frames before next FC
+ *
+ * Note:
+ *   Block size 0 means send all remaining frames consecutively
+ *   Block size N means pause after N CF frames and wait for next FC
+ *   Enables receiver to manage buffer capacity during multi-frame reception
+ */
+void envDSM_SetBlockSize(byte blockSize)
+{
+    putValue(Env_DSMBlockSize_u8, blockSize);
+}
+
+/**
+ * Function: envDSM_GetBlockSize
+ * =============================
+ * Retrieves the ISO-TP Block Size from environment variable.
+ * Returns the value set by envDSM_SetBlockSize().
+ * 
+ * Returns:
+ *   byte : Block Size (0=no limit, 1-255=max CF per block)
+ *          0 if no FC frame has been received
+ * 
+ * Usage:
+ *   Query block size during multi-frame transmission
+ *   Used to determine when to pause and request next FC:
+ *   - If BlockSize=0: Send all remaining CF without pausing
+ *   - If BlockSize=N: Count CF sent; pause after every N frames
+ * 
+ * Example:
+ *   byte blockSize = envDSM_GetBlockSize();
+ *   if (blockSize == 0) {
+ *       // Send all remaining consecutive frames
+ *   } else if (cfFrameCount >= blockSize) {
+ *       // Pause - need new flow control
+ *   }
+ *
+ * Note:
+ *   0 means unlimited consecutive frames (no blocking)
+ *   Common practice: BlockSize=0 for most ECUs (full pipelining)
+ *   Some ECUs use BlockSize=N for buffer protection
+ */
+byte envDSM_GetBlockSize()
+{
+    return (byte)getValue(Env_DSMBlockSize_u8);
+}
+
+/**
+ * Function: envDSM_SetSeparationTime
+ * ==================================
+ * Sets the ISO-TP Separation Time from received FC frame.
+ * Persists the minimum inter-frame delay for multi-frame transmission pacing.
+ * 
+ * Parameters:
+ *   separationTime : Separation Time (from FC frame byte 2)
+ *                    0 = No delay between consecutive frames
+ *                    1-127 = Minimum milliseconds between CF frames
+ *                    128-255 = Reserved for future use
+ *
+ * Returns:
+ *   void
+ * 
+ * Usage:
+ *   Called by DSM_NODE_CAN_HandleFlowControlFrameResponse() after receiving FC
+ *   Stored in environment for inter-frame timing control
+ * 
+ * Example:
+ *   // FC frame received: [0x30, 0x00, 0x05]
+ *   envDSM_SetSeparationTime(5);  // Minimum 5ms delay between CF frames
+ *
+ * Note:
+ *   ISO-TP specifies:
+ *   - 0x00-0x7F: Delay in milliseconds
+ *   - 0x80-0xF0: Reserved
+ *   - 0xF1-0xFF: Reserved
+ *   Enables receiver to control transmission rate based on internal processing
+ */
+void envDSM_SetSeparationTime(byte separationTime)
+{
+    putValue(Env_DSMSeparationTime_u8, separationTime);
+}
+
+/**
+ * Function: envDSM_GetSeparationTime
+ * ==================================
+ * Retrieves the ISO-TP Separation Time from environment variable.
+ * Returns the value set by envDSM_SetSeparationTime().
+ * 
+ * Returns:
+ *   byte : Separation Time (0=no delay, 1-127=milliseconds between CF)
+ *          0 if no FC frame has been received
+ * 
+ * Usage:
+ *   Query separation time during multi-frame transmission
+ *   Used to implement inter-frame delay:
+ *   - Wait SeparationTime milliseconds between sending each CF
+ *   - 0 means send frames as fast as possible
+ * 
+ * Example:
+ *   byte stmin = envDSM_GetSeparationTime();
+ *   if (stmin > 0) {
+ *       // Delay stmin milliseconds before sending next CF
+ *       wait(stmin);  // Wait in milliseconds
+ *   }
+ *
+ * Note:
+ *   Common practice: ST=0 for maximum throughput
+ *   Some slow ECUs require ST=5-10ms for processing time
+ *   Implementation should respect this timing for protocol compliance
+ */
+byte envDSM_GetSeparationTime()
+{
+    return (byte)getValue(Env_DSMSeparationTime_u8);
+}

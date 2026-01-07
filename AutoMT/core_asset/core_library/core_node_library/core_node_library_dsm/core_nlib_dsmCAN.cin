@@ -242,45 +242,6 @@ int DSM_NODE_CAN_ReceiveFrame(byte responseBuffer[], int maxLen, message *respMs
     return 0;  // Timeout
 }
 
-// ==================== CAN Protocol Initialization ====================
-
-/**
- * Function: DSM_NODE_CAN_Initialize
- * =================================
- * Initializes CAN-specific DSM configuration and environment variables.
- * Called during DSM_Initialize_Env() when protocol type is CAN (0).
- * 
- * Initializes:
- *   - CAN request ID (physical addressing: 0x6E0)
- *   - CAN response ID (response address: 0x51C)
- *   - CAN-specific timeout for diagnostic responses
- *   - Protocol-specific logging
- * 
- * Returns:
- *   void
- * 
- * Note:
- *   Sets default CAN diagnostic addresses per ISO 15765-2 standard.
- *   Customer can override via environment variables in CANoe.
- */
-void DSM_NODE_CAN_Initialize()
-{
-    Write("CAN_DSM_Initialize: Initializing CAN-specific DSM environment");
-    
-    // Set CAN-specific parameters
-    envDSM_SetRequestCANID(DEFAULT_PHYSICAL_ADDRESSING_REQ_ID);    // 0x6E0 - Diagnostic request ID
-    envDSM_SetResponseCANID(DEFAULT_PHYSICAL_ADDRESSING_RSP_ID);   // 0x51C - Diagnostic response ID
-    
-    // Set timeout for CAN diagnostic communication
-    envDSM_SetTimeoutMs(DSM_REQUEST_TIMEOUT_MS);
-    
-    // Log CAN initialization details
-    Write("  - Request CAN ID: 0x%X (physical addressing)", envDSM_GetRequestCANID());
-    Write("  - Response CAN ID: 0x%X (response address)", envDSM_GetResponseCANID());
-    Write("  - Timeout: %d ms", envDSM_GetTimeoutMs());
-    Write("CAN_DSM_Initialize: Complete");
-}
-
 // ==================== ISO-TP Response Frame Handlers ====================
 
 /**
@@ -315,9 +276,12 @@ void DSM_NODE_CAN_HandleSingleFrameResponse(message *respMsg, byte response[])
     // Extract data length from PCI byte
     dataLen = respMsg.byte(0) & 0x0F;
 
-    // Copy response data (skip PCI byte)
+    // Store PCI byte at response[0] (allows caller to extract length)
+    response[0] = respMsg.byte(0);
+
+    // Copy response data to response[1-7], preserving response[0] as PCI
     for (i = 0; i < dataLen; i++) {
-        response[i] = respMsg.byte(i + 1);
+        response[i + 1] = respMsg.byte(i + 1);
     }
 }
 
@@ -349,9 +313,12 @@ void DSM_NODE_CAN_HandleSingleFrameResponse(frframe *respFrFrame, byte response[
     // Extract data length from PCI byte
     dataLen = respFrFrame.data[0] & 0x0F;
 
-    // Copy response data (skip PCI byte)
+    // Store PCI byte at response[0] (allows caller to extract length)
+    response[0] = respFrFrame.data[0];
+
+    // Copy response data to response[1-7], preserving response[0] as PCI
     for (i = 0; i < dataLen; i++) {
-        response[i] = respFrFrame.data[i + 1];
+        response[i + 1] = respFrFrame.data[i + 1];
     }
 }
 
@@ -478,7 +445,7 @@ void DSM_NODE_CAN_HandleConsecutiveFrameResponse(message *respMsg, byte response
     }
     
     // Update multi-frame state
-    diagResponseCopied[0] += bytesToCopy;  // Update bytes received
+    diagResponseCopied[0] += bytesToCopy;  // Update bytes received so far
     diagNextSeqNum[0] = (diagNextSeqNum[0] + 1) & 0x0F;  // Increment & wrap sequence
 }
 

@@ -186,6 +186,16 @@ on timer CyclicTimer
         case DSM_StateWaitingForFlowControl_en:
             // Waiting for flow control to send more frames
             // Check timeout
+            if (glbTimeoutFlag == 1) {
+                // Timeout waiting for flow control frame
+                Write("Flow control frame timeout");
+                DSM_Node_SetGeneralState(DSM_StateIdle_en);
+                glbTimeoutFlag = 0;  // Clear timeout flag
+            } else if (DSM_Node_GetResponsesCopied() > 0) {
+                // Flow control frame received - process it
+                Write("Flow control frame received - processing");
+                DSM_Node_SetGeneralState(DSM_StateSendingConsecutiveFrame_en);
+            }
             break;
             
         case DSM_StateWaitingForConsecutiveFrame_en:

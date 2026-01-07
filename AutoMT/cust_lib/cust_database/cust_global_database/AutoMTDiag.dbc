@@ -74,6 +74,12 @@ EV_ Env_DSMGeneralState_u8: 0 [0|10] "" 0 17 DUMMY_NODE_VECTOR0 Vector__XXX;
 
 EV_ Env_DSMSessionType_u8: 0 [0|4] "" 0 18 DUMMY_NODE_VECTOR0 Vector__XXX;
 
+EV_ Env_DSMFlowControlStatus_u8: 0 [0|2] "" 0 19 DUMMY_NODE_VECTOR0 Vector__XXX;
+
+EV_ Env_DSMBlockSize_u8: 0 [0|255] "" 0 20 DUMMY_NODE_VECTOR0 Vector__XXX;
+
+EV_ Env_DSMSeparationTime_u8: 0 [0|255] "" 0 21 DUMMY_NODE_VECTOR0 Vector__XXX;
+
 ENVVAR_DATA_ Env_RequestDiagBuffer_au8: 512;
 ENVVAR_DATA_ Env_ResponseDiagBuffer_au8: 5000;
 
@@ -100,3 +106,8 @@ CM_ EV_ Env_DSMFirstFrameDataBytes_u32 "Number of data bytes extracted from ISO-
 CM_ EV_ Env_DSMGeneralState_u8 "Current DSM general state (DSM_GeneralState_ten enum: 0=Idle, 1=SendingSingleFrame, ..., 9=ReceivingComplete)";
 
 CM_ EV_ Env_DSMSessionType_u8 "Current DSM session type (DSM_SessionType_ten enum: 0=Default, 1=Programming, 2=Extended, 3=Safety, 4=Max)";
+CM_ EV_ Env_DSMFlowControlStatus_u8 "ISO-TP Flow Control Status from FC frame byte 0 (0=ContinueToSend, 1=Wait, 2=Overflow)";
+
+CM_ EV_ Env_DSMBlockSize_u8 "ISO-TP Block Size from FC frame byte 1 (0=no limit, 1-255=max CF frames before next FC)";
+
+CM_ EV_ Env_DSMSeparationTime_u8 "ISO-TP Separation Time from FC frame byte 2 (0=no delay, 1-127=milliseconds between CF frames)";
