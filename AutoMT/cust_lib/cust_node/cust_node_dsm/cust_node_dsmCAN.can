@@ -200,9 +200,9 @@ on timer CyclicTimer
             } else if (DSM_Node_GetResponseLength() > 0) {
                 // First frame received - must send flow control before receiving consecutive frames
                 Write("First frame received - Total response: %d bytes", DSM_Node_GetResponseLength());
-                DSM_Node_SetGeneralState(DSM_StateSendingFlowControlFrame_en);
-                DSM_Node_GetEnvRespBuffer(dsmRspBuffer, DSM_Node_GetResponsesCopied());
+                DSM_Node_GetEnvRespBuffer(dsmRspBuffer, DSM_Node_GetResponsesCopied());  // Get FF data first (6 bytes)
                 DSM_EnvSetResponsesCopied(0);  // Clear for FC detection in next state
+                DSM_Node_SetGeneralState(DSM_StateSendingFlowControlFrame_en);
             }
             break;
 
