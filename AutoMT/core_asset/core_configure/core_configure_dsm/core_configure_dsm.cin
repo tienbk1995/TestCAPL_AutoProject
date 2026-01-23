@@ -76,6 +76,13 @@ enum DSM_SessionType_ten
     DSM_SessionType_Max_en
 };
 
+enum DSM_FlowStatus_ten
+{
+    CONTINUE_TO_SEND = 0,
+    WAIT = 1,
+    OVERFLOW = 2
+};
+
 
 
 /**

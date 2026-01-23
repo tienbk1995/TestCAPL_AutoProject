@@ -400,6 +400,49 @@ dword DSM_EnvGetResponseLength(void)
 }
 
 /**
+ * Function: DSM_EnvSetRequestLength
+ * =================================
+ * Sets the request data length for transmission.
+ * Tracks how many bytes are in the request to send (without PCI).
+ * 
+ * Parameters:
+ *   requestLength : Request data length in bytes
+ *                   Range: 1-4095 bytes (ISO-TP limit)
+ * 
+ * Returns:
+ *   void
+ * 
+ * Usage:
+ *   Called by DSM_Node_Internal_PreSendRequest()
+ *   Stored for use during frame transmission (SF vs FF decision)
+ * 
+ * Note:
+ *   Used to determine if request is single-frame (<=7) or multi-frame (>7)
+ */
+void DSM_EnvSetRequestLength(dword requestLength)
+{
+    envDSM_SetRequestLength(requestLength);
+}
+
+/**
+ * Function: DSM_EnvGetRequestLength
+ * =================================
+ * Retrieves the request data length from environment.
+ * Returns the value set by DSM_EnvSetRequestLength().
+ * 
+ * Returns:
+ *   dword : Request data length in bytes
+ * 
+ * Usage:
+ *   Used by transmission functions to get current request size
+ *   Used to determine frame type (SF if <=7, FF if >7)
+ */
+dword DSM_EnvGetRequestLength(void)
+{
+    return envDSM_GetRequestLength();
+}
+
+/**
  * Function: DSM_EnvSetResponsesCopied
  * ===================================
  * Sets the number of response bytes received/copied so far.
@@ -634,7 +677,7 @@ DSM_SessionType_ten DSM_EnvGetSessionType(void)
  *   Called by DSM_NODE_CAN_HandleFlowControlFrameResponse()
  *   Stored for access by multi-frame transmission state machine
  */
-void DSM_EnvSetFlowControlStatus(byte status)
+void DSM_EnvSetFlowControlStatus(DSM_FlowStatus_ten status)
 {
     envDSM_SetFlowControlStatus(status);
 }

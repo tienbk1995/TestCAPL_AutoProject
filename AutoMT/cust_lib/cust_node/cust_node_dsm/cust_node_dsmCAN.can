@@ -67,10 +67,11 @@ includes
 variables
 {
 	/* Define global variable */
-	msTimer InitTimer;
 	msTimer CyclicTimer;
 	msTimer DsmTimeoutTimer;        // Timer for DSM response timeout
 	byte glbTimeoutFlag = 0;
+	byte glbFrameTransmitting = 0; // Guard flag: any frame transmission in-flight (prevents re-entry during CAN transmission)
+	byte glbFlowControlReceived = 0; // Flag: FC frame received (set by message handler, cleared on transition)
 	byte dsmReqBuffer[512];        // Local DSM request buffer
 	byte dsmRspBuffer[5000];       // Local DSM response buffer
 	message msgDiagReqst;        // CAN message for diagnostic request
@@ -80,31 +81,31 @@ variables
 // Pre-start event for initialization
 on preStart
 {
-	// Initialize DSM protocol dependent environment
-	DSM_Node_EnvSetProtocolInfo(DSM_PROTOCOL_TYPE);
-	DSM_Node_SetMessageObjectsInfo(msgDiagReqst, msgDiagResp);
-	// Initialize DSM buffers and states
-	DSM_Node_InitialBufferSetup(dsmReqBuffer, dsmRspBuffer);
-	DSM_Node_InitializeAllStates();
+	// Complete DSM initialization with CAN message objects in single call
+	DSM_Node_InitializeSystem(dsmReqBuffer, dsmRspBuffer, DSM_PROTOCOL_CAN, 
+	                          msgDiagReqst, msgDiagResp);
+	// Initialize local control flags
+	glbFlowControlReceived = 0;
 	Write("DSM CAN Node preStart initialization complete");
 }
 
 // ==================== NODE START ====================
 on start
 {
-	// Start relevant timers
-	setTimer(InitTimer, 1000); // 1 second cyclic timer
-	setTimer(CyclicTimer, 10); // 10 millisecond cyclic timer
-	setTimer(DsmTimeoutTimer, DSM_Node_GetTimeoutMs()); // protocol-dependent timeout for DSM response
-	Write("DSM CAN Node started");
-}
-
-// ==================== INITIALIZATION ====================
-on timer InitTimer
-{
-	// setTimer(CyclicTimer, 1000); // 1 second cyclic timer
-	// Re-initialize DSM buffers
-	DSM_Node_InitialBufferSetup(dsmReqBuffer, dsmRspBuffer);
+	// Verify DSM initialization state
+	byte initialState = DSM_Node_GetGeneralState();
+	dword timeoutMs = DSM_Node_GetTimeoutMs();
+	
+	if (initialState != DSM_StateIdle_en)
+	{
+		Write("WARNING: DSM not in Idle state on start. Current state: %d. Resetting...", initialState);
+		DSM_Node_SetGeneralState(DSM_StateIdle_en);
+	}
+	
+	// Start timers for DSM operation (CyclicTimer drives the main state machine)
+	setTimer(CyclicTimer, 10); // 10 ms state machine cycle
+	setTimer(DsmTimeoutTimer, timeoutMs); // Protocol-dependent response timeout
+	Write("DSM CAN Node started - Timers: CyclicTimer=10ms, ResponseTimeout=%dms", timeoutMs);
 }
 
 // ==================== CYCLIC STATE MACHINE ====================
@@ -123,18 +124,51 @@ on timer CyclicTimer
             break;
             
         case DSM_StateSendingSingleFrame_en:
-            // Transition to waiting for response
-            DSM_Node_SetGeneralState(DSM_StateWaitingForSingleFrame_en);
+            // Send single-frame request - prevent re-entry during transmission
+            if (glbFrameTransmitting == 0)
+            {
+                glbFrameTransmitting = 1;  // Mark as transmitting
+                DSM_Node_SendSingleFrameRequest(msgDiagReqst);
+                DSM_Node_SetGeneralState(DSM_StateWaitingForSingleFrame_en);
+            }
             break;
             
         case DSM_StateSendingFirstFrame_en:
-            // First frame sent, waiting for flow control
-            DSM_Node_SetGeneralState(DSM_StateWaitingForFlowControl_en);
+            // Send first-frame request - prevent re-entry during transmission
+            if (glbFrameTransmitting == 0)
+            {
+                glbFrameTransmitting = 1;  // Mark as transmitting
+                DSM_Node_SendFirstFrameRequest(msgDiagReqst);
+                DSM_Node_SetGeneralState(DSM_StateWaitingForFlowControl_en);
+            }
             break;
             
         case DSM_StateSendingConsecutiveFrame_en:
-            // Consecutive frames being sent
-            // Check if all frames sent, then wait for response
+            // Send next consecutive frame
+            DSM_Node_SendConsecutiveFrameRequest(msgDiagReqst);
+            
+            // Check if all consecutive frames have been sent
+            if (DSM_Node_GetCFTransmitInProgress() == 0) {
+                // All CFs sent - now wait for response (can be SF or FF)
+                DSM_Node_SetGeneralState(DSM_StateWaitingForResponse_en);
+                glbFrameTransmitting = 0;  // Clear after all CFs sent
+            }
+            break;
+
+        case DSM_StateSendingFlowControlFrame_en:
+            // Send flow control frame to indicate readiness for consecutive frames
+            // Flow Control format: [0x30, BlockSize, SeparationTime, ...]
+            // 0x30 = Continue to send
+            // BlockSize = 0 (no block limit, send all remaining frames)
+            // SeparationTime = 0 (no delay between frames)
+            if (glbFrameTransmitting == 0)
+            {
+                glbFrameTransmitting = 1;  // Mark as transmitting
+                DSM_Node_SendFlowControlFrameRequest(msgDiagReqst);
+                Write("Flow control frame sent - waiting for consecutive frames");
+                DSM_Node_SetGeneralState(DSM_StateWaitingForConsecutiveFrame_en);
+                
+            }
             break;
             
         case DSM_StateWaitingForSingleFrame_en:
@@ -168,21 +202,10 @@ on timer CyclicTimer
                 Write("First frame received - Total response: %d bytes", DSM_Node_GetResponseLength());
                 DSM_Node_SetGeneralState(DSM_StateSendingFlowControlFrame_en);
                 DSM_Node_GetEnvRespBuffer(dsmRspBuffer, DSM_Node_GetResponsesCopied());
+                DSM_EnvSetResponsesCopied(0);  // Clear for FC detection in next state
             }
             break;
-			
-		case DSM_StateSendingFlowControlFrame_en:
-			// Send flow control frame to indicate readiness for consecutive frames
-			// Flow Control format: [0x30, BlockSize, SeparationTime, ...]
-			// 0x30 = Continue to send
-			// BlockSize = 0 (no block limit, send all remaining frames)
-			// SeparationTime = 0 (no delay between frames)
-			DSM_Node_SendControlFlow(); // Send flow control frame
-			Write("Flow control frame sent - waiting for consecutive frames");
-			// Transition to waiting for consecutive frames after FC sent
-			DSM_Node_SetGeneralState(DSM_StateWaitingForConsecutiveFrame_en);
-            break;
-            
+
         case DSM_StateWaitingForFlowControl_en:
             // Waiting for flow control to send more frames
             // Check timeout
@@ -191,10 +214,12 @@ on timer CyclicTimer
                 Write("Flow control frame timeout");
                 DSM_Node_SetGeneralState(DSM_StateIdle_en);
                 glbTimeoutFlag = 0;  // Clear timeout flag
-            } else if (DSM_Node_GetResponsesCopied() > 0) {
-                // Flow control frame received - process it
+                glbFlowControlReceived = 0;  // Clear FC flag
+            } else if (glbFlowControlReceived == 1) {
+                // Flow control frame received
                 Write("Flow control frame received - processing");
                 DSM_Node_SetGeneralState(DSM_StateSendingConsecutiveFrame_en);
+                glbFlowControlReceived = 0;  // Clear for next cycle
             }
             break;
             
@@ -216,15 +241,53 @@ on timer CyclicTimer
             }
             break;
             
+        case DSM_StateWaitingForResponse_en:
+            // Explicit response-wait state after sending all CFs
+            // Response can be either single-frame (complete) or first-frame (multi-frame)
+            // NOTE: ResponseLength set by FF handler only; SF handler sets both ResponseLength and ResponsesCopied equal
+            if (glbTimeoutFlag == 1) {
+                // Timeout waiting for response
+                Write("Response timeout - no response received after sending all consecutive frames");
+                DSM_Node_SetGeneralState(DSM_StateIdle_en);
+                glbTimeoutFlag = 0;  // Clear timeout flag
+            } else if (DSM_Node_GetResponseLength() > 0 && DSM_Node_GetResponsesCopied() < DSM_Node_GetResponseLength()) {
+                // First-frame response detected: ResponseLength > ResponsesCopied indicates FF (multi-frame)
+                Write("First-frame response received - Total response: %d bytes, currently have %d bytes", 
+                      DSM_Node_GetResponseLength(), DSM_Node_GetResponsesCopied());
+                DSM_EnvSetResponsesCopied(0);  // Clear for FC detection in next state
+                DSM_Node_SetGeneralState(DSM_StateSendingFlowControlFrame_en);
+                DSM_Node_GetEnvRespBuffer(dsmRspBuffer, DSM_Node_GetResponsesCopied());
+            } else if (DSM_Node_GetResponsesCopied() > 0 && DSM_Node_GetResponseLength() == DSM_Node_GetResponsesCopied()) {
+                // Single-frame response detected: ResponseLength == ResponsesCopied indicates SF (complete)
+                Write("Single-frame response received - %d bytes (complete)", DSM_Node_GetResponsesCopied());
+                DSM_Node_SetGeneralState(DSM_StateReceivingComplete_en);
+                DSM_Node_GetEnvRespBuffer(dsmRspBuffer, DSM_Node_GetResponsesCopied());
+            }
+            break;
+            
         case DSM_StateReceivingComplete_en:
             // Response reception complete
             // Reset to idle after processing
             DSM_Node_SetGeneralState(DSM_StateIdle_en);
+            glbFrameTransmitting = 0;  // Clear after transition
+            DSM_Node_ClearResponseBuffer(); // Clear response buffer for next operation
+            break;
+
+        case DSM_StateTimeoutError_en:
+            // Handle timeout error state
+            // Log the error and reset to idle
+            Write("ERROR: DSM timeout error detected - resetting to idle");
+            DSM_Node_SetGeneralState(DSM_StateIdle_en);
+            glbTimeoutFlag = 0;  // Clear timeout flag
+            glbFrameTransmitting = 0;  // Clear after transition
             break;
             
         default:
             // Unknown state - reset to idle
+            Write("ERROR: Unknown DSM state %d - resetting to idle", currentState);
             DSM_Node_SetGeneralState(DSM_StateIdle_en);
+            glbTimeoutFlag = 0;  // Clear timeout flag
+            glbFrameTransmitting = 0;  // Clear after transition
             break;
     }
     
@@ -259,29 +322,77 @@ on message msgDiagResp
 {
 	byte responseData[5000];
 	int respLen;
+	DSM_FrameType_ten frameType;
 
 	Write("Diagnostic reception on Diagnostic Response message");
+	// Detect frame type before processing
+	frameType = DSM_Node_GetResponseFrameType(this);
+	
 	// Receive DSM response using CAN transport
 	DSM_Node_ProcessResponseFrame(this, responseData);
+	
+	// Signal FC reception to state machine
+	if (frameType == DSM_FlowControlFrame_en) {
+		glbFlowControlReceived = 1;
+	}
 }
 
 // ==================== USAGE EXAMPLE ====================
 // This example shows how to use the new simplified DSM API
 //
-// Step 1: Create request message
-//   message 0x6E0 msgRequest;
+// TO INITIATE A DIAGNOSTIC REQUEST FROM IDLE STATE:
+// ===================================================
+// The state machine is event-driven. To start a diagnostic request:
 //
-// Step 2: Populate request data (raw UDS data, without PCI)
-//   msgRequest.dlc = 3;           // Number of data bytes
-//   msgRequest.data[0] = 0x22;    // UDS service: ReadDataByIdentifier
-//   msgRequest.data[1] = 0xF1;    // Identifier MSB
-//   msgRequest.data[2] = 0x90;    // Identifier LSB
+// Option 1: Single-Frame Request (7 bytes or less of UDS data)
+//   1. Populate request data into a buffer (raw UDS, no PCI)
+//   2. Call: DSM_Node_EnvSetRequestLength(requestDataLength);
+//   3. Call: DSM_Node_EnvSetRequestBuffer(requestBuffer, requestDataLength);
+//   4. Call: DSM_Node_SetGeneralState(DSM_StateSendingSingleFrame_en);
+//   5. CyclicTimer will pick up the new state and send the SF
 //
-// Step 3: Send using simplified API
-//   DSM_Node_SendRequest(&msgRequest);
-//   
-// The DSM library will automatically:
-//   - Add ISO-TP PCI byte (0x03 for 3 bytes of data)
-//   - Format as single-frame: [0x03, 0x22, 0xF1, 0x90, 0x00, 0x00, 0x00, 0x00]
-//   - Decide single vs multi-frame based on DLC
-//   - Handle multi-frame transmission with flow control (future)
+// Option 2: Multi-Frame Request (more than 7 bytes of UDS data)
+//   1. Populate request data into a buffer (raw UDS, no PCI)
+//   2. Call: DSM_Node_EnvSetRequestLength(requestDataLength);
+//   3. Call: DSM_Node_EnvSetRequestBuffer(requestBuffer, requestDataLength);
+//   4. Call: DSM_Node_SetGeneralState(DSM_StateSendingFirstFrame_en);
+//   5. CyclicTimer will pick up the new state and send the FF
+//   6. Receiver sends FC, CyclicTimer transitions to SendingConsecutiveFrame_en
+//   7. Consecutive frames sent automatically until complete
+//
+// RESPONSE HANDLING:
+// ==================
+// When response arrives (on message msgDiagResp):
+//   - DSM_Node_ProcessResponseFrame() buffers the data
+//   - glbTimeoutFlag is cleared (valid data received)
+//   - Response accumulated in dsmRspBuffer
+//   - State machine transitions to ReceivingComplete_en when done
+//   - Response data available via: DSM_Node_GetEnvRespBuffer(dsmRspBuffer, length)
+//
+// EXAMPLE REQUEST SEQUENCE:
+// =========================
+// Step 1: Create and populate request
+//   byte requestData[10];
+//   requestData[0] = 0x22;    // UDS ReadDataByIdentifier
+//   requestData[1] = 0xF1;    // ID MSB
+//   requestData[2] = 0x90;    // ID LSB
+//   dword reqLen = 3;
+//
+// Step 2: Set up DSM for transmission
+//   DSM_Node_EnvSetRequestLength(reqLen);
+//   DSM_Node_EnvSetRequestBuffer(requestData, reqLen);
+//
+// Step 3: Trigger the state machine
+//   DSM_Node_SetGeneralState(DSM_StateSendingSingleFrame_en);
+//
+// Step 4: Wait for response (state machine handles everything)
+//   - Check DSM_Node_GetGeneralState() for StateReceivingComplete_en
+//   - Retrieve response: DSM_Node_GetEnvRespBuffer(dsmRspBuffer, DSM_Node_GetResponsesCopied())
+//
+// IMPORTANT NOTES:
+// ================
+// - The CyclicTimer (10ms) drives the entire state machine
+// - DsmTimeoutTimer monitors response timeout
+// - glbTimeoutFlag coordinates between timeout and state handlers
+// - All state transitions happen in CyclicTimer - do NOT set states elsewhere
+// - Always call DSM_Node_EnvSetRequestLength() before starting a request

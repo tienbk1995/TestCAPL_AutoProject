@@ -107,14 +107,24 @@ void DSM_Node_EnvSetProtocolInfo(byte DSM_PROTOCOL_TYPE)
     switch (DSM_PROTOCOL_TYPE)
     {
         case DSM_PROTOCOL_CAN:
-            DSM_EnvSetRequestCANID(DSM_CAN_PHYSICAL_ADDRESSING_REQ_ID);
-            DSM_EnvSetResponseCANID(DSM_CAN_PHYSICAL_ADDRESSING_RSP_ID);
-            DSM_EnvSetTimeoutMs(DSM_CAN_REQUEST_TIMEOUT_MS);
+        // Set CAN-specific environment variables
+            DSM_EnvSetRequestCANID(DEFAULT_PHYSICAL_ADDRESSING_REQ_ID);
+            DSM_EnvSetResponseCANID(DEFAULT_PHYSICAL_ADDRESSING_RSP_ID);
+            DSM_EnvSetTimeoutMs(DSM_REQUEST_TIMEOUT_MS);
+            // Initialize flow control parameters to safe defaults
+            DSM_EnvSetFlowControlStatus(CONTINUE_TO_SEND);  // Ready to receive/send
+            DSM_EnvSetBlockSize(0);                          // Unlimited consecutive frames
+            DSM_EnvSetSeparationTime(0);                     // No delay between frames
             break;
         case DSM_PROTOCOL_FLEXRAY:
-            DSM_EnvSetRequestCANID(DSM_FLEXRAY_PHYSICAL_ADDRESSING_REQ_ID);
-            DSM_EnvSetResponseCANID(DSM_FLEXRAY_PHYSICAL_ADDRESSING_RSP_ID);
-            DSM_EnvSetTimeoutMs(DSM_FLEXRAY_REQUEST_TIMEOUT_MS);
+        // Placeholder for FlexRay configuration, to be implemented
+            // DSM_EnvSetRequestCANID(DEFAULT_FLEXRAY_PHYSICAL_ADDRESSING_REQ_ID);
+            // DSM_EnvSetResponseCANID(DEFAULT_FLEXRAY_PHYSICAL_ADDRESSING_RSP_ID);
+            // DSM_EnvSetTimeoutMs(DEFAULT_FLEXRAY_REQUEST_TIMEOUT_MS);
+            // Initialize flow control parameters to safe defaults
+            // DSM_EnvSetFlowControlStatus(CONTINUE_TO_SEND);
+            // DSM_EnvSetBlockSize(0);
+            // DSM_EnvSetSeparationTime(0);
             break;
         default:
             Write("CustDSM_SetGeneralEnv: ERROR - Invalid DSM_PROTOCOL_TYPE %d", DSM_PROTOCOL_TYPE);
@@ -146,9 +156,9 @@ void DSM_Node_EnvSetProtocolInfo(byte DSM_PROTOCOL_TYPE)
  */
 void DSM_Node_SetMessageObjectsInfo(message *reqMsg, message *rspMsg)
 {
-    reqMsg.id = DSM_CAN_PHYSICAL_ADDRESSING_REQ_ID
+    reqMsg.id = DEFAULT_PHYSICAL_ADDRESSING_REQ_ID
     reqMsg.dlc = DSM_MAX_DIAGNOSTIC_DATA_LENGTH; // Standard CAN DLC for ISO-TP
-    rspMsg.id = DSM_CAN_PHYSICAL_ADDRESSING_RSP_ID;
+    rspMsg.id = DEFAULT_PHYSICAL_ADDRESSING_RSP_ID;
     rspMsg.dlc = DSM_MAX_DIAGNOSTIC_DATA_LENGTH; // Standard CAN
 }
 
@@ -217,10 +227,15 @@ void DSM_Node_SetMessageObjectsInfo(frframe *reqFrFrame, frframe *rspFrFrame)
  */
 void DSM_Node_InitialBufferSetup(byte dsmReqBuffer[], byte dsmRspBuffer[])
 {
+    // Clear local buffers
     DSM_ClearBuffer(dsmReqBuffer, elCount(dsmReqBuffer));
     DSM_ClearBuffer(dsmRspBuffer, elCount(dsmRspBuffer));
-    DSM_EnvSetRequestBuffer(dsmReqBuffer, elCount(dsmReqBuffer));
+    // Clear and register buffers with environment variables
+    DSM_EnvSetRequestBuffer(dsmReqBuffer);
     DSM_EnvSetResponseBuffer(dsmRspBuffer, elCount(dsmRspBuffer));
+    DSM_EnvSetResponseLength(0);
+    DSM_EnvSetRequestLength(0);
+    DSM_EnvSetResponsesCopied(0);
 }
 /**
  * Function: DSM_Node_InitializeGeneralState
@@ -265,6 +280,195 @@ void DSM_Node_InitializeSessionType(void)
 }
 
 /**
+ * Function: DSM_Node_InitializeSystem
+ * ===================================
+ * MASTER INITIALIZATION FUNCTION: Complete DSM system setup in correct sequence.
+ * Performs all initialization steps required for diagnostic communication.
+ * Call this ONCE during system startup instead of individual functions.
+ * 
+ * Parameters:
+ *   dsmReqBuffer[] : Request buffer array (256+ bytes recommended)
+ *   dsmRspBuffer[] : Response buffer array (256+ bytes recommended)
+ *   protocolType   : Protocol selection (DSM_PROTOCOL_CAN or DSM_PROTOCOL_FLEXRAY)
+ * 
+ * Returns:
+ *   void
+ *
+ * Initialization Sequence:
+ *   1. Initialize buffers and register with environment system
+ *   2. Configure protocol-specific parameters (CAN IDs, FlexRay slots, timeout)
+ *   3. Reset all DSM state variables to known safe values
+ *   4. Clear transmission flags to ensure clean start
+ *   5. Set flow control parameters to operational defaults
+ * 
+ * Initializes (in order):\n *   - Request buffer (register with environment)
+ *   - Response buffer (register with environment)
+ *   - Protocol type (CAN/FlexRay)
+ *   - CAN IDs or FlexRay slots (protocol-specific)
+ *   - Timeout values
+ *   - Flow control parameters (BS, ST, Status)
+ *   - General state (Idle)
+ *   - Session type (Default)
+ *   - Multi-frame state (sequence numbers, FF data bytes)
+ *   - Transmission flags (send flag, CF transmit flag)
+ *
+ * Usage Example:\n *   byte g_dsmReqBuf[256];
+ *   byte g_dsmRspBuf[256];
+ *   \n *   on preStart:
+ *   {
+ *       // One-time complete initialization
+ *       DSM_Node_InitializeSystem(g_dsmReqBuf, g_dsmRspBuf, DSM_PROTOCOL_CAN);
+ *   }
+ *
+ * IMPORTANT:\n *   - Call ONLY ONCE at system startup (on preStart)
+ *   - All buffers must be global or static (not stack variables)
+ *   - Do NOT call individual initialization functions after this
+ *   - For between-request cleanup, use DSM_Node_ClearResponseBuffer()
+ *   - For system reset (e.g., after timeout), call this function again
+ *
+ * Safety Guarantees:\n *   - All environment variables initialized to safe defaults
+ *   - No garbage values can corrupt multi-frame operations
+ *   - Transmission flags cleared to prevent stale triggers
+ *   - Buffer pointers registered with environment system for persistence
+ *   - Safe to send diagnostic requests after this function returns
+ */
+void DSM_Node_InitializeSystem(byte dsmReqBuffer[], byte dsmRspBuffer[], byte protocolType)
+{
+    // Step 1: Initialize buffers and register with environment
+    // ========================================================
+    DSM_Node_InitialBufferSetup(dsmReqBuffer, dsmRspBuffer);
+    
+    // Step 2: Configure protocol-specific parameters
+    // ===============================================
+    DSM_Node_EnvSetProtocolInfo(protocolType);
+    
+    // Step 3: Reset all DSM state variables to known safe values
+    // ===========================================================
+    DSM_Node_InitializeAllStates();
+    
+    // System initialization complete - ready for diagnostic communication
+}
+
+/**
+ * Function: DSM_Node_InitializeSystem (CAN Overload)
+ * ==================================================
+ * MASTER INITIALIZATION FUNCTION WITH CAN MESSAGE OBJECTS.
+ * Complete DSM system setup + CAN message object configuration in one call.
+ * This is the recommended function for CAN-based diagnostic nodes.
+ * 
+ * Parameters:
+ *   dsmReqBuffer[] : Request buffer array (256+ bytes recommended)
+ *   dsmRspBuffer[] : Response buffer array (256+ bytes recommended)
+ *   protocolType   : Protocol selection (DSM_PROTOCOL_CAN)
+ *   reqMsg         : Pointer to request CAN message object to configure
+ *   rspMsg         : Pointer to response CAN message object to configure
+ * 
+ * Returns:
+ *   void
+ *
+ * Operations (in sequence):\n *   1. Initialize buffers and register with environment
+ *   2. Configure protocol-specific parameters (CAN IDs, timeout, flow control)
+ *   3. Configure CAN message objects (IDs, DLC)
+ *   4. Reset all DSM state variables to known safe values
+ *   5. Clear transmission flags
+ *
+ * Usage Example (RECOMMENDED):\n *   byte g_dsmReqBuf[256];
+ *   byte g_dsmRspBuf[256];
+ *   message msgReq;
+ *   message msgResp;
+ *   \n *   on preStart:
+ *   {
+ *       // Single function call - everything initialized
+ *       DSM_Node_InitializeSystem(g_dsmReqBuf, g_dsmRspBuf, DSM_PROTOCOL_CAN, 
+ *                                 msgReq, msgResp);
+ *   }
+ *
+ * Message Object Configuration Applied:
+ *   Request Message:\n *     - ID: 0x6E0 (physical addressing)\n *     - DLC: 8 bytes\n *   Response Message:
+ *     - ID: 0x51C (physical addressing)\n *     - DLC: 8 bytes
+ */
+void DSM_Node_InitializeSystem(byte dsmReqBuffer[], byte dsmRspBuffer[], byte protocolType, 
+                               message *reqMsg, message *rspMsg)
+{
+    // Step 1: Initialize buffers and register with environment
+    // ========================================================
+    DSM_Node_InitialBufferSetup(dsmReqBuffer, dsmRspBuffer);
+    
+    // Step 2: Configure protocol-specific parameters
+    // ===============================================
+    DSM_Node_EnvSetProtocolInfo(protocolType);
+    
+    // Step 3: Configure CAN message objects
+    // =====================================
+    DSM_Node_SetMessageObjectsInfo(reqMsg, rspMsg);
+    
+    // Step 4: Reset all DSM state variables to known safe values
+    // ===========================================================
+    DSM_Node_InitializeAllStates();
+    
+    // System initialization complete - ready for diagnostic communication
+}
+
+/**
+ * Function: DSM_Node_InitializeSystem (FlexRay Overload)
+ * ====================================================
+ * MASTER INITIALIZATION FUNCTION WITH FLEXRAY FRAME OBJECTS.
+ * Complete DSM system setup + FlexRay frame object configuration in one call.
+ * This is the recommended function for FlexRay-based diagnostic nodes.
+ * 
+ * Parameters:
+ *   dsmReqBuffer[] : Request buffer array (256+ bytes recommended)
+ *   dsmRspBuffer[] : Response buffer array (256+ bytes recommended)
+ *   protocolType   : Protocol selection (DSM_PROTOCOL_FLEXRAY)
+ *   reqFrFrame     : Pointer to request FlexRay frame object to configure
+ *   rspFrFrame     : Pointer to response FlexRay frame object to configure
+ * 
+ * Returns:
+ *   void
+ *
+ * Operations (in sequence):\n *   1. Initialize buffers and register with environment
+ *   2. Configure protocol-specific parameters (FlexRay slots, timeout, flow control)
+ *   3. Configure FlexRay frame objects
+ *   4. Reset all DSM state variables to known safe values
+ *   5. Clear transmission flags
+ *
+ * Usage Example:\n *   byte g_dsmReqBuf[256];
+ *   byte g_dsmRspBuf[256];
+ *   frframe frReq;
+ *   frframe frResp;
+ *   \n *   on preStart:
+ *   {
+ *       // Single function call - everything initialized
+ *       DSM_Node_InitializeSystem(g_dsmReqBuf, g_dsmRspBuf, DSM_PROTOCOL_FLEXRAY, 
+ *                                 frReq, frResp);
+ *   }
+ *
+ * Status:\n *   Currently placeholder for future FlexRay implementation.
+ *   When implemented, will configure FlexRay slot assignments and timing.
+ */
+void DSM_Node_InitializeSystem(byte dsmReqBuffer[], byte dsmRspBuffer[], byte protocolType, 
+                               frframe *reqFrFrame, frframe *rspFrFrame)
+{
+    // Step 1: Initialize buffers and register with environment
+    // ========================================================
+    DSM_Node_InitialBufferSetup(dsmReqBuffer, dsmRspBuffer);
+    
+    // Step 2: Configure protocol-specific parameters
+    // ===============================================
+    DSM_Node_EnvSetProtocolInfo(protocolType);
+    
+    // Step 3: Configure FlexRay frame objects
+    // ======================================
+    DSM_Node_SetMessageObjectsInfo(reqFrFrame, rspFrFrame);
+    
+    // Step 4: Reset all DSM state variables to known safe values
+    // ===========================================================
+    DSM_Node_InitializeAllStates();
+    
+    // System initialization complete - ready for diagnostic communication
+}
+
+/**
  * Function: DSM_Node_InitializeAllStates
  * =================================
  * Initializes all DSM state variables to default values.
@@ -276,14 +480,17 @@ void DSM_Node_InitializeSessionType(void)
  * Initializes:
  *   - GeneralState to Idle
  *   - SessionType to Default
- *   - ResponseLength to 0 (multi-frame state)
- *   - ResponsesCopied to 0 (progress tracker)
  *   - NextSequenceNum to 0 (ISO-TP sequence)
  *   - FirstFrameDataBytes to 0 (FF payload tracking)
+ *   - Send flag to 0 (not pending)
+ *   - CF transmit in progress to 0 (not transmitting)
+ *
+ * Note: Flow control parameters (Status, BlockSize, SeparationTime)
+ *   are already initialized by DSM_Node_EnvSetProtocolInfo(), so NOT repeated here.
  *
  * Usage:
- *   Call during DSM initialization
- *   Call during system reset
+ *   Called automatically by DSM_Node_InitializeSystem()
+ *   Can be called manually for state reset during operation
  *   Call on major error conditions
  *   Call before starting new request/response cycle
  *
@@ -294,20 +501,20 @@ void DSM_Node_InitializeSessionType(void)
  *   Ensures environment variables are zeroed before first use
  *   Prevents garbage values from corrupting multi-frame accumulation
  *   Essential for reliable diagnostic communication
+ *   IMPORTANT: Only affects state variables, not buffers or protocol config
+ *   Use DSM_Node_InitializeSystem() for complete initialization
  */
 void DSM_Node_InitializeAllStates(void)
 {
-    DSM_Node_InitializeGeneralState();
-    DSM_Node_InitializeSessionType();
-    // Zero all multi-frame state variables
-    DSM_EnvSetResponseLength(0);
-    DSM_EnvSetResponsesCopied(0);
+    DSM_Node_InitializeGeneralState();       // Set to Idle
+    DSM_Node_InitializeSessionType();        // Set to Default
+    // Zero all consecutive frame state variables (multi-frame reception)
     DSM_EnvSetNextSequenceNum(0);
     DSM_EnvSetFirstFrameDataBytes(0);
-    // Zero all flow control state variables
-    DSM_EnvSetFlowControlStatus(0);
-    DSM_EnvSetBlockSize(0);
-    DSM_EnvSetSeparationTime(0);
+    // Reset transmission flags to clear state
+    DSM_EnvSetSendFlag(0);                   // No pending request
+    DSM_Node_SetCFTransmitInProgress(0);     // No CF transmission in progress
+    // Note: Flow control parameters already initialized by DSM_Node_EnvSetProtocolInfo()
 }
 
 /**
@@ -379,49 +586,57 @@ void DSM_Node_ClearResponseBuffer(void)
 // - Send flag management
 // - Request buffer management
 // ============================================================================
-
-/**
- * Function: DSM_Node_SendRequest
- * =========================
- * Sends a diagnostic request using the configured protocol (CAN or FlexRay).
- * Automatically selects the correct transport based on DSM_PROTOCOL_TYPE configuration.
- * Handles ISO-TP formatting (single-frame or multi-frame) automatically.
- * 
- * Parameters:
- *   requestData[]    : Array containing diagnostic request data with 0xFF terminator
- *                      (e.g., [0x22, 0xF1, 0x90, 0xFF] for UDS Read Service)
- * 
- * Returns:
- *   1 = Success
- *   0 = Failure
- * 
- * Protocol Selection:
- *   - Reads DSM_PROTOCOL_TYPE from configuration
- *   - 0 = CAN transport
- *   - 1 = FlexRay transport
- * 
- * Message/Frame Creation:
- *   - General layer extracts data length (0xFF is terminator)
- *   - Creates appropriate message or frframe object
- *   - Populates with request data
- *   - Routes to protocol-specific handler
- * 
- * ISO-TP Handling:
- *   - Single-Frame (SF): Used if data <= 7 bytes
- *   - First-Frame (FF) + Consecutive-Frames (CF): For larger requests
- * 
- * Example:
- *   byte request[] = {0x22, 0xF1, 0x90, 0xFF};  // UDS Read Service with terminator
- *   int result = DSM_Node_SendRequest(request);
- */
-int DSM_Node_SendRequest(byte requestData[])
+// ==================== SEND REQUEST APIs ====================
+void DSM_Node_SendRequest(byte cmdData[])
 {
-    // Delegate to general layer which handles message/frframe creation and routing
-    return DSM_Node_Internal_SendRequest(requestData);
+   // routing accordingly
+    DSM_Node_Internal_PreSendRequest(cmdData);
 }
 
+void DSM_Node_SendSingleFrameRequest(message *reqMsg)
+{
+   DSM_Node_Internal_SendSingleFrameRequest(reqMsg);
+}
 
+void DSM_Node_SendFirstFrameRequest(message *reqMsg)
+{
+    DSM_Node_Internal_SendFirstFrameRequest(reqMsg);
+}
 
+void DSM_Node_SendConsecutiveFrameRequest(message *reqMsg)
+{
+    DSM_Node_SetCFTransmitInProgress(1);
+    DSM_Node_Internal_SendConsecutiveFrameRequest(reqMsg);
+}
+
+void DSM_Node_SendFlowControlFrameRequest(message *reqMsg)
+{
+    DSM_Node_SetFlowControlStatus(CONTINUE_TO_SEND);
+    DSM_Node_SetBlockSize(0); // unlimited
+    DSM_Node_SetSeparationTime(100); // 100 ms
+    DSM_Node_Internal_SendFlowControlFrameRequest(reqMsg, CONTINUE_TO_SEND, 0, 100);
+}
+
+// FlexRay Overloads
+void DSM_Node_SendSingleFrameRequest(frframe *reqFrFrame)
+{
+    DSM_Node_Internal_SendSingleFrameRequest_Flexray(reqFrFrame);
+}
+
+void DSM_Node_SendFirstFrameRequest(frframe *reqFrFrame)
+{
+    DSM_Node_Internal_SendFirstFrameRequest_Flexray(reqFrFrame);
+}
+
+void DSM_Node_SendConsecutiveFrameRequest(frframe *reqFrFrame)
+{
+    DSM_Node_Internal_SendConsecutiveFrameRequest_Flexray(reqFrFrame);
+}
+
+void DSM_Node_SendFlowControlFrameRequest(frframe *reqFrFrame)
+{
+    DSM_Node_Internal_SendFlowControlFrameRequest_Flexray(reqFrFrame);
+}
 // SECTOR 3: RESPONSE APIs
 // ============================================================================
 // Functions for receiving and processing diagnostic responses.
@@ -1547,3 +1762,74 @@ word DSM_Node_GetTimeoutMs(void)
     return DSM_EnvGetTimeoutMs();
 }
 
+void DSM_Node_SetFlowControlStatus(DSM_FlowStatus_t status)
+{
+    DSM_EnvSetFlowControlStatus(status);
+}
+
+byte DSM_Node_GetFlowControlStatus(void)
+{
+    return DSM_EnvGetFlowControlStatus();
+}
+
+void DSM_Node_SetBlockSize(byte blockSize)
+{
+    DSM_EnvSetBlockSize(blockSize);
+}
+
+byte DSM_Node_GetBlockSize(void)
+{
+    return DSM_EnvGetBlockSize();
+}
+
+void DSM_Node_SetSeparationTime(byte separationTime)
+{
+    DSM_EnvSetSeparationTime(separationTime);
+}
+
+byte DSM_Node_GetSeparationTime(void)
+{
+    return DSM_EnvGetSeparationTime();
+}
+/**
+ * Function: DSM_Node_SetCFTransmitInProgress
+ * ===========================================
+ * Simple flag to indicate if consecutive frame transmission is in progress.
+ * Set to 1 when starting CF transmission, set to 0 when done or idle.
+ * 
+ * Parameters:
+ *   inProgress : 0 = CF transmission idle/complete
+ *                1 = CF transmission in progress
+ * 
+ * Returns:
+ *   void
+ * 
+ * Example:
+ *   // Start sending consecutive frames
+ *   envDSM_SetCFTransmitInProgress(1);
+ *   DSM_NODE_CAN_TransmitConsecutiveFrame(...);
+ *   // ...done sending CFs
+ *   envDSM_SetCFTransmitInProgress(0);
+ */
+void DSM_Node_SetCFTransmitInProgress(byte inProgress)
+{
+    envDSM_SetCFTransmitInProgress(inProgress);
+}
+
+/**
+ * Function: DSM_Node_GetCFTransmitInProgress
+ * ===========================================
+ * Get flag indicating if consecutive frame transmission is in progress.
+ * 
+ * Returns:
+ *   byte : 0 = CF transmission idle/complete, 1 = CF transmission in progress
+ * 
+ * Example:
+ *   if (DSM_Node_GetCFTransmitInProgress() == 0) {
+ *       // Not sending, can start new CF
+ *   }
+ */
+byte DSM_Node_GetCFTransmitInProgress(void)
+{
+    return envDSM_GetCFTransmitInProgress();
+}

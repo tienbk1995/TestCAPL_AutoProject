@@ -693,6 +693,60 @@ word envDSM_GetResponseSlot()
 // ==================== Multi-Frame Processing State Management ====================
 
 /**
+ * Function: envDSM_SetRequestLength
+ * =================================
+ * Sets the request data length for transmission.
+ * Tracks how many bytes are in the request to send (without PCI).
+ * 
+ * Parameters:
+ *   requestLength : Request data length in bytes
+ *                   Range: 1-4095 bytes (ISO-TP limit)
+ *
+ * Returns:
+ *   void
+ * 
+ * Usage:
+ *   Called by DSM_Node_Internal_PreSendRequest()
+ *   Stored for use during frame transmission (SF vs FF decision)
+ *   Used to determine if request is single-frame (<=7) or multi-frame (>7)
+ * 
+ * Note:
+ *   Environment variable allows state persistence across function calls
+ *   Value used to select transmission path (SF vs FF)
+ * 
+ * CAUTION: Internal function - DO NOT CALL DIRECTLY FROM NODE!
+ *   Use DSM_Node_Internal_PreSendRequest() instead.
+ */
+void envDSM_SetRequestLength(dword requestLength)
+{
+    putValue(Env_DSMRequestLength_u32, requestLength);
+}
+
+/**
+ * Function: envDSM_GetRequestLength
+ * =================================
+ * Retrieves the request data length from environment variable.
+ * Returns the value set by envDSM_SetRequestLength().
+ * 
+ * Returns:
+ *   dword : Request data length in bytes
+ *           Range: 1-4095 bytes
+ * 
+ * Usage:
+ *   Used by transmission functions to get current request size
+ *   Used to determine frame type (SF if <=7, FF if >7)
+ *   Helps calculate total frames needed for multi-frame transmission
+ * 
+ * Note:
+ *   Returns 0 if not yet set
+ *   Value used in SF vs FF decision logic
+ */
+dword envDSM_GetRequestLength()
+{
+    return getValue(Env_DSMRequestLength_u32);
+}
+
+/**
  * Function: envDSM_SetResponseLength
  * ==================================
  * Sets the total expected response length for both single-frame and multi-frame responses.
@@ -1121,7 +1175,7 @@ DSM_SessionType_ten envDSM_GetSessionType()
  *   Extracted with: status = FCframe.byte(0) & 0x0F
  *   Enables sender to wait or abort based on receiver status
  */
-void envDSM_SetFlowControlStatus(byte status)
+void envDSM_SetFlowControlStatus(DSM_FlowStatus_ten status)
 {
     putValue(Env_DSMFlowControlStatus_u8, status);
 }
@@ -1292,4 +1346,62 @@ void envDSM_SetSeparationTime(byte separationTime)
 byte envDSM_GetSeparationTime()
 {
     return (byte)getValue(Env_DSMSeparationTime_u8);
+}
+// ==================== Consecutive Frame Transmission Flag ====================
+
+/**
+ * Function: envDSM_SetCFTransmitInProgress
+ * =======================================
+ * Sets flag indicating whether a consecutive frame transmission is in progress.
+ * Simple flag: 0 = not sending, 1 = currently sending consecutive frames
+ * 
+ * Parameters:
+ *   inProgress : 0 = CF transmission idle/complete
+ *                1 = CF transmission in progress
+ * 
+ * Returns:
+ *   void
+ * 
+ * Usage:
+ *   Call in cyclic timer to indicate CF transmission state:
+ *   envDSM_SetCFTransmitInProgress(1);  // Start sending CFs
+ *   ... send consecutive frames ...
+ *   envDSM_SetCFTransmitInProgress(0);  // Done sending CFs
+ * 
+ * Example:
+ *   // Cyclic timer check
+ *   if (envDSM_GetCFTransmitInProgress() == 0) {
+ *       // Ready to send next CF, set flag
+ *       envDSM_SetCFTransmitInProgress(1);
+ *       // Send CF frame
+ *       DSM_NODE_CAN_TransmitConsecutiveFrame(...);
+ *   }
+ */
+void envDSM_SetCFTransmitInProgress(byte inProgress)
+{
+    putValue(Env_DSMCFTransmitInProgress_u8, inProgress);
+}
+
+/**
+ * Function: envDSM_GetCFTransmitInProgress
+ * =======================================
+ * Gets flag indicating whether consecutive frame transmission is in progress.
+ * 
+ * Returns:
+ *   byte : 0 = CF transmission idle/complete
+ *          1 = CF transmission currently in progress
+ * 
+ * Usage:
+ *   Check in cyclic timer to coordinate CF transmission:
+ *   - If 0: Can start sending next CF
+ *   - If 1: CF send already scheduled, wait for next cycle
+ * 
+ * Example:
+ *   if (envDSM_GetCFTransmitInProgress() == 0) {
+ *       // Not sending, safe to start
+ *   }
+ */
+byte envDSM_GetCFTransmitInProgress()
+{
+    return (byte)getValue(Env_DSMCFTransmitInProgress_u8);
 }

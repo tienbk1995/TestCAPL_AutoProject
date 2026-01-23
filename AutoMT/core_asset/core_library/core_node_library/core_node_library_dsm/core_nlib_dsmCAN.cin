@@ -43,7 +43,7 @@ includes
 // ==================== CAN-Specific Transmission Implementation ====================
 
 /**
- * Function: DSM_NODE_CAN_TransmitFrame
+ * Function: CAN_DSM_TransmitFirstFrame
  * ====================================
  * CAN-specific implementation for transmitting diagnostic frames.
  * Builds ISO-TP frames from request data and stores in environment buffer.
@@ -77,170 +77,75 @@ includes
  *   - Consecutive frames padded with 0xFF for unused bytes
  *   - Requires core_lib_env_dsm.cin for environment variable access
  */
-int DSM_NODE_CAN_TransmitFrame(message *reqMsg)
+void DSM_NODE_CAN_TransmitSingleFrame(message *reqMsg, byte data[], int len)
 {
-    byte frame[8];
-    int dataLen;
-    int frameLen;
     int i;
-    int bytesSent;
-    int bytesRemaining;
-    int frameSequence;
-    
-    // Get data length from message DLC
-    dataLen = reqMsg.dlc;
-    
-    // Validate data length
-    if (dataLen <= 0) {
-        return 0;  // Error: Invalid data length
+    // Set PCI byte: 0x0L (L = length, max 7 bytes for SF)
+    reqMsg.byte(0) = 0x00 | (len & 0x0F);
+    // Copy data starting from byte 1 (after PCI)
+    for (i = 0; i < len; i++)
+    {
+        reqMsg.byte(1 + i) = data[i];
     }
-    
-    // ==================== SINGLE FRAME ====================
-    if (dataLen <= 7) {
-        // Build ISO-TP Single Frame (SF)
-        // PCI: SINGLE_FRAME (0x0) | Length
-        frame[0] = (0x00 << 4) | (dataLen & 0x0F);
-        
-        // Copy diagnostic data to frame (skip PCI byte)
-        for (i = 0; i < dataLen; i++) {
-            frame[i + 1] = reqMsg.data[i];
-        }
-        
-        frameLen = dataLen + 1;  // Total frame length (PCI + data)
-        
-        // Pad remaining bytes with 0xFF
-        for (i = frameLen; i < 8; i++) {
-            frame[i] = 0xFF;
-        }
-        
-        // Store frame in environment buffer and transmit
-        envDSM_SetFrameLength(8);
-        envDSM_SetRequestBuffer(frame);
-        
-        // Set message and transmit
-        reqMsg.dlc = 8;
-        for (i = 0; i < 8; i++) {
-            reqMsg.data[i] = frame[i];
-        }
-        output(reqMsg);
-        
-        return 1;  // Success
+
+    // Fill remaining bytes with 0x00
+    for (i = len + 1; i < 8; i++)
+    {
+        reqMsg.byte(i) = 0x00;
     }
-    
-    // ==================== MULTI-FRAME TRANSMISSION ====================
-    
-    // Send First Frame (FF)
-    // PCI: FIRST_FRAME (0x1) | Length_High
-    frame[0] = (0x01 << 4) | ((dataLen >> 8) & 0x0F);
-    frame[1] = dataLen & 0xFF;
-    
-    // Copy first 6 bytes of data
-    bytesSent = 0;
-    for (i = 0; i < 6; i++) {
-        if (bytesSent < dataLen) {
-            frame[i + 2] = reqMsg.data[bytesSent];
-            bytesSent++;
-        }
-    }
-    
-    // Store FF in environment buffer and transmit
-    envDSM_SetFrameLength(8);
-    envDSM_SetRequestBuffer(frame);
-    
-    // Prepare and send First Frame
-    reqMsg.dlc = 8;
-    for (i = 0; i < 8; i++) {
-        reqMsg.data[i] = frame[i];
+
+    output(reqMsg); // Send the request
+}
+
+void DSM_NODE_CAN_TransmitFirstFrame(message *reqMsg, byte data[], int len)
+{
+    int i;
+    // PCI: 0x1 | (upper nibble of length)
+    reqMsg.byte(0) = 0x10 | ((len >> 8) & 0x0F);
+    // Lower byte of length
+    reqMsg.byte(1) = len & 0xFF;
+    // Copy first 6 bytes of data (ISO-TP FF: 6 bytes after PCI)
+    for (i = 0; i < 6; i++)
+    {
+        reqMsg.byte(2 + i) = data[i];
     }
     output(reqMsg);
-    
-    bytesRemaining = dataLen - bytesSent;
-    frameSequence = 0;
-    
-    // ==================== SEND CONSECUTIVE FRAMES ====================
-    
-    while (bytesRemaining > 0) {
-        frameSequence = (frameSequence + 1) & 0x0F;  // Increment with wrap-around
-        
-        // Build Consecutive Frame (CF)
-        // PCI: CONSECUTIVE_FRAME (0x2) | Sequence
-        frame[0] = (0x02 << 4) | (frameSequence & 0x0F);
-        
-        // Copy data bytes (up to 7 bytes per CF)
-        i = 0;
-        while (i < 7 && bytesRemaining > 0) {
-            frame[i + 1] = reqMsg.data[bytesSent];
-            bytesSent++;
-            bytesRemaining--;
-            i++;
-        }
-        
-        frameLen = i + 1;  // Frame length = PCI + data bytes
-        
-        // Pad remaining bytes with 0xFF
-        for (i = frameLen; i < 8; i++) {
-            frame[i] = 0xFF;
-        }
-        
-        // Store CF in environment buffer and transmit
-        envDSM_SetFrameLength(8);
-        envDSM_SetRequestBuffer(frame);
-        
-        // Prepare and send Consecutive Frame
-        reqMsg.dlc = 8;
-        for (i = 0; i < 8; i++) {
-            reqMsg.data[i] = frame[i];
-        }
-        output(reqMsg);
-    }
-    
-    return 1;  // Success
 }
 
-// ==================== CAN-Specific Reception Implementation ====================
-
-/**
- * Function: DSM_NODE_CAN_ReceiveFrame
- * ===================================
- * CAN-specific implementation for receiving diagnostic response frames.
- * Waits for message on the specified CAN message object.
- * 
- * Parameters:
- *   responseBuffer[] : Buffer to store received frame data
- *   maxLen           : Maximum buffer size
- *   respMsg          : Pointer to message object to receive on
- *   timeoutMs        : Timeout in milliseconds
- * 
- * Returns:
- *   > 0 = Success (frame length in bytes)
- *   0   = Timeout
- *   -1  = Error
- */
-int DSM_NODE_CAN_ReceiveFrame(byte responseBuffer[], int maxLen, message *respMsg, int timeoutMs)
+void DSM_NODE_CAN_TransmitConsecutiveFrame(message *reqMsg, byte data[], int dataOffset, int dataLen, byte seqNum)
 {
     int i;
-    int dataLen;
-    
-    // Wait for the message with timeout
-    if (TestWaitForMessage(respMsg, timeoutMs)) {
-        
-        dataLen = respMsg.dlc;
-        
-        // Validate length
-        if (dataLen > maxLen) {
-            return -1;  // Error: Message too large
-        }
-        
-        // Copy data from message to buffer
-        for (i = 0; i < dataLen; i++) {
-            responseBuffer[i] = respMsg.data[i];
-        }
-        
-        return dataLen;  // Success - return frame length
+    // PCI: 0x2 | (sequence number)
+    reqMsg.byte(0) = 0x20 | (seqNum & 0x0F);
+    // Copy up to 7 bytes of data
+    for(i = 0; i < dataLen; i++)
+    {
+        reqMsg.byte(1 + i) = data[dataOffset + i];
     }
-    
-    return 0;  // Timeout
+    // Fill remaining bytes with 0x00 if less than 7 bytes sent
+    for(i = dataLen; i < 7; i++)
+    {
+        reqMsg.byte(1 + i) = 0x00;
+    }
+    output(reqMsg);
 }
+
+void DSM_NODE_CAN_TransmitFlowControlFrame(message *reqMsg, DSM_FlowStatus_ten FlowStatus, int BlockSize, int STmin)
+{
+    int DLCPos;
+
+    reqMsg.byte(0) = (FlowStatus << 4) | 0x00; // Flow Status: Continue to send
+    reqMsg.byte(1) = BlockSize; // Block size: unlimited
+    reqMsg.byte(2) = STmin; // STmin: 100 ms
+    for (DLCPos = 3; DLCPos < 8; DLCPos++)
+    {
+        reqMsg.byte(DLCPos) = 0xAA;
+    }
+    output(reqMsg);
+}
+
+
+// ==================== CAN-Specific Reception Implementation ====================
 
 // ==================== ISO-TP Response Frame Handlers ====================
 

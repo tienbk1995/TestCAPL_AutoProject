@@ -9,21 +9,21 @@ includes
 }
 
 Maintest()
-{
-	byte cmdBuffer[512];
-	int bytesSent;
+{    
+    // Convert hex string to bytes manually
+    byte cmd1[] = {0x22, 0xD0, 0xF1};  // ReadDID
+    byte cmd2[] = {0x10, 0x01};        // DiagnosticSessionControl
+    byte cmd3[] = {0x3E};              // TesterPresent
 
 	// Initialize DSM (once in setup)
 
 	// Send command (simple, UI-friendly)
-	bytesSent = CoreTest_DSM_SendCmd("22 d0 f1");  // ReadDID (D0F1)
-	write("Sent %d bytes for ReadDID D0F1", bytesSent);
+	DSM_Node_SendRequest(cmd1);  // ReadDID (D0F1)
+	write("Sent ReadDID D0F1 command");
 
-	bytesSent = CoreTest_DSM_SendCmd("10 01");      // DiagnosticSessionControl
-	write("Sent %d bytes for DiagnosticSessionControl", bytesSent);
+	DSM_Node_SendRequest(cmd2);      // DiagnosticSessionControl
+	write("Sent DiagnosticSessionControl command");
 
-	bytesSent = CoreTest_DSM_SendCmd("3e");         // TesterPresent
-	write("Sent %d bytes for TesterPresent", bytesSent);
-
-	setTimer(responseTimer, 2000);  // Wait for response
+	DSM_Node_SendRequest(cmd3);         // TesterPresent
+	write("Sent TesterPresent command");
 }

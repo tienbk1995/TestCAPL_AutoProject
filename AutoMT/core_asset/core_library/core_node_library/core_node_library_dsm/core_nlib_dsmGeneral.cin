@@ -78,93 +78,6 @@ DSM_FrameType_ten DSM_Node_Internal_GetResponseFrameType(frframe *respFrFrame)
 
 
 // ==================== Message/Frame Creation and Protocol Routing ====================
-// ==================== ISO-TP Request Frame Handlers (Routing) ====================
-/**
- * Function: DSM_Node_SendRequest_Internal
- * ==================================
- * Internal routing function that extracts request length from data array,
- * creates appropriate message or frframe object based on DSM_PROTOCOL_TYPE 
- * configuration, and routes to the correct protocol handler.
- * 
- * Parameters:
- *   requestData[]    : Array containing diagnostic request data with 0xFF terminator
- *                      Length is automatically extracted by scanning for 0xFF
- * 
- * Returns:
- *   1 = Success
- *   0 = Failure
- * 
- * Length Extraction:
- *   - Scans requestData[] until 0xFF terminator is found
- *   - Extracted length does NOT include the 0xFF terminator
- *   - If no 0xFF found within reasonable limit, returns error
- * 
- * Protocol Handling:
- *   - Checks DSM_PROTOCOL_TYPE configuration variable
- *   - DSM_PROTOCOL_TYPE == 0: CAN transport
- *     • Creates message object with configured request ID (DIAG_REQUEST_ID)
- *     • Populates message.data[] with requestData[]
- *     • Calls CAN_DSM_TransmitFrame()
- *   - DSM_PROTOCOL_TYPE == 1: FlexRay transport
- *     • Creates frframe object with configured request ID
- *     • Populates frame payload with requestData[]
- *     • Calls FLEX_DSM_TransmitFrame()
- */
-int DSM_Node_Internal_SendRequest(byte requestData[])
-{
-    int i;
-    int requestLen;
-    
-    // Extract request length by finding 0xFF terminator
-    requestLen = 0;
-    for (i = 0; i < 256; i++) {
-        if (requestData[i] == 0xFF) {
-            requestLen = i;
-            break;
-        }
-    }
-    
-    // Validate extracted length
-    if (requestLen <= 0) {
-        return 0;  // Error: Empty request or terminator not found
-    }
-    
-    // Protocol selection based on configuration
-    if (DSM_PROTOCOL_TYPE == 0) {
-        // ==================== CAN PROTOCOL ====================
-        message msgReq;  // Create message with placeholder ID
-        
-        // Set CAN ID from customer configuration (environment variable)
-        msgReq.id = envDSM_GetRequestCANID();
-        
-        // Populate message with request data
-        msgReq.dlc = requestLen;
-        for (i = 0; i < requestLen; i++) {
-            msgReq.data[i] = requestData[i];
-        }
-        
-        // Route to CAN protocol handler
-        return CAN_DSM_TransmitFrame(&msgReq);
-        
-    } else if (DSM_PROTOCOL_TYPE == 1) {
-        // ==================== FLEXRAY PROTOCOL ====================
-        frframe frmReq;
-        // Set FlexRay ID from customer configuration (environment variable) here
-        //frmReq.id = envDSM_GetRequestCANID(); // Placeholder, replace with FlexRay ID retrieval
-        // Populate frame with request data
-        frmReq.dlc = requestLen;
-        for (i = 0; i < requestLen; i++) {
-            frmReq.payload[i] = requestData[i];
-        }
-        
-        // Route to FlexRay protocol handler
-        return FLEX_DSM_TransmitFrame(&frmReq);
-        
-    } else {
-        // Invalid protocol type
-        return 0;
-    }
-}
 
 
 // ==================== ISO-TP Response Frame Handlers (Routing) ====================
@@ -347,28 +260,141 @@ void DSM_Node_Internal_HandleFlowControlFrameResponse(frframe *respFrFrame, byte
 
 
 
-// ==================== INTERNAL UTILITY FUNCTIONS ====================
 
-
+// ================== SEND UTILITY FUNCTIONS ====================
 /**
- * Function: DSM_Node_Internal_ProcessSendRequest
+ * Function: DSM_Node_Internal_PreSendRequest
  * ==============================================
- * Internal utility function that retrieves request data from environment buffer
- * and routes it to the send request processor.
+ * Internal utility function that updates request data from environment buffer
+ * and prepare for the sending process based on protocol type.
  * 
  * Parameters:
  *   dsmReqBuffer[] : Request buffer to populate from environment variable
+ *   Exp: "22 F1 90 01 FF"
+ *  protocolType   : Protocol type (CAN or FlexRay)
  * 
  * Returns:
- *   1 = Always returns success after processing
+ *   None
  * 
  * Usage:
  *   Internal function - called by higher-level diagnostic APIs
  *   Bridges environment buffer interface with internal send request handler
  */
-int DSM_Node_Internal_ProcessSendRequest(byte dsmReqBuffer[])
+void DSM_Node_Internal_PreSendRequest(byte dsmReqBuffer[], int protocolType)
 {
-    DSM_EnvGetRequestBuffer(dsmReqBuffer);
-    DSM_Node_Internal_SendRequest(dsmReqBuffer);
-    return 1;
+    // Convert request data from string to byte array
+    // int arrayBuffer[256];
+    // int length;
+    // length = strToByteArray(dsmReqBuffer, arrayBuffer, 256);
+    // //Clear and populate request buffer from environment
+    // DSM_EnvSetRequestBuffer(arrayBuffer);
+    // DSM_EnvSetRequestLength(length);
+    int length;
+    length = elCount(dsmReqBuffer);
+    DSM_EnvSetRequestBuffer(dsmReqBuffer);
+    DSM_EnvSetRequestLength(length);
+    // Check frame's type to set machine state accordingly based on data length
+    if (length > 0)
+    {
+        if (length <= 7)
+        {
+            DSM_EnvSetGeneralState(DSM_StateSendingSingleFrame_en);
+        }
+        else
+        {
+            DSM_EnvSetGeneralState(DSM_StateSendingFirstFrame_en);
+        }
+    }
+    else
+    {
+        Write("DSM_Node_Internal_PreSendRequest: ERROR - Invalid request length %d", length);
+    }
 }
+
+// CAN overloads
+void DSM_Node_Internal_SendSingleFrameRequest(message *reqMsg)
+{
+    byte data[8];
+    int len;
+
+    DSM_EnvGetRequestBuffer(data);
+    len = DSM_EnvGetRequestLength();
+
+    DSM_NODE_CAN_TransmitSingleFrame(reqMsg, data, len);
+}
+
+void DSM_Node_Internal_SendFirstFrameRequest(message *reqMsg)
+{
+    byte data[8];
+    int len;
+
+    DSM_EnvGetRequestBuffer(data);
+    len = DSM_EnvGetRequestLength();
+
+    DSM_NODE_CAN_TransmitFirstFrame(reqMsg, data, len);
+}
+
+void DSM_Node_Internal_SendConsecutiveFrameRequest(message *reqMsg)
+{
+    byte data[512];
+    int datalen;
+    byte seqNum = 1;           // Start at 1
+    int dataOffset = 6;        // FF already sent 6 bytes
+    int remainingBytes;
+
+    DSM_EnvGetRequestBuffer(data);
+    datalen = DSM_EnvGetRequestLength();
+
+    remainingBytes = datalen - 6;
+
+    while (remainingBytes > 0) 
+    {
+        // How many bytes in THIS CF? (max 7 per CF)
+        int bytesThisFrame = (remainingBytes > 7) ? 7 : remainingBytes;
+        
+        // Send consecutive frame
+        DSM_NODE_CAN_TransmitConsecutiveFrame(
+            reqMsg,
+            data,
+            dataOffset,        // ← WHERE to start reading from data[]
+            bytesThisFrame,    // ← HOW MANY bytes from that offset
+            seqNum             // ← WHICH sequence number (0-15, wraps)
+        );
+        
+        // Update for next iteration
+        dataOffset += bytesThisFrame;      // Move offset forward by bytes sent
+        remainingBytes -= bytesThisFrame;  // Reduce remaining count
+        seqNum = (seqNum + 1) & 0x0F;      // Increment & wrap at 16
+        
+        // Add frame separation time if needed (per ISO-TP)
+        testWaitForTimeout(10); // Minimum 10ms delay between frames
+    }
+    DSM_Node_SetCFTransmitInProgress(0);
+}
+
+void DSM_Node_Internal_SendFlowControlFrameRequest(message *reqMsg, DSM_FlowStatus_ten FlowStatus, int BlockSize, int STmin)
+{
+    DSM_NODE_CAN_TransmitFlowControlFrame(reqMsg, FlowStatus, BlockSize, STmin);
+}
+
+// FlexRay Overloads
+void DSM_Node_Internal_SendSingleFrameRequest_Flexray(frframe *reqFrFrame)
+{
+    DSM_NODE_FLEX_TransmitSingleFrame(reqFrFrame, data, len);
+}
+
+void DSM_Node_Internal_SendFirstFrameRequest_Flexray(frframe *reqFrFrame)
+{
+    DSM_NODE_FLEX_TransmitFirstFrame(reqFrFrame, data, len);
+}
+
+void DSM_Node_Internal_SendConsecutiveFrameRequest_Flexray(frframe *reqFrFrame)
+{
+    DSM_NODE_FLEX_TransmitConsecutiveFrame(reqFrFrame, data, len);
+}
+
+void DSM_Node_Internal_SendFlowControlFrameRequest_Flexray(frframe *reqFrFrame, DSM_FlowStatus_ten FlowStatus, int BlockSize, int STmin)
+{
+    DSM_NODE_FLEX_TransmitFlowControlFrame(reqFrFrame, FlowStatus, BlockSize, STmin);
+}
+// ==================== INTERNAL UTILITY FUNCTIONS ====================
