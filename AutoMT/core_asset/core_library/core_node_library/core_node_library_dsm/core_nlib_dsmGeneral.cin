@@ -54,7 +54,7 @@
  * Returns:
  *   DSM_FrameType_ten : Single Frame, First Frame, Consecutive Frame, Flow Control, or Invalid
  */
-DSM_FrameType_ten DSM_Node_Internal_GetResponseFrameType(message *respMsg)
+int DSM_Node_Internal_GetResponseFrameType(message *respMsg)
 {
     return DSM_NODE_CAN_GetResponseFrameType(respMsg);
 }
@@ -71,9 +71,10 @@ DSM_FrameType_ten DSM_Node_Internal_GetResponseFrameType(message *respMsg)
  * Returns:
  *   DSM_FrameType_ten : Single Frame, First Frame, Consecutive Frame, Flow Control, or Invalid
  */
-DSM_FrameType_ten DSM_Node_Internal_GetResponseFrameType(frframe *respFrFrame)
+int DSM_Node_Internal_GetResponseFrameType(frframe *respFrFrame)
 {
-    return DSM_NODE_FLEX_GetResponseFrameType(respFrFrame);
+    //return DSM_NODE_FLEX_GetResponseFrameType(respFrFrame);
+    return 1; // Placeholder return value
 }
 
 
@@ -133,7 +134,7 @@ void DSM_Node_Internal_HandleFirstFrameResponse(message *respMsg, byte response[
  *   diagResponseCopied[] : Input/output - bytes accumulated so far
  *   diagNextSeqNum[] : Input/output - next expected sequence number
  */
-void DSM_Node_Internal_HandleConsecutiveFrameResponse(message *respMsg, byte response[], int diagResponseLen,
+void DSM_Node_Internal_HandleConsecutiveFrameResponse(message *respMsg, byte response[], dword diagResponseLen[],
                                                        dword diagResponseCopied[], dword diagNextSeqNum[])
 {
     // Route to protocol-specific handler
@@ -338,41 +339,57 @@ void DSM_Node_Internal_SendConsecutiveFrameRequest(message *reqMsg)
 {
     byte data[512];
     int datalen;
-    byte seqNum = 1;           // Start at 1
-    int dataOffset = 6;        // FF already sent 6 bytes
+    byte seqNum;
+    int dataOffset;
     int remainingBytes;
+    int bytesThisFrame;
+    int cfCountSent;
+    int cfTotal;
 
-    DSM_EnvGetRequestBuffer(data);
+    // Get current state from environment variables
     datalen = DSM_EnvGetRequestLength();
-
-    remainingBytes = datalen - 6;
-
-    while (remainingBytes > 0) 
+    seqNum = (byte)DSM_EnvGetNextSequenceNum();           // Current sequence number
+    dataOffset = 6 + (DSM_EnvGetResponsesCopied());       // Offset in request buffer (6 bytes from FF, plus what we've sent)
+    remainingBytes = datalen - dataOffset;                 // How many bytes left to send
+    cfCountSent = DSM_Node_GetCFTransmitInProgress();        // Counter of CFs sent in this block
+    
+    // Safety check: if no bytes remaining, we're done
+    if (remainingBytes <= 0)
     {
-        // How many bytes in THIS CF? (max 7 per CF)
-        int bytesThisFrame = (remainingBytes > 7) ? 7 : remainingBytes;
-        
-        // Send consecutive frame
-        DSM_NODE_CAN_TransmitConsecutiveFrame(
-            reqMsg,
-            data,
-            dataOffset,        // ← WHERE to start reading from data[]
-            bytesThisFrame,    // ← HOW MANY bytes from that offset
-            seqNum             // ← WHICH sequence number (0-15, wraps)
-        );
-        
-        // Update for next iteration
-        dataOffset += bytesThisFrame;      // Move offset forward by bytes sent
-        remainingBytes -= bytesThisFrame;  // Reduce remaining count
-        seqNum = (seqNum + 1) & 0x0F;      // Increment & wrap at 16
-        
-        // Add frame separation time if needed (per ISO-TP)
-        testWaitForTimeout(10); // Minimum 10ms delay between frames
+        DSM_Node_SetCFTransmitInProgress(0);
+        return;
     }
-    DSM_Node_SetCFTransmitInProgress(0);
+
+    // Get request buffer
+    DSM_EnvGetRequestBuffer(data);
+
+    // How many bytes in THIS CF? (max 7 per CF)
+    bytesThisFrame = (remainingBytes > 7) ? 7 : remainingBytes;
+    
+    // Send ONE consecutive frame (will be called again by cyclic timer)
+    DSM_NODE_CAN_TransmitConsecutiveFrame(
+        reqMsg,
+        data,
+        dataOffset,        // WHERE to start reading from data[]
+        bytesThisFrame,    // HOW MANY bytes from that offset
+        seqNum             // WHICH sequence number (0-15, wraps)
+    );
+    
+    // Update environment state for next CF
+    DSM_Node_SetResponsesCopied(dataOffset + bytesThisFrame);  // Track bytes sent so far
+    DSM_Node_SetNextSequenceNum((seqNum + 1) & 0x0F);          // Next sequence number (wrap 0-15)
+    
+    // If this was the last CF, signal completion to state machine
+    if ((dataOffset + bytesThisFrame) >= datalen)
+    {
+        DSM_Node_SetCFTransmitInProgress(0);
+    }
+    
+    // NOTE: Cyclic timer will call this again in 10ms with updated environment state
+    // This maintains proper hardware synchronization without blocking
 }
 
-void DSM_Node_Internal_SendFlowControlFrameRequest(message *reqMsg, DSM_FlowStatus_ten FlowStatus, int BlockSize, int STmin)
+void DSM_Node_Internal_SendFlowControlFrameRequest(message *reqMsg, int FlowStatus, int BlockSize, int STmin)
 {
     DSM_NODE_CAN_TransmitFlowControlFrame(reqMsg, FlowStatus, BlockSize, STmin);
 }
@@ -380,21 +397,39 @@ void DSM_Node_Internal_SendFlowControlFrameRequest(message *reqMsg, DSM_FlowStat
 // FlexRay Overloads
 void DSM_Node_Internal_SendSingleFrameRequest_Flexray(frframe *reqFrFrame)
 {
-    DSM_NODE_FLEX_TransmitSingleFrame(reqFrFrame, data, len);
+    // byte data[8];
+    // int len;
+
+    // DSM_EnvGetRequestBuffer(data);
+    // len = DSM_EnvGetRequestLength();
+
+    // DSM_NODE_FLEX_TransmitSingleFrame(reqFrFrame, data, len);
 }
 
 void DSM_Node_Internal_SendFirstFrameRequest_Flexray(frframe *reqFrFrame)
 {
-    DSM_NODE_FLEX_TransmitFirstFrame(reqFrFrame, data, len);
+    // byte data[8];
+    // int len;
+
+    // DSM_EnvGetRequestBuffer(data);
+    // len = DSM_EnvGetRequestLength();
+
+    // DSM_NODE_FLEX_TransmitFirstFrame(reqFrFrame, data, len);
 }
 
 void DSM_Node_Internal_SendConsecutiveFrameRequest_Flexray(frframe *reqFrFrame)
 {
-    DSM_NODE_FLEX_TransmitConsecutiveFrame(reqFrFrame, data, len);
+    // byte data[8];
+    // int len;
+
+    // DSM_EnvGetRequestBuffer(data);
+    // len = DSM_EnvGetRequestLength();
+
+    // DSM_NODE_FLEX_TransmitConsecutiveFrame(reqFrFrame, data, len);
 }
 
-void DSM_Node_Internal_SendFlowControlFrameRequest_Flexray(frframe *reqFrFrame, DSM_FlowStatus_ten FlowStatus, int BlockSize, int STmin)
+void DSM_Node_Internal_SendFlowControlFrameRequest_Flexray(frframe *reqFrFrame, int FlowStatus, int BlockSize, int STmin)
 {
-    DSM_NODE_FLEX_TransmitFlowControlFrame(reqFrFrame, FlowStatus, BlockSize, STmin);
+    //DSM_NODE_FLEX_TransmitFlowControlFrame(reqFrFrame, FlowStatus, BlockSize, STmin);
 }
 // ==================== INTERNAL UTILITY FUNCTIONS ====================

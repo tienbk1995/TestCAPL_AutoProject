@@ -112,7 +112,7 @@ void DSM_Node_EnvSetProtocolInfo(byte DSM_PROTOCOL_TYPE)
             DSM_EnvSetResponseCANID(DEFAULT_PHYSICAL_ADDRESSING_RSP_ID);
             DSM_EnvSetTimeoutMs(DSM_REQUEST_TIMEOUT_MS);
             // Initialize flow control parameters to safe defaults
-            DSM_EnvSetFlowControlStatus(CONTINUE_TO_SEND);  // Ready to receive/send
+            DSM_EnvSetFlowControlStatus(0);  // Ready to receive/send
             DSM_EnvSetBlockSize(0);                          // Unlimited consecutive frames
             DSM_EnvSetSeparationTime(0);                     // No delay between frames
             break;
@@ -156,8 +156,8 @@ void DSM_Node_EnvSetProtocolInfo(byte DSM_PROTOCOL_TYPE)
  */
 void DSM_Node_SetMessageObjectsInfo(message *reqMsg, message *rspMsg)
 {
-    reqMsg.id = DEFAULT_PHYSICAL_ADDRESSING_REQ_ID
-    reqMsg.dlc = DSM_MAX_DIAGNOSTIC_DATA_LENGTH; // Standard CAN DLC for ISO-TP
+    reqMsg.id = DEFAULT_PHYSICAL_ADDRESSING_REQ_ID;
+    reqMsg.dlc = DSM_MAX_DATA_CAN_STANDARD; // Standard CAN DLC for ISO-TP
     rspMsg.id = DEFAULT_PHYSICAL_ADDRESSING_RSP_ID;
     rspMsg.dlc = DSM_MAX_DIAGNOSTIC_DATA_LENGTH; // Standard CAN
 }
@@ -587,10 +587,10 @@ void DSM_Node_ClearResponseBuffer(void)
 // - Request buffer management
 // ============================================================================
 // ==================== SEND REQUEST APIs ====================
-void DSM_Node_SendRequest(byte cmdData[])
+void DSM_Node_SendRequest(byte cmdData[], int protocolType)
 {
    // routing accordingly
-    DSM_Node_Internal_PreSendRequest(cmdData);
+    DSM_Node_Internal_PreSendRequest(cmdData, protocolType);
 }
 
 void DSM_Node_SendSingleFrameRequest(message *reqMsg)
@@ -611,10 +611,10 @@ void DSM_Node_SendConsecutiveFrameRequest(message *reqMsg)
 
 void DSM_Node_SendFlowControlFrameRequest(message *reqMsg)
 {
-    DSM_Node_SetFlowControlStatus(CONTINUE_TO_SEND);
+    DSM_Node_SetFlowControlStatus(0);
     DSM_Node_SetBlockSize(0); // unlimited
     DSM_Node_SetSeparationTime(100); // 100 ms
-    DSM_Node_Internal_SendFlowControlFrameRequest(reqMsg, CONTINUE_TO_SEND, 0, 100);
+    DSM_Node_Internal_SendFlowControlFrameRequest(reqMsg, 0, 0, 100);
 }
 
 // FlexRay Overloads
@@ -635,7 +635,7 @@ void DSM_Node_SendConsecutiveFrameRequest(frframe *reqFrFrame)
 
 void DSM_Node_SendFlowControlFrameRequest(frframe *reqFrFrame)
 {
-    DSM_Node_Internal_SendFlowControlFrameRequest_Flexray(reqFrFrame);
+    // DSM_Node_Internal_SendFlowControlFrameRequest_Flexray(reqFrFrame, FlowStatus, BlockSize,  STmin);  
 }
 // SECTOR 3: RESPONSE APIs
 // ============================================================================
@@ -696,7 +696,7 @@ void DSM_Node_SendFlowControlFrameRequest(frframe *reqFrFrame)
  */
 void DSM_Node_ProcessResponseFrame(message *respMsg, byte response[])
 {
-    DSM_FrameType_ten frametype;
+    int frametype;
     // 1. Get Frame type and process accordingly
     frametype = DSM_Node_Internal_GetResponseFrameType(respMsg);
     // 2. Process response based on frame type
@@ -758,7 +758,7 @@ void DSM_Node_ProcessResponseFrame(message *respMsg, byte response[])
  *       }
  *   }
  */
-DSM_FrameType_ten DSM_Node_GetResponseFrameType(message *respMsg)
+int DSM_Node_GetResponseFrameType(message *respMsg)
 {
     return DSM_Node_Internal_GetResponseFrameType(respMsg);
 }
@@ -862,9 +862,9 @@ void DSM_Node_HandleSingleFrameResponse(message *respMsg, byte response[])
  */
 void DSM_Node_HandleFirstFrameResponse(message *respMsg, byte response[])
 {
-    int diagResponseLen[1];
-    int diagResponseCopied[1];
-    int diagNextSeqNum[1];
+    dword diagResponseLen[1];
+    dword diagResponseCopied[1];
+    dword diagNextSeqNum[1];
     // Set general state to waiting for first frame
     DSM_EnvSetGeneralState(DSM_StateWaitingForFirstFrame_en);
     // Delegate to internal CAN handler
@@ -1104,9 +1104,10 @@ void DSM_Node_ProcessResponseFrame(frframe *respFrFrame, byte response[])
  *       }
  *   }
  */
-DSM_FrameType_ten DSM_Node_GetResponseFrameType(frframe *respFrFrame)
+int DSM_Node_GetResponseFrameType(frframe *respFrFrame)
 {
-    return DSM_Node_Internal_GetResponseFrameType(respFrFrame);
+    //return DSM_Node_Internal_GetResponseFrameType(respFrFrame);
+  return 1;
 }
 /**
  * Function: DSM_Node_HandleSingleFrameResponse (FlexRay Overload)
@@ -1348,9 +1349,9 @@ void DSM_Node_SetEnvRespBuffer(byte dsmRspBuffer[], int size)
  *   - Returns environment buffer contents at time of call
  *   - Buffer may be updated during subsequent message reception
  */
-void DSM_Node_GetEnvRespBuffer(byte dsmRspBuffer[], int size)
+void DSM_Node_GetEnvRespBuffer(byte dsmRspBuffer[])
 {
-    DSM_EnvGetResponseBuffer(dsmRspBuffer, size);
+    DSM_EnvGetResponseBuffer(dsmRspBuffer);
 }
 
 /**
@@ -1371,9 +1372,9 @@ void DSM_Node_GetEnvRespBuffer(byte dsmRspBuffer[], int size)
  *   - Request buffer must persist for entire diagnostic communication session
  *   - Size should be 64+ bytes minimum (256+ recommended)
  */
-void DSM_Node_SetEnvReqBuffer(byte dsmReqBuffer[], int size)
+void DSM_Node_SetEnvReqBuffer(byte dsmReqBuffer[])
 {
-    DSM_EnvSetRequestBuffer(dsmReqBuffer, size);
+    DSM_EnvSetRequestBuffer(dsmReqBuffer);
 }
 
 /**
@@ -1394,9 +1395,9 @@ void DSM_Node_SetEnvReqBuffer(byte dsmReqBuffer[], int size)
  *   - Returns environment buffer contents at time of call
  *   - Buffer preserved until next request is sent
  */
-void DSM_Node_GetEnvReqBuffer(byte dsmReqBuffer[], int size)
+void DSM_Node_GetEnvReqBuffer(byte dsmReqBuffer[])
 {
-    DSM_EnvGetRequestBuffer(dsmReqBuffer, size);
+    DSM_EnvGetRequestBuffer(dsmReqBuffer);
 }
 
 /**
@@ -1474,7 +1475,7 @@ int DSM_Node_GetSendFlag(void)
  * Example:
  *   DSM_Node_SetGeneralState(DSM_StateWaitingForFirstFrame_en);
  */
-void DSM_Node_SetGeneralState(DSM_GeneralState_ten newState)
+void DSM_Node_SetGeneralState(int newState)
 {
     DSM_EnvSetGeneralState(newState);
 }
@@ -1498,7 +1499,7 @@ void DSM_Node_SetGeneralState(DSM_GeneralState_ten newState)
  *       // Can start new diagnostic request
  *   }
  */
-DSM_GeneralState_ten DSM_Node_GetGeneralState(void)
+byte DSM_Node_GetGeneralState(void)
 {
     return DSM_EnvGetGeneralState();
 }
@@ -1527,7 +1528,7 @@ DSM_GeneralState_ten DSM_Node_GetGeneralState(void)
  *   // Switch back to Default Session
  *   DSM_Node_SetSessionType(DSM_SessionType_Default_en);
  */
-void DSM_Node_SetSessionType(DSM_SessionType_ten newSessionType)
+void DSM_Node_SetSessionType(int newSessionType)
 {
     DSM_EnvSetSessionType(newSessionType);
 }
@@ -1552,7 +1553,7 @@ void DSM_Node_SetSessionType(DSM_SessionType_ten newSessionType)
  *       // Allow programming services
  *   }
  */
-DSM_SessionType_ten DSM_Node_GetSessionType(void)
+int DSM_Node_GetSessionType(void)
 {
     return DSM_EnvGetSessionType();
 }
@@ -1762,7 +1763,7 @@ word DSM_Node_GetTimeoutMs(void)
     return DSM_EnvGetTimeoutMs();
 }
 
-void DSM_Node_SetFlowControlStatus(DSM_FlowStatus_t status)
+void DSM_Node_SetFlowControlStatus(int status)
 {
     DSM_EnvSetFlowControlStatus(status);
 }
@@ -1813,7 +1814,7 @@ byte DSM_Node_GetSeparationTime(void)
  */
 void DSM_Node_SetCFTransmitInProgress(byte inProgress)
 {
-    envDSM_SetCFTransmitInProgress(inProgress);
+    DSM_EnvSetCFTransmitInProgress(inProgress);
 }
 
 /**
@@ -1831,5 +1832,43 @@ void DSM_Node_SetCFTransmitInProgress(byte inProgress)
  */
 byte DSM_Node_GetCFTransmitInProgress(void)
 {
-    return envDSM_GetCFTransmitInProgress();
+    return DSM_EnvGetCFTransmitInProgress();
+}
+
+/**
+ * Function: DSM_Node_SetNextSequenceNum
+ * ====================================
+ * Sets the next expected ISO-TP consecutive frame sequence number.
+ * Used by CF transmission handler to track which CF# to send next.
+ * 
+ * Parameters:
+ *   seqNum : Next sequence number (0-15)
+ *            1 = Next CF should have sequence number 1 (0x21)
+ *            2 = Next CF should have sequence number 2 (0x22)
+ *            etc., wraps from 15 back to 0
+ * 
+ * Returns:
+ *   void
+ * 
+ * Example:
+ *   DSM_Node_SetNextSequenceNum(1);  // Expect CF with SN=1
+ *   // ... send CF ...
+ *   DSM_Node_SetNextSequenceNum(2);  // Expect CF with SN=2
+ */
+void DSM_Node_SetNextSequenceNum(dword seqNum)
+{
+    DSM_EnvSetNextSequenceNum(seqNum);
+}
+
+/**
+ * Function: DSM_Node_GetNextSequenceNum
+ * ====================================
+ * Gets the next expected ISO-TP consecutive frame sequence number.
+ * 
+ * Returns:
+ *   dword : Next sequence number (0-15)
+ */
+dword DSM_Node_GetNextSequenceNum(void)
+{
+    return DSM_EnvGetNextSequenceNum();
 }

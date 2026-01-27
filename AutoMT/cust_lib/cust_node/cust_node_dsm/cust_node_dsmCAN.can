@@ -15,8 +15,8 @@
  * 
  * 1. DEFAULT - Environment Variables in .dbc (AutoMTDiag.dbc)
  *    - Env_DSMProtocolType_u8 = 0 (CAN)
- *    - Env_DSMRequestCANID_u32 = 0x6E0
- *    - Env_DSMResponseCANID_u32 = 0x51C
+ *    - Env_DSMRequestCANID_u16 = 0x6E0
+ *    - Env_DSMResponseCANID_u16 = 0x51C
  *    - Env_DSMTimeoutMs_u16 = 2000
  *    
  *    ✓ When: On CANoe initialization
@@ -74,16 +74,19 @@ variables
 	byte glbFlowControlReceived = 0; // Flag: FC frame received (set by message handler, cleared on transition)
 	byte dsmReqBuffer[512];        // Local DSM request buffer
 	byte dsmRspBuffer[5000];       // Local DSM response buffer
-	message msgDiagReqst;        // CAN message for diagnostic request
-	message msgDiagResp;         // CAN message for diagnostic response
+    byte initialState;
+    dword timeoutMs;
+    dword expectedTotal;
+    dword received;
+	message CAN_ID_PHYSICAL_ADDRESSING_0x6E0 msgDiagReqst;  // CAN message for diagnostic request (ISO-TP)
+	message CAN_ID_PHYSICAL_ADDRESSING_0x51C msgDiagResp;   // CAN message for diagnostic response (ISO-TP)
 }
 
 // Pre-start event for initialization
 on preStart
 {
 	// Complete DSM initialization with CAN message objects in single call
-	DSM_Node_InitializeSystem(dsmReqBuffer, dsmRspBuffer, DSM_PROTOCOL_CAN, 
-	                          msgDiagReqst, msgDiagResp);
+	DSM_Node_InitializeSystem(dsmReqBuffer, dsmRspBuffer, DSM_PROTOCOL_CAN);
 	// Initialize local control flags
 	glbFlowControlReceived = 0;
 	Write("DSM CAN Node preStart initialization complete");
@@ -93,8 +96,8 @@ on preStart
 on start
 {
 	// Verify DSM initialization state
-	byte initialState = DSM_Node_GetGeneralState();
-	dword timeoutMs = DSM_Node_GetTimeoutMs();
+	initialState = DSM_Node_GetGeneralState();
+	timeoutMs = DSM_Node_GetTimeoutMs();
 	
 	if (initialState != DSM_StateIdle_en)
 	{
@@ -111,8 +114,8 @@ on start
 // ==================== CYCLIC STATE MACHINE ====================
 on timer CyclicTimer
 {
-    DSM_GeneralState_ten currentState;
-    DSM_SessionType_ten currentSession;
+    int currentState;
+    int currentSession;
     currentState = DSM_Node_GetGeneralState();
     currentSession = DSM_Node_GetSessionType();
     
@@ -139,7 +142,7 @@ on timer CyclicTimer
             {
                 glbFrameTransmitting = 1;  // Mark as transmitting
                 DSM_Node_SendFirstFrameRequest(msgDiagReqst);
-                DSM_Node_SetGeneralState(DSM_StateWaitingForFlowControl_en);
+                DSM_Node_SetGeneralState(DSM_StateWaitingForFlowControlFrame_en);
             }
             break;
             
@@ -185,7 +188,7 @@ on timer CyclicTimer
                 if (DSM_Node_GetResponsesCopied() > 0) {
                     // Response received - process it
                     DSM_Node_SetGeneralState(DSM_StateReceivingComplete_en);
-                    DSM_Node_GetEnvRespBuffer(dsmRspBuffer, DSM_Node_GetResponsesCopied());
+                    DSM_Node_GetEnvRespBuffer(dsmRspBuffer);
                 }
             }
             break;
@@ -200,13 +203,13 @@ on timer CyclicTimer
             } else if (DSM_Node_GetResponseLength() > 0) {
                 // First frame received - must send flow control before receiving consecutive frames
                 Write("First frame received - Total response: %d bytes", DSM_Node_GetResponseLength());
-                DSM_Node_GetEnvRespBuffer(dsmRspBuffer, DSM_Node_GetResponsesCopied());  // Get FF data first (6 bytes)
+                DSM_Node_GetEnvRespBuffer(dsmRspBuffer);  // Get FF data first (6 bytes)
                 DSM_EnvSetResponsesCopied(0);  // Clear for FC detection in next state
                 DSM_Node_SetGeneralState(DSM_StateSendingFlowControlFrame_en);
             }
             break;
 
-        case DSM_StateWaitingForFlowControl_en:
+        case DSM_StateWaitingForFlowControlFrame_en:
             // Waiting for flow control to send more frames
             // Check timeout
             if (glbTimeoutFlag == 1) {
@@ -228,8 +231,8 @@ on timer CyclicTimer
             // Track reception progress
             if (glbTimeoutFlag == 1) {
                 // Timeout waiting for consecutive frame
-                dword expectedTotal = DSM_Node_GetResponseLength();
-                dword received = DSM_Node_GetResponsesCopied();
+                expectedTotal = DSM_Node_GetResponseLength();
+                received = DSM_Node_GetResponsesCopied();
                 Write("Consecutive-frame timeout - Received %d of %d bytes", received, expectedTotal);
                 DSM_Node_SetGeneralState(DSM_StateIdle_en);
                 glbTimeoutFlag = 0;  // Clear timeout flag
@@ -237,7 +240,7 @@ on timer CyclicTimer
                       DSM_Node_GetResponseLength() > 0) {
                 // All frames received
                 DSM_Node_SetGeneralState(DSM_StateReceivingComplete_en);
-                DSM_Node_GetEnvRespBuffer(dsmRspBuffer, DSM_Node_GetResponsesCopied());
+                DSM_Node_GetEnvRespBuffer(dsmRspBuffer);
             }
             break;
             
@@ -256,12 +259,12 @@ on timer CyclicTimer
                       DSM_Node_GetResponseLength(), DSM_Node_GetResponsesCopied());
                 DSM_EnvSetResponsesCopied(0);  // Clear for FC detection in next state
                 DSM_Node_SetGeneralState(DSM_StateSendingFlowControlFrame_en);
-                DSM_Node_GetEnvRespBuffer(dsmRspBuffer, DSM_Node_GetResponsesCopied());
+                DSM_Node_GetEnvRespBuffer(dsmRspBuffer);
             } else if (DSM_Node_GetResponsesCopied() > 0 && DSM_Node_GetResponseLength() == DSM_Node_GetResponsesCopied()) {
                 // Single-frame response detected: ResponseLength == ResponsesCopied indicates SF (complete)
                 Write("Single-frame response received - %d bytes (complete)", DSM_Node_GetResponsesCopied());
                 DSM_Node_SetGeneralState(DSM_StateReceivingComplete_en);
-                DSM_Node_GetEnvRespBuffer(dsmRspBuffer, DSM_Node_GetResponsesCopied());
+                DSM_Node_GetEnvRespBuffer(dsmRspBuffer);
             }
             break;
             
@@ -318,11 +321,11 @@ on timer DsmTimeoutTimer
 	setTimer(DsmTimeoutTimer, DSM_Node_GetTimeoutMs());
 }
 
-on message msgDiagResp
+on message CAN_ID_PHYSICAL_ADDRESSING_0x51C
 {
 	byte responseData[5000];
 	int respLen;
-	DSM_FrameType_ten frameType;
+	int frameType;
 
 	Write("Diagnostic reception on Diagnostic Response message");
 	// Detect frame type before processing

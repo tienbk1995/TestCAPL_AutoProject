@@ -64,19 +64,23 @@ EV_ Env_DSMCFTransmitInProgress_u8: 0 [0|1] "" 0 12 DUMMY_NODE_VECTOR0 Vector__X
 
 EV_ Env_DSMRequestLength_u32: 0 [0|4095] "" 0 13 DUMMY_NODE_VECTOR0 Vector__XXX;
 
-EV_ Env_TriggerRequestFlag: 0 [0|1] "" 0 14 DUMMY_NODE_VECTOR0 Vector__XXX;
+EV_ Env_DSMRequestCANID_u16: 0 [0|2047] "" 0 14 DUMMY_NODE_VECTOR0 Vector__XXX;
 
-EV_ Env_SizeOfDiagBufferRequest_u16: 0 [0|20480] "" 0 15 DUMMY_NODE_VECTOR0 Vector__XXX;
+EV_ Env_DSMResponseCANID_u16: 0 [0|2047] "" 0 15 DUMMY_NODE_VECTOR0 Vector__XXX;
 
-EV_ Env_RequestDiagBuffer_au8: 0 [0|0] "" 0 16 DUMMY_NODE_VECTOR0 Vector__XXX;
+EV_ Env_TriggerRequestFlag: 0 [0|1] "" 0 16 DUMMY_NODE_VECTOR0 Vector__XXX;
 
-EV_ Env_SizeOfDiagBufferResponse_u16: 0 [0|20480] "" 0 17 DUMMY_NODE_VECTOR0 Vector__XXX;
+EV_ Env_SizeOfDiagBufferRequest_u16: 0 [0|20480] "" 0 17 DUMMY_NODE_VECTOR0 Vector__XXX;
 
-EV_ Env_ResponseDiagBuffer_au8: 0 [0|0] "" 0 18 DUMMY_NODE_VECTOR0 Vector__XXX;
+EV_ Env_RequestDiagBuffer_au8: 0 [0|0] "" 0 18 DUMMY_NODE_VECTOR0 Vector__XXX;
 
-EV_ Env_TriggerPrintResponseData: 0 [0|255] "" 0 19 DUMMY_NODE_VECTOR0 Vector__XXX;
+EV_ Env_SizeOfDiagBufferResponse_u16: 0 [0|20480] "" 0 19 DUMMY_NODE_VECTOR0 Vector__XXX;
 
-EV_ Env_TriggerSendFlowCtrlFrame: 0 [0|255] "" 0 20 DUMMY_NODE_VECTOR0 Vector__XXX;
+EV_ Env_ResponseDiagBuffer_au8: 0 [0|0] "" 0 20 DUMMY_NODE_VECTOR0 Vector__XXX;
+
+EV_ Env_TriggerPrintResponseData: 0 [0|255] "" 0 21 DUMMY_NODE_VECTOR0 Vector__XXX;
+
+EV_ Env_TriggerSendFlowCtrlFrame: 0 [0|255] "" 0 22 DUMMY_NODE_VECTOR0 Vector__XXX;
 
 EV_ Env_DSMSendFlag: 0 [0|1] "" 0 21 DUMMY_NODE_VECTOR0 Vector__XXX;
 

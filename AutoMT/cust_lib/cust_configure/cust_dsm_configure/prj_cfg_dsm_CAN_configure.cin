@@ -43,15 +43,15 @@
  * - core_configure_dsm.cin: DSM base configuration
  * 
  * Environment Variables Used:
- * - Env_DSMRequestCANID_u32: Configurable request CAN ID
- * - Env_DSMResponseCANID_u32: Configurable response CAN ID
+ * - Env_DSMRequestCANID_u16: Configurable request CAN ID
+ * - Env_DSMResponseCANID_u16: Configurable response CAN ID
  * - Env_DSMTimeoutMs_u16: Configurable response timeout
  * 
  * Usage:
  * ------
  * 1. Include this file in node configurations that need CAN DSM support
  * 2. Select appropriate timing constants based on target ECU characteristics
- * 3. Update environment variables (Env_DSMRequestCANID_u32, etc.) in CANoe
+ * 3. Update environment variables (Env_DSMRequestCANID_u16, etc.) in CANoe
  *    to override hardcoded values
  * 4. Verify CAN IDs match target ECU diagnostic specification
  * 
@@ -66,6 +66,12 @@ includes
 variables
 {
     // ==================== CAN ID Addressing Constants ====================
+    /**
+ * Protocol type constants
+ * Customer configuration uses these to set DSM_PROTOCOL_TYPE
+ */
+const byte DSM_PROTOCOL_CAN_CFG = 0;
+const byte DSM_PROTOCOL_FLEXRAY_CFG = 1;
 /**
  * Physical addressing IDs (single target)
  */

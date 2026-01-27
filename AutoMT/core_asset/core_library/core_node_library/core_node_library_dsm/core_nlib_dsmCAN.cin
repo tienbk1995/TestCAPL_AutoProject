@@ -130,7 +130,7 @@ void DSM_NODE_CAN_TransmitConsecutiveFrame(message *reqMsg, byte data[], int dat
     output(reqMsg);
 }
 
-void DSM_NODE_CAN_TransmitFlowControlFrame(message *reqMsg, DSM_FlowStatus_ten FlowStatus, int BlockSize, int STmin)
+void DSM_NODE_CAN_TransmitFlowControlFrame(message *reqMsg, int FlowStatus, int BlockSize, int STmin)
 {
     int DLCPos;
 
@@ -212,19 +212,19 @@ void DSM_NODE_CAN_HandleSingleFrameResponse(message *respMsg, byte response[])
  */
 void DSM_NODE_CAN_HandleSingleFrameResponse(frframe *respFrFrame, byte response[])
 {
-    int dataLen;
-    int i;
+//    int dataLen;
+//    int i;
 
-    // Extract data length from PCI byte
-    dataLen = respFrFrame.data[0] & 0x0F;
+//    // Extract data length from PCI byte
+//    dataLen = respFrFrame.data[0] & 0x0F;
 
-    // Store PCI byte at response[0] (allows caller to extract length)
-    response[0] = respFrFrame.data[0];
+//    // Store PCI byte at response[0] (allows caller to extract length)
+//    response[0] = respFrFrame.data[0];
 
-    // Copy response data to response[1-7], preserving response[0] as PCI
-    for (i = 0; i < dataLen; i++) {
-        response[i + 1] = respFrFrame.data[i + 1];
-    }
+//    // Copy response data to response[1-7], preserving response[0] as PCI
+//    for (i = 0; i < dataLen; i++) {
+//        response[i + 1] = respFrFrame.data[i + 1];
+//    }
 }
 
 /**
@@ -319,11 +319,11 @@ void DSM_NODE_CAN_HandleFirstFrameResponse(message *respMsg, byte response[], dw
  *   - Calculates data length in last CF (may be < 7 bytes)
  *   - Sequence numbers wrap at 16 (0x20-0x2F → SN 0-15)
  */
-void DSM_NODE_CAN_HandleConsecutiveFrameResponse(message *respMsg, byte response[], int diagResponseLen,
+void DSM_NODE_CAN_HandleConsecutiveFrameResponse(message *respMsg, byte response[], dword diagResponseLen[],
                                                   dword diagResponseCopied[], dword diagNextSeqNum[])
 {
     int i;
-    int bytesToCopy;
+    dword bytesToCopy;
     int sequenceNum;
     int expectedSequence;
     
@@ -339,7 +339,7 @@ void DSM_NODE_CAN_HandleConsecutiveFrameResponse(message *respMsg, byte response
     
     // Calculate how many bytes to copy in this consecutive frame
     // Last frame may have fewer than 7 bytes
-    bytesToCopy = diagResponseLen - diagResponseCopied[0];
+    bytesToCopy = diagResponseLen[0] - diagResponseCopied[0];
     if (bytesToCopy > 7) {
         bytesToCopy = 7;  // Max 7 bytes per CF
     }
@@ -432,7 +432,7 @@ void DSM_NODE_CAN_HandleFlowControlFrameResponse(message *respMsg, byte response
  *   Extracts high nibble from first byte using mask 0xF0,
  *   then compares against known PCI values to determine frame type.
  */
-DSM_FrameType_ten DSM_NODE_CAN_GetResponseFrameType(message *respMsg)
+int DSM_NODE_CAN_GetResponseFrameType(message *respMsg)
 {
     // Implementation for CAN response frame type determination
     byte PCIType;

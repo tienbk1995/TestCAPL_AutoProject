@@ -1,8 +1,9 @@
+/*@!Encoding:1252*/
 includes
 {
     // Environment variable wrappers for DSM buffers and flags
     #include "../../../core_lib_env/core_lib_env_dsm.cin"
-    #include "../../../core_configure/core_configure_dsm/core_configure_dsm.cin"
+    //#include "../../../core_configure/core_configure_dsm/core_configure_dsm.cin"
     #include "core_lib_dsmGeneral.cin"
     #include "core_lib_dsmFlexray.cin"
     #include "core_lib_dsmCAN.cin"
@@ -590,7 +591,7 @@ dword DSM_EnvGetFirstFrameDataBytes(void)
  * Example:
  *   DSM_EnvSetGeneralState(DSM_StateWaitingForFirstFrame_en);
  */
-void DSM_EnvSetGeneralState(DSM_GeneralState_ten state)
+void DSM_EnvSetGeneralState(int state)
 {
     envDSM_SetGeneralState(state);
 }
@@ -607,7 +608,7 @@ void DSM_EnvSetGeneralState(DSM_GeneralState_ten state)
  * Usage:
  *   Query current processing state
  */
-DSM_GeneralState_ten DSM_EnvGetGeneralState(void)
+byte DSM_EnvGetGeneralState(void)
 {
     return envDSM_GetGeneralState();
 }
@@ -631,7 +632,7 @@ DSM_GeneralState_ten DSM_EnvGetGeneralState(void)
  * Example:
  *   DSM_EnvSetSessionType(DSM_SessionType_Extended_en);
  */
-void DSM_EnvSetSessionType(DSM_SessionType_ten sessionType)
+void DSM_EnvSetSessionType(int sessionType)
 {
     envDSM_SetSessionType(sessionType);
 }
@@ -655,7 +656,7 @@ void DSM_EnvSetSessionType(DSM_SessionType_ten sessionType)
  *       // Allow programming services
  *   }
  */
-DSM_SessionType_ten DSM_EnvGetSessionType(void)
+int DSM_EnvGetSessionType(void)
 {
     return envDSM_GetSessionType();
 }
@@ -677,7 +678,7 @@ DSM_SessionType_ten DSM_EnvGetSessionType(void)
  *   Called by DSM_NODE_CAN_HandleFlowControlFrameResponse()
  *   Stored for access by multi-frame transmission state machine
  */
-void DSM_EnvSetFlowControlStatus(DSM_FlowStatus_ten status)
+void DSM_EnvSetFlowControlStatus(int status)
 {
     envDSM_SetFlowControlStatus(status);
 }
@@ -771,4 +772,33 @@ void DSM_EnvSetSeparationTime(byte separationTime)
 byte DSM_EnvGetSeparationTime(void)
 {
     return envDSM_GetSeparationTime();
+}
+
+/**
+ * Function: DSM_EnvSetCFTransmitInProgress
+ * =======================================
+ * Sets flag indicating consecutive frame transmission state.
+ * 
+ * Parameters:
+ *   inProgress : 0 = CF transmission idle/complete, 1 = CF transmission in progress
+ * 
+ * Returns:
+ *   void
+ */
+void DSM_EnvSetCFTransmitInProgress(byte inProgress)
+{
+    envDSM_SetCFTransmitInProgress(inProgress);
+}
+
+/**
+ * Function: DSM_EnvGetCFTransmitInProgress
+ * =======================================
+ * Gets flag indicating consecutive frame transmission state.
+ * 
+ * Returns:
+ *   byte : 0 = CF transmission idle/complete, 1 = CF transmission in progress
+ */
+byte DSM_EnvGetCFTransmitInProgress(void)
+{
+    return envDSM_GetCFTransmitInProgress();
 }

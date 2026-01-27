@@ -55,10 +55,10 @@ includes
 	#include "../../../core_asset/core_library/core_node_library/core_node_library_dsm/core_nlib_dsmInterface.cin"
 
 	// DSM Core Library Interface (public APIs for configuration and buffer management)
-	#include "../../../core_asset/core_library/core_library/core_library_dsm/core_lib_dsmInterface.cin"
+	//#include "../../../core_asset/core_library/core_library/core_library_dsm/core_lib_dsmInterface.cin"
 
 	// DSM Environment Variable Wrappers (Buffer access and configuration)
-	#include "../../../core_asset/core_lib_env/core_lib_env_dsm.cin"
+	//#include "../../../core_asset/core_lib_env/core_lib_env_dsm.cin"
 	
 	// Customer Prj Configuration (CAN/Flex IDs, timeouts, frame timing)
 	#include "../../../cust_lib/cust_configure/cust_dsm_configure/prj_cfg_dsm.cin"

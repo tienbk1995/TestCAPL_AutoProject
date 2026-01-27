@@ -4,8 +4,8 @@
 includes
 {
     // Environment variable wrappers for DSM buffers and state
-    #include "../../../core_asset/core_library/core_library/core_library_dsm/core_lib_dsmInterface.cin"
-    #include "../../cust_configure/cust_dsm_configure/prj_cfg_dsm.cin"
+    //#include "../../../core_asset/core_library/core_library/core_library_dsm/core_lib_dsmInterface.cin"
+    //#include "../../cust_configure/cust_dsm_configure/prj_cfg_dsm.cin"
 }
 
 variables

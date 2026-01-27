@@ -59,7 +59,6 @@
  */
 includes
 {
-    #include "../core_configure/core_configure_dsm/core_configure_dsm.cin"
 }
 // ==================== Request Buffer Management ====================
 
@@ -304,7 +303,7 @@ void envDSM_SetFrameLength(word FrameLength_u16)
  * CAUTION: Internal function - DO NOT CALL DIRECTLY!
  *   This is a low-level environment variable wrapper.
  */
-word envDSM_GetFrameLength()
+word envDSM_GetFrameLength(void)
 {
     // Return the response buffer length (most recently used)
     return (word)getValue(Env_SizeOfDiagBufferResponse_u16);
@@ -368,7 +367,7 @@ void envDSM_SetSendFlag(byte FlagStatus_u8)
  * CAUTION: Internal function - DO NOT CALL DIRECTLY!
  *   This is a low-level environment variable wrapper.
  */
-byte envDSM_GetSendFlag()
+byte envDSM_GetSendFlag(void)
 {
     return (byte)getValue(Env_TriggerRequestFlag);
 }
@@ -402,7 +401,7 @@ byte envDSM_GetSendFlag()
  * CAUTION: Internal function - DO NOT CALL DIRECTLY!
  *   This is a low-level environment variable wrapper.
  */
-byte envDSM_GetProtocolType()
+byte envDSM_GetProtocolType(void)
 {
     return (byte)getValue(Env_DSMProtocolType_u8);
 }
@@ -421,15 +420,15 @@ byte envDSM_GetProtocolType()
  *   0x6E0 (physical addressing)
  *
  * Note:
- *   Uses environment variable Env_DSMRequestCANID_u32 from AutoMTDiag.dbc
+ *   Uses environment variable Env_DSMRequestCANID_u16 from AutoMTDiag.dbc
  *   Customer can configure via environment variable
  *
  * CAUTION: Internal function - DO NOT CALL DIRECTLY!
  *   This is a low-level environment variable wrapper.
  */
-dword envDSM_GetRequestCANID()
+dword envDSM_GetRequestCANID(void)
 {
-    return (dword)getValue(Env_DSMRequestCANID_u32);
+    return (dword)getValue(Env_DSMRequestCANID_u16);
 }
 
 /**
@@ -445,15 +444,15 @@ dword envDSM_GetRequestCANID()
  *   0x51C
  *
  * Note:
- *   Uses environment variable Env_DSMResponseCANID_u32 from AutoMTDiag.dbc
+ *   Uses environment variable Env_DSMResponseCANID_u16 from AutoMTDiag.dbc
  *   Customer can configure via environment variable
  *
  * CAUTION: Internal function - DO NOT CALL DIRECTLY!
  *   This is a low-level environment variable wrapper.
  */
-dword envDSM_GetResponseCANID()
+dword envDSM_GetResponseCANID(void)
 {
-    return (dword)getValue(Env_DSMResponseCANID_u32);
+    return (dword)getValue(Env_DSMResponseCANID_u16);
 }
 
 /**
@@ -476,7 +475,7 @@ dword envDSM_GetResponseCANID()
  * CAUTION: Internal function - DO NOT CALL DIRECTLY!
  *   This is a low-level environment variable wrapper.
  */
-word envDSM_GetTimeoutMs()
+word envDSM_GetTimeoutMs(void)
 {
     return (word)getValue(Env_DSMTimeoutMs_u16);
 }
@@ -501,14 +500,14 @@ word envDSM_GetTimeoutMs()
  *   envDSM_SetRequestCANID(0x6E0);  // Set physical addressing
  *
  * Note:
- *   Updates environment variable Env_DSMRequestCANID_u32 from AutoMTDiag.dbc
+ *   Updates environment variable Env_DSMRequestCANID_u16 from AutoMTDiag.dbc
  *
  * CAUTION: Internal function - DO NOT CALL DIRECTLY FROM NODE!
  *   Use this ONLY in on preStart event for initial configuration.
  */
 void envDSM_SetRequestCANID(dword canID)
 {
-    putValue(Env_DSMRequestCANID_u32, canID);
+    putValue(Env_DSMRequestCANID_u16, canID);
 }
 
 /**
@@ -528,14 +527,14 @@ void envDSM_SetRequestCANID(dword canID)
  *   envDSM_SetResponseCANID(0x51C);  // Set response ID
  *
  * Note:
- *   Updates environment variable Env_DSMResponseCANID_u32 from AutoMTDiag.dbc
+ *   Updates environment variable Env_DSMResponseCANID_u16 from AutoMTDiag.dbc
  *
  * CAUTION: Internal function - DO NOT CALL DIRECTLY FROM NODE!
  *   Use this ONLY in on preStart event for initial configuration.
  */
 void envDSM_SetResponseCANID(dword canID)
 {
-    putValue(Env_DSMResponseCANID_u32, canID);
+    putValue(Env_DSMResponseCANID_u16, canID);
 }
 
 /**
@@ -613,7 +612,7 @@ void envDSM_SetTimeoutMs(word timeoutMs)
  *
  * Note:
  *   This is a protocol-specific wrapper for FlexRay slot configuration.
- *   Internally stores slot number in Env_DSMRequestCANID_u32 (reused for slots).
+ *   Internally stores slot number in Env_DSMRequestCANID_u16 (reused for slots).
  *
  * CAUTION: Internal function - DO NOT CALL DIRECTLY FROM NODE!
  *   This is a low-level environment variable wrapper.
@@ -621,7 +620,7 @@ void envDSM_SetTimeoutMs(word timeoutMs)
  */
 void envDSM_SetRequestSlot(word slotNumber)
 {
-    putValue(Env_DSMRequestCANID_u32, (dword)slotNumber);
+    putValue(Env_DSMRequestCANID_u16, (dword)slotNumber);
 }
 
 /**
@@ -633,14 +632,14 @@ void envDSM_SetRequestSlot(word slotNumber)
  *   word : FlexRay slot number for diagnostic requests
  *
  * Note:
- *   Retrieves slot number stored in Env_DSMRequestCANID_u32 (reused for slots).
+ *   Retrieves slot number stored in Env_DSMRequestCANID_u16 (reused for slots).
  *
  * CAUTION: Internal function - DO NOT CALL DIRECTLY!
  *   This is a low-level environment variable wrapper.
  */
-word envDSM_GetRequestSlot()
+word envDSM_GetRequestSlot(void)
 {
-    return (word)getValue(Env_DSMRequestCANID_u32);
+    return (word)getValue(Env_DSMRequestCANID_u16);
 }
 
 /**
@@ -660,7 +659,7 @@ word envDSM_GetRequestSlot()
  *
  * Note:
  *   This is a protocol-specific wrapper for FlexRay slot configuration.
- *   Internally stores slot number in Env_DSMResponseCANID_u32 (reused for slots).
+ *   Internally stores slot number in Env_DSMResponseCANID_u16 (reused for slots).
  *
  * CAUTION: Internal function - DO NOT CALL DIRECTLY FROM NODE!
  *   This is a low-level environment variable wrapper.
@@ -668,7 +667,7 @@ word envDSM_GetRequestSlot()
  */
 void envDSM_SetResponseSlot(word slotNumber)
 {
-    putValue(Env_DSMResponseCANID_u32, (dword)slotNumber);
+    putValue(Env_DSMResponseCANID_u16, (dword)slotNumber);
 }
 
 /**
@@ -680,14 +679,14 @@ void envDSM_SetResponseSlot(word slotNumber)
  *   word : FlexRay slot number for diagnostic responses
  *
  * Note:
- *   Retrieves slot number stored in Env_DSMResponseCANID_u32 (reused for slots).
+ *   Retrieves slot number stored in Env_DSMResponseCANID_u16 (reused for slots).
  *
  * CAUTION: Internal function - DO NOT CALL DIRECTLY!
  *   This is a low-level environment variable wrapper.
  */
-word envDSM_GetResponseSlot()
+word envDSM_GetResponseSlot(void)
 {
-    return (word)getValue(Env_DSMResponseCANID_u32);
+    return (word)getValue(Env_DSMResponseCANID_u16);
 }
 
 // ==================== Multi-Frame Processing State Management ====================
@@ -741,7 +740,7 @@ void envDSM_SetRequestLength(dword requestLength)
  *   Returns 0 if not yet set
  *   Value used in SF vs FF decision logic
  */
-dword envDSM_GetRequestLength()
+dword envDSM_GetRequestLength(void)
 {
     return getValue(Env_DSMRequestLength_u32);
 }
@@ -807,7 +806,7 @@ void envDSM_SetResponseLength(dword responseLength)
  *   Maximum value: 4095 bytes (ISO-TP specification for multi-frame)
  *   For single frames, value matches actual frame length
  */
-dword envDSM_GetResponseLength()
+dword envDSM_GetResponseLength(void)
 {
     return getValue(Env_DSMResponseLength_u32);
 }
@@ -884,7 +883,7 @@ void envDSM_SetResponsesCopied(dword bytesCopied)
  *   Used for both single-frame and multi-frame response validation
  *   Updated by frame handlers (single, first, and consecutive)
  */
-dword envDSM_GetResponsesCopied()
+dword envDSM_GetResponsesCopied(void)
 {
     return getValue(Env_DSMResponsesCopied_u32);
 }
@@ -954,7 +953,7 @@ void envDSM_SetNextSequenceNum(dword sequenceNum)
  *   Returns 0 when not in multi-frame reception mode
  *   Not checked for single-frame responses
  */
-dword envDSM_GetNextSequenceNum()
+dword envDSM_GetNextSequenceNum(void)
 {
     return getValue(Env_DSMNextSequenceNum_u32);
 }
@@ -1020,7 +1019,7 @@ void envDSM_SetFirstFrameDataBytes(dword dataBytes)
  *   Returns 0 when no multi-frame in progress
  *   Same value for all frames in a multi-frame response sequence
  */
-dword envDSM_GetFirstFrameDataBytes()
+dword envDSM_GetFirstFrameDataBytes(void)
 {
     return getValue(Env_DSMFirstFrameDataBytes_u32);
 }
@@ -1056,7 +1055,7 @@ dword envDSM_GetFirstFrameDataBytes()
  * Example:
  *   envDSM_SetGeneralState(DSM_StateWaitingForFirstFrame_en);
  */
-void envDSM_SetGeneralState(DSM_GeneralState_ten state)
+void envDSM_SetGeneralState(int state)
 {
     putValue(Env_DSMGeneralState_u8, state);
 }
@@ -1078,7 +1077,7 @@ void envDSM_SetGeneralState(DSM_GeneralState_ten state)
  *   Reflects most recent state change
  *   Useful for debugging state transitions
  */
-byte envDSM_GetGeneralState()
+byte envDSM_GetGeneralState(void)
 {
     return (byte)getValue(Env_DSMGeneralState_u8);
 }
@@ -1110,7 +1109,7 @@ byte envDSM_GetGeneralState()
  *   Session type affects which services are available
  *   Used to validate diagnostic service eligibility
  */
-void envDSM_SetSessionType(DSM_SessionType_ten sessionType)
+void envDSM_SetSessionType(int sessionType)
 {
     putValue(Env_DSMSessionType_u8, sessionType);
 }
@@ -1140,9 +1139,9 @@ void envDSM_SetSessionType(DSM_SessionType_ten sessionType)
  * Note:
  *   Returns 0 if no session change has been made
  */
-DSM_SessionType_ten envDSM_GetSessionType()
+int envDSM_GetSessionType(void)
 {
-    return (DSM_SessionType_ten)getValue(Env_DSMSessionType_u8);
+    return (int)getValue(Env_DSMSessionType_u8);
 }
 
 // ==================== Flow Control Frame State Management ====================
@@ -1175,7 +1174,7 @@ DSM_SessionType_ten envDSM_GetSessionType()
  *   Extracted with: status = FCframe.byte(0) & 0x0F
  *   Enables sender to wait or abort based on receiver status
  */
-void envDSM_SetFlowControlStatus(DSM_FlowStatus_ten status)
+void envDSM_SetFlowControlStatus(int status)
 {
     putValue(Env_DSMFlowControlStatus_u8, status);
 }
@@ -1209,7 +1208,7 @@ void envDSM_SetFlowControlStatus(DSM_FlowStatus_ten status)
  *   Returns 0 by default (ContinueToSend is most permissive)
  *   Only relevant during multi-frame transmission (not reception)
  */
-byte envDSM_GetFlowControlStatus()
+byte envDSM_GetFlowControlStatus(void)
 {
     return (byte)getValue(Env_DSMFlowControlStatus_u8);
 }
@@ -1275,7 +1274,7 @@ void envDSM_SetBlockSize(byte blockSize)
  *   Common practice: BlockSize=0 for most ECUs (full pipelining)
  *   Some ECUs use BlockSize=N for buffer protection
  */
-byte envDSM_GetBlockSize()
+byte envDSM_GetBlockSize(void)
 {
     return (byte)getValue(Env_DSMBlockSize_u8);
 }
@@ -1343,7 +1342,7 @@ void envDSM_SetSeparationTime(byte separationTime)
  *   Some slow ECUs require ST=5-10ms for processing time
  *   Implementation should respect this timing for protocol compliance
  */
-byte envDSM_GetSeparationTime()
+byte envDSM_GetSeparationTime(void)
 {
     return (byte)getValue(Env_DSMSeparationTime_u8);
 }
@@ -1401,7 +1400,7 @@ void envDSM_SetCFTransmitInProgress(byte inProgress)
  *       // Not sending, safe to start
  *   }
  */
-byte envDSM_GetCFTransmitInProgress()
+byte envDSM_GetCFTransmitInProgress(void)
 {
     return (byte)getValue(Env_DSMCFTransmitInProgress_u8);
 }
