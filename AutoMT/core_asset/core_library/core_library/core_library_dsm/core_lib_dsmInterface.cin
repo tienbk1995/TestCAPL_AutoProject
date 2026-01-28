@@ -83,35 +83,6 @@ void DSM_EnvGetResponseBuffer(byte responseBuffer[])
 }
 
 /**
- * Function: DSM_EnvSetSendFlag
- * ============================
- * Sets the DSM send trigger flag via environment variable wrapper.
- * 
- * Parameters:
- *   flagStatus : 0 = Idle, 1 = Triggered
- * 
- * Returns:
- *   void
- */
-void DSM_EnvSetSendFlag(byte flagStatus)
-{
-    envDSM_SetSendFlag(flagStatus);
-}
-
-/**
- * Function: DSM_EnvGetSendFlag
- * ============================
- * Retrieves the DSM send trigger flag from environment variable wrapper.
- * 
- * Returns:
- *   byte : 0 = Idle, 1 = Triggered
- */
-byte DSM_EnvGetSendFlag(void)
-{
-    return envDSM_GetSendFlag();
-}
-
-/**
  * Function: DSM_EnvSetProtocolType
  * ================================
  * Sets the DSM protocol type via environment variable wrapper.

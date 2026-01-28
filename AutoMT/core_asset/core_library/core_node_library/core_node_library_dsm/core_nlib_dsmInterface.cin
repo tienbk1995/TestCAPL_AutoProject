@@ -512,9 +512,9 @@ void DSM_Node_InitializeAllStates(void)
     DSM_EnvSetNextSequenceNum(0);
     DSM_EnvSetFirstFrameDataBytes(0);
     // Reset transmission flags to clear state
-    DSM_EnvSetSendFlag(0);                   // No pending request
     DSM_Node_SetCFTransmitInProgress(0);     // No CF transmission in progress
     // Note: Flow control parameters already initialized by DSM_Node_EnvSetProtocolInfo()
+    // Note: Send flag removed - now using pure state machine design
 }
 
 /**
@@ -817,9 +817,6 @@ void DSM_Node_HandleSingleFrameResponse(message *respMsg, byte response[])
     // Store single frame data to environment buffer using unified API
     // Pass data-only buffer without PCI byte
     DSM_EnvSetResponseBuffer(dataBuffer, sfDataBytes);
-    
-    // Clear send flag upon successful response reception
-    DSM_EnvSetSendFlag(0);
     
     // Set general state variables
     DSM_EnvSetResponseLength(sfDataBytes);
@@ -1398,62 +1395,6 @@ void DSM_Node_SetEnvReqBuffer(byte dsmReqBuffer[])
 void DSM_Node_GetEnvReqBuffer(byte dsmReqBuffer[])
 {
     DSM_EnvGetRequestBuffer(dsmReqBuffer);
-}
-
-/**
- * Function: DSM_Node_ClearSendFlag
- * ================================
- * Clears the send flag in the environment variable system.
- * Called after diagnostic response is received or acknowledged.
- * 
- * Returns:
- *   (void)
- * 
- * Flag Management:
- *   - Set to 1: Indicates a diagnostic request has been sent
- *   - Set to 0: Indicates response received or request acknowledged
- * 
- * Usage:
- *   Called internally after single-frame response processing
- *   Can also be called manually for multi-frame completion handling
- * 
- * Note:
- *   - Send flag is environment variable (persistent across events)
- *   - Used for synchronization between request sending and response handling
- */
-void DSM_Node_ClearSendFlag(void)
-{
-    DSM_EnvSetSendFlag(0);
-}
-
-/**
- * Function: DSM_Node_GetSendFlag
- * ==============================
- * Retrieves the current send flag status from environment variables.
- * Used to check if a diagnostic request is pending response.
- * 
- * Returns:
- *   1 = Request sent, waiting for response (send flag is set)
- *   0 = No pending request or response already received
- * 
- * Flag Status:
- *   - Set to 1 after DSM_Node_SendRequest() completes successfully
- *   - Cleared to 0 after response reception and processing
- * 
- * Example:
- *   if (DSM_Node_GetSendFlag()) {
- *       // Waiting for diagnostic response, can receive new response
- *   } else {
- *       // No pending request, can send new request
- *   }
- * 
- * Note:
- *   - Used for request/response synchronization
- *   - Not set by wrapper functions, only by actual send implementation
- */
-int DSM_Node_GetSendFlag(void)
-{
-    return DSM_EnvGetSendFlag();
 }
 
 /**

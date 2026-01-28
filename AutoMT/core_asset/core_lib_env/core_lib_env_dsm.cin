@@ -22,8 +22,7 @@
  *   - envDSM_GetResponseBuffer(): Copy env response buffer to local buffer
  *   - envDSM_SetFrameLength(): Set length of current frame
  *   - envDSM_GetFrameLength(): Get length of current frame
- *   - envDSM_SetSendFlag(): Set DSM send state flag
- *   - envDSM_GetSendFlag(): Get DSM send state flag
+
  *   - envDSM_SetResponseLength(): Set total expected response length (multi-frame)
  *   - envDSM_GetResponseLength(): Get total expected response length
  *   - envDSM_SetResponsesCopied(): Set bytes received/copied so far
@@ -307,69 +306,6 @@ word envDSM_GetFrameLength(void)
 {
     // Return the response buffer length (most recently used)
     return (word)getValue(Env_SizeOfDiagBufferResponse_u16);
-}
-
-// ==================== Send State Flag Management ====================
-
-/**
- * Function: envDSM_SetSendFlag
- * ============================
- * Sets the DSM send state flag in the environment variable.
- * 
- * This flag controls the DSM transmission trigger state:
- *   - 0 : DSM send is idle
- *   - 1 : DSM send is triggered/active
- *
- * Parameters:
- *   FlagStatus_u8 : State value to set (0 or 1)
- *
- * Returns:
- *   void
- *
- * Side Effects:
- *   Updates environment variable Env_TriggerRequestFlag
- *
- * Example:
- *   envDSM_SetSendFlag(1);  // Trigger DSM send
- *
- * Note:
- *   Uses existing environment variable from AutoMTDiag.dbc
- *   Trigger causes request to be sent via state machine
- *
- * CAUTION: Internal function - DO NOT CALL DIRECTLY!
- *   This is a low-level environment variable wrapper.
- *   See: DSM_Node_SendRequest_Internal() in core_nlib_dsmGeneral.cin
- */
-void envDSM_SetSendFlag(byte FlagStatus_u8)
-{
-    putValue(Env_TriggerRequestFlag, FlagStatus_u8);
-}
-
-/**
- * Function: envDSM_GetSendFlag
- * ============================
- * Retrieves the current DSM send state flag from the environment variable.
- * 
- * Returns:
- *   byte : Current send flag state value
- *          0 = Idle
- *          1 = Triggered/Active
- *
- * Typical Usage:
- *   if (envDSM_GetSendFlag() == 0)  // Check if idle
- *   {
- *       // Safe to send next request
- *   }
- *
- * Note:
- *   Uses existing environment variable from AutoMTDiag.dbc
- *
- * CAUTION: Internal function - DO NOT CALL DIRECTLY!
- *   This is a low-level environment variable wrapper.
- */
-byte envDSM_GetSendFlag(void)
-{
-    return (byte)getValue(Env_TriggerRequestFlag);
 }
 
 // ==================== Configuration Access Functions ====================

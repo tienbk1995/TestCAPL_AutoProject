@@ -301,17 +301,17 @@ on timer CyclicTimer
 // ==================== TIMEOUT HANDLING ====================
 on timer DsmTimeoutTimer
 {
-	// Check if DSM request is still pending
-	if (DSM_Node_GetSendFlag() == 1)
+	// Check if DSM is actively processing (any state other than Idle)
+	int currentState;
+    currentState = DSM_Node_GetGeneralState();
+	
+	if (currentState != DSM_StateIdle_en)
 	{
-		// Timeout occurred waiting for DSM response
+		// Timeout occurred - DSM is still in non-idle state after timeout period
 		Write("DSM Response Timeout occurred - no response received within %d ms", DSM_Node_GetTimeoutMs());
 		
 		// Update DSM state to error/timeout
 		DSM_Node_SetGeneralState(DSM_StateTimeoutError_en);
-		
-		// Clear send flag to stop waiting
-		DSM_Node_ClearSendFlag();
 		
 		// Set timeout flag for cyclic timer to handle recovery
 		glbTimeoutFlag = 1;

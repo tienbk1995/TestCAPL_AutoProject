@@ -128,29 +128,10 @@ int CoreTest_DSM_SendCmd(char cmdString[])
     // Store updated request buffer back to environment
     DSM_EnvSetRequestBuffer(reqBuffer);
     
-    // Trigger DSM to send the command
-    DSM_EnvSetSendFlag(1);
+    // Note: Send trigger removed - use pure state machine design
+    // Application should set appropriate state or call state transition
     
     return cmdLength;
-}
-
-/**
- * Function: CoreTest_DSM_ControlSendFlag
- * ===================================
- * Sets or clears the DSM send flag to control diagnostic request state.
- * 
- * Parameters:
- *   None
- * 
- * Returns:
- *   void
- * 
- * Usage:
- *   CoreTest_DSM_ControlSendFlag();  // Control send flag to control DSM sending state
- */
-void CoreTest_DSM_ControlSendFlag(byte flagStatus)
-{
-    DSM_EnvSetSendFlag(flagStatus);
 }
 
 /**
