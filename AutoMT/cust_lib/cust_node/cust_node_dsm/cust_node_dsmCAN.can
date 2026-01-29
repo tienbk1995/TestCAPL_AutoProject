@@ -70,7 +70,7 @@ variables
 	msTimer CyclicTimer;
 	msTimer DsmTimeoutTimer;        // Timer for DSM response timeout
 	byte glbTimeoutFlag = 0;
-	byte glbFrameTransmitting = 0; // Guard flag: any frame transmission in-flight (prevents re-entry during CAN transmission)
+	byte glbFrameTransmitting = 0; // Guard flag: prevents re-sending same frame in single cycle
 	byte glbFlowControlReceived = 0; // Flag: FC frame received (set by message handler, cleared on transition)
 	byte dsmReqBuffer[512];        // Local DSM request buffer
 	byte dsmRspBuffer[5000];       // Local DSM response buffer
@@ -310,6 +310,9 @@ on timer DsmTimeoutTimer
 		// Timeout occurred - DSM is still in non-idle state after timeout period
 		Write("DSM Response Timeout occurred - no response received within %d ms", DSM_Node_GetTimeoutMs());
 		
+		// Clear transmitting flag at error checkpoint (symmetric with success path)
+		glbFrameTransmitting = 0;
+		
 		// Update DSM state to error/timeout
 		DSM_Node_SetGeneralState(DSM_StateTimeoutError_en);
 		
@@ -341,61 +344,121 @@ on message CAN_ID_PHYSICAL_ADDRESSING_0x51C
 }
 
 // ==================== USAGE EXAMPLE ====================
-// This example shows how to use the new simplified DSM API
+// This example shows how to use the DSM pure state machine API
 //
-// TO INITIATE A DIAGNOSTIC REQUEST FROM IDLE STATE:
-// ===================================================
-// The state machine is event-driven. To start a diagnostic request:
+// ARCHITECTURE OVERVIEW:
+// ======================
+// The DSM uses a pure state machine design (no send flag):
+//   - CyclicTimer (10ms) drives the main state machine
+//   - DsmTimeoutTimer monitors response timeout
+//   - glbTimeoutFlag is set by timeout handler and cleared by state handlers
+//   - State transitions happen ONLY in CyclicTimer event
+//   - Single source of truth: DSM_Node_GetGeneralState()
+//
+// TO INITIATE A DIAGNOSTIC REQUEST:
+// ==================================
+// The state machine is driven by state transitions, not flags.
+// To send a request, simply set the appropriate state and let the cyclic timer handle it:
 //
 // Option 1: Single-Frame Request (7 bytes or less of UDS data)
-//   1. Populate request data into a buffer (raw UDS, no PCI)
+//   1. Create request data buffer with raw UDS data (NO PCI byte)
 //   2. Call: DSM_Node_EnvSetRequestLength(requestDataLength);
 //   3. Call: DSM_Node_EnvSetRequestBuffer(requestBuffer, requestDataLength);
 //   4. Call: DSM_Node_SetGeneralState(DSM_StateSendingSingleFrame_en);
-//   5. CyclicTimer will pick up the new state and send the SF
+//   5. CyclicTimer detects the state change and:
+//      - Sends the frame using DSM_Node_SendSingleFrameRequest()
+//      - Transitions to DSM_StateWaitingForSingleFrame_en
+//      - Waits for response on message handler
 //
 // Option 2: Multi-Frame Request (more than 7 bytes of UDS data)
-//   1. Populate request data into a buffer (raw UDS, no PCI)
+//   1. Create request data buffer with raw UDS data (NO PCI byte)
 //   2. Call: DSM_Node_EnvSetRequestLength(requestDataLength);
 //   3. Call: DSM_Node_EnvSetRequestBuffer(requestBuffer, requestDataLength);
 //   4. Call: DSM_Node_SetGeneralState(DSM_StateSendingFirstFrame_en);
-//   5. CyclicTimer will pick up the new state and send the FF
-//   6. Receiver sends FC, CyclicTimer transitions to SendingConsecutiveFrame_en
-//   7. Consecutive frames sent automatically until complete
+//   5. CyclicTimer handles state machine progression:
+//      - Sends FF using DSM_Node_SendFirstFrameRequest()
+//      - Transitions to DSM_StateWaitingForFlowControlFrame_en
+//      - Waits for FC from receiver
+//      - On FC reception: Transitions to DSM_StateSendingConsecutiveFrame_en
+//      - Sends all CFs automatically
+//      - After all CFs sent: Transitions to DSM_StateWaitingForResponse_en
+//      - Waits for response (SF or FF)
 //
 // RESPONSE HANDLING:
 // ==================
-// When response arrives (on message msgDiagResp):
-//   - DSM_Node_ProcessResponseFrame() buffers the data
-//   - glbTimeoutFlag is cleared (valid data received)
-//   - Response accumulated in dsmRspBuffer
-//   - State machine transitions to ReceivingComplete_en when done
-//   - Response data available via: DSM_Node_GetEnvRespBuffer(dsmRspBuffer, length)
+// When a response arrives on message handler (CAN_ID_PHYSICAL_ADDRESSING_0x51C):
+//   1. Message handler calls DSM_Node_ProcessResponseFrame()
+//   2. Response data is buffered in dsmRspBuffer
+//   3. If single-frame: State machine transitions to DSM_StateReceivingComplete_en
+//   4. If first-frame: State machine waits and sends FC automatically
+//   5. Consecutive frames are accumulated until complete
+//   6. When complete: State transitions to DSM_StateReceivingComplete_en
 //
-// EXAMPLE REQUEST SEQUENCE:
-// =========================
-// Step 1: Create and populate request
-//   byte requestData[10];
-//   requestData[0] = 0x22;    // UDS ReadDataByIdentifier
-//   requestData[1] = 0xF1;    // ID MSB
-//   requestData[2] = 0x90;    // ID LSB
-//   dword reqLen = 3;
+// TIMEOUT HANDLING:
+// =================
+// DsmTimeoutTimer fires every timeout period:
+//   - If state is NOT Idle: Sets glbTimeoutFlag = 1
+//   - CyclicTimer detects timeout flag and handles error recovery
+//   - Transitions to DSM_StateTimeoutError_en
+//   - Next cycle transitions back to DSM_StateIdle_en
 //
-// Step 2: Set up DSM for transmission
-//   DSM_Node_EnvSetRequestLength(reqLen);
-//   DSM_Node_EnvSetRequestBuffer(requestData, reqLen);
+// COMPLETE EXAMPLE: Send a ReadDID request
+// ==========================================
+// byte requestData[3];
+// requestData[0] = 0x22;    // UDS Service: ReadDataByIdentifier
+// requestData[1] = 0xF1;    // DID MSB: 0xF190
+// requestData[2] = 0x90;    // DID LSB
 //
-// Step 3: Trigger the state machine
-//   DSM_Node_SetGeneralState(DSM_StateSendingSingleFrame_en);
+// // Step 1: Set up the request
+// DSM_Node_EnvSetRequestLength(3);
+// DSM_Node_EnvSetRequestBuffer(requestData, 3);
 //
-// Step 4: Wait for response (state machine handles everything)
-//   - Check DSM_Node_GetGeneralState() for StateReceivingComplete_en
-//   - Retrieve response: DSM_Node_GetEnvRespBuffer(dsmRspBuffer, DSM_Node_GetResponsesCopied())
+// // Step 2: Trigger state machine (this is the ONLY way to send)
+// DSM_Node_SetGeneralState(DSM_StateSendingSingleFrame_en);
 //
-// IMPORTANT NOTES:
-// ================
-// - The CyclicTimer (10ms) drives the entire state machine
-// - DsmTimeoutTimer monitors response timeout
-// - glbTimeoutFlag coordinates between timeout and state handlers
-// - All state transitions happen in CyclicTimer - do NOT set states elsewhere
-// - Always call DSM_Node_EnvSetRequestLength() before starting a request
+// // Step 3: Wait for completion
+// // In your monitor/observer:
+// while (DSM_Node_GetGeneralState() != DSM_StateReceivingComplete_en &&
+//        DSM_Node_GetGeneralState() != DSM_StateTimeoutError_en)
+// {
+//     yield();  // Wait for next cycle
+// }
+//
+// // Step 4: Check result
+// if (DSM_Node_GetGeneralState() == DSM_StateReceivingComplete_en)
+// {
+//     byte response[5000];
+//     int respLen = DSM_Node_GetResponsesCopied();
+//     DSM_Node_GetEnvRespBuffer(response);
+//     // Process response...
+// }
+// else
+// {
+//     // Timeout or error occurred
+// }
+//
+// IMPORTANT DESIGN PRINCIPLES:
+// =============================
+// 1. State Machine is the Single Source of Truth:
+//    - Use DSM_Node_GetGeneralState() to check status
+//    - Do NOT rely on separate flags
+//
+// 2. State Changes Only in CyclicTimer:
+//    - Do NOT call DSM_Node_SetGeneralState() from message handlers
+//    - Message handlers ONLY set auxiliary flags (glbFlowControlReceived, glbTimeoutFlag)
+//    - CyclicTimer processes all state transitions
+//
+// 3. Request Initiation:
+//    - Always set request length before setting state
+//    - State transition is the trigger (not a flag)
+//    - CyclicTimer picks up the state change and acts on it
+//
+// 4. Timeout Monitoring:
+//    - DsmTimeoutTimer is automatic - no manual action needed
+//    - Set by configuration: DSM_Node_GetTimeoutMs()
+//    - Timeout flag is cleared automatically by state handlers
+//
+// 5. No Send Flag:
+//    - The old send flag design (Env_TriggerRequestFlag) has been removed
+//    - State machine is now pure: State → Action → Next State
+//    - This eliminates redundancy and improves maintainability
