@@ -7,3 +7,27 @@ includes
 {
 	#include "cust_ts_dsm_mmc_inc.cin"
 }
+
+variables
+{
+    // Convert hex string to bytes manually 
+    byte cmd1[3] = {0x22, 0xD0, 0xF1}; // ReadDID
+    byte cmd2[2] = {0x10, 0x01}; // DiagnosticSessionControl
+    byte cmd3[1] = {0x3E}; // TesterPresent
+}
+
+
+Maintest()
+{    
+	// Initialize DSM (once in setup)
+
+	// Send command (simple, UI-friendly)
+	DSM_Node_SendRequest(cmd1, DSM_PROTOCOL_TYPE);  // ReadDID (D0F1)
+	write("Sent ReadDID D0F1 command");
+
+	DSM_Node_SendRequest(cmd2, DSM_PROTOCOL_TYPE);      // DiagnosticSessionControl
+	write("Sent DiagnosticSessionControl command");
+
+	DSM_Node_SendRequest(cmd3, DSM_PROTOCOL_TYPE);         // TesterPresent
+	write("Sent TesterPresent command");
+}
